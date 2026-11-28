@@ -188,7 +188,7 @@ describe('Onboarding, step 2: the email code', () => {
 })
 
 describe('Onboarding, step 1: who the tips are for', () => {
-  const chooseTeam = () => userEvent.click(screen.getByRole('radio', { name: /My team/ }))
+  const chooseTeam = () => userEvent.click(screen.getByRole('radio', { name: /My business or team/ }))
 
   it('starts on "Me" and sends collectingFor "self"', async () => {
     api.createProfileOnboarding.mockResolvedValue({ data: { id: 'p1' } })
@@ -207,14 +207,14 @@ describe('Onboarding, step 1: who the tips are for', () => {
     await open()
     await chooseTeam()
 
-    expect(screen.getByLabelText(/Team name/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Business or team name/)).toBeInTheDocument()
     expect(screen.queryByLabelText(/Stage name/)).toBeNull()
     await createAccount()
     expect(await screen.findByText('Enter the name your guests will see')).toBeInTheDocument()
 
     await userEvent.type(screen.getByLabelText('First name'), 'Sam')
     await userEvent.type(screen.getByLabelText('Last name'), 'Baker')
-    await userEvent.type(screen.getByLabelText(/Team name/), 'Sweet Crumbs Coffee')
+    await userEvent.type(screen.getByLabelText(/Business or team name/), 'Sweet Crumbs Coffee')
     await userEvent.type(screen.getByLabelText('Email'), 'sam@truck.test')
     await userEvent.type(screen.getByLabelText('Password'), 'Str0ng!Passw0rd')
     await userEvent.type(screen.getByLabelText('Confirm password'), 'Str0ng!Passw0rd')

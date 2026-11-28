@@ -30,6 +30,7 @@ import { DEFAULT_TIP_AMOUNTS, TIP_AMOUNT_COUNT, SOUND_OPTIONS, VOLUME_OPTIONS, D
 import TipButtonsCard from '../components/TipButtonsCard'
 import DeviceSongPromptSwitch from '../components/DeviceSongPromptSwitch'
 import { readyToPayOut } from '../utils/payouts'
+import { accountTerms } from '../utils/accountTerms'
 import AlertsPrompt from '../components/portal/AlertsPrompt'
 
 interface DashboardStats {
@@ -995,7 +996,7 @@ const Dashboard: React.FC = () => {
       }
 
       // Get stage name from profile
-      const stageName = userProfile?.stageName || userProfile?.firstName || 'Performer'
+      const stageName = userProfile?.stageName || userProfile?.firstName || accountTerms(userProfile?.collectingFor).fallbackName
 
       let canvas: HTMLCanvasElement
       try {
@@ -1330,7 +1331,8 @@ const Dashboard: React.FC = () => {
 
   const hasSongRequestEnabled = stats?.devices?.some(device => device.isAllowSongRequest) ?? false
 
-  const displayName = userProfile?.stageName || `${userProfile?.firstName || ''} ${userProfile?.lastName || ''}`.trim() || 'Performer'
+  const terms = accountTerms(userProfile?.collectingFor)
+  const displayName = userProfile?.stageName || `${userProfile?.firstName || ''} ${userProfile?.lastName || ''}`.trim() || terms.fallbackName
 
   const navItems: PortalNavItem[] = [
     // Used every night, so on the phone's bar: Home, Tips, Live, Songs. Set-up screens (Devices) wait under More.
@@ -1360,7 +1362,7 @@ const Dashboard: React.FC = () => {
   const PAGE_TITLES: Record<string, { title: string; subtitle?: string }> = {
     devices: { title: 'Devices', subtitle: 'Your Tipwave devices, tip amounts and QR codes.' },
     tips: { title: 'Tips', subtitle: 'Every tip, before and after fees.' },
-    songs: { title: 'Song catalog', subtitle: 'The songs your audience can pick from.' },
+    songs: { title: 'Song catalog', subtitle: `The songs your ${terms.audience} can pick from.` },
     monitor: { title: 'Live', subtitle: 'Tips and song requests as they come in.' }
   }
 
@@ -1417,7 +1419,7 @@ const Dashboard: React.FC = () => {
               id: 'songs',
               icon: 'music' as const,
               title: 'Add songs to your catalog',
-              detail: 'Fans can only request songs that are in your catalog.',
+              detail: `${terms.tippers} can only request songs that are in your catalog.`,
               done: songCatalogCount > 0,
               actionLabel: 'Add songs',
               onAction: () => setActiveTab('songs')
@@ -1911,7 +1913,7 @@ const Dashboard: React.FC = () => {
                           <IconTile name="music" size={40} />
                           <div>
                             <div className="font-semibold text-ink-900">Let people request songs</div>
-                            <div className="text-sm text-ink-500">Fans can pick a song when they tip. You can change this any time.</div>
+                            <div className="text-sm text-ink-500">{terms.tippers} can pick a song when they tip. You can change this any time.</div>
                           </div>
                         </div>
                         <Switch

@@ -842,9 +842,9 @@ const Onboarding: React.FC = () => {
                   collectingFor === value ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white hover:border-slate-300'
                 }`}
               >
-                <span className="font-bold text-ink-900">{value === 'self' ? 'Me' : 'My team'}</span>
+                <span className="font-bold text-ink-900">{value === 'self' ? 'Me' : 'My business or team'}</span>
                 <span className="text-sm text-ink-500">
-                  {value === 'self' ? 'I play, sing or entertain and get tipped.' : 'A food truck, café or crew that shares its tips.'}
+                  {value === 'self' ? 'I play, sing or entertain and get tipped.' : 'A food truck, café, shop or crew that collects tips.'}
                 </span>
               </button>
             ))}
@@ -918,7 +918,7 @@ const Onboarding: React.FC = () => {
         ) : (
           <Field
             id="stageName"
-            label={collectingFor === 'team' ? 'Team name' : 'Stage name'}
+            label={collectingFor === 'team' ? 'Business or team name' : 'Stage name'}
             error={errors.stageName}
             hint={collectingFor === 'team' ? 'The name your guests see on your tipping page.' : 'The name your audience sees on your tipping page.'}
           >
@@ -926,7 +926,7 @@ const Onboarding: React.FC = () => {
               id="stageName"
               name="stageName"
               className={inputClass(!!errors.stageName)}
-              placeholder={collectingFor === 'team' ? 'Your truck, café or crew name' : 'Your artist or performer name'}
+              placeholder={collectingFor === 'team' ? 'Your business or team name' : 'Your artist or performer name'}
               value={formData.stageName}
               onChange={handleInputChange}
             />
