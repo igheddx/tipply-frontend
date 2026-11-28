@@ -85,6 +85,8 @@ const Onboarding: React.FC = () => {
   const [searchParams] = useSearchParams()
   const inviteToken = searchParams.get('invite') || ''
   const [accountType, setAccountType] = useState<AccountType>('performer')
+  // A performer is tipped as a person, or as a team (a food truck, café or crew). Only the words and the amounts change.
+  const [collectingFor, setCollectingFor] = useState<'self' | 'team'>('self')
   const [venuesEnabled, setVenuesEnabled] = useState(false)
   const [invitedBy, setInvitedBy] = useState<string | null>(null)
 
@@ -306,7 +308,7 @@ const Onboarding: React.FC = () => {
 
     if (!formData.firstName.trim()) newErrors.firstName = 'Enter your first name'
     if (!formData.lastName.trim()) newErrors.lastName = 'Enter your last name'
-    if (!isVenue && !formData.stageName.trim()) newErrors.stageName = 'Enter the name your audience will see'
+    if (!isVenue && !formData.stageName.trim()) newErrors.stageName = collectingFor === 'team' ? 'Enter the name your guests will see' : 'Enter the name your audience will see'
     if (isVenue) {
       if (!formData.businessName.trim()) newErrors.businessName = 'Enter the business name'
       if (formData.phone.replace(/\D/g, '').length < 10) newErrors.phone = 'Enter a phone number with area code'
@@ -397,6 +399,7 @@ const Onboarding: React.FC = () => {
         email: formData.email,
         phone: formData.phone,
         password: formData.password,
+        collectingFor: isVenue ? undefined : collectingFor,
         ...(isVenue
           ? {
               accountType: 'venue',
@@ -823,6 +826,32 @@ const Onboarding: React.FC = () => {
         </div>
       )}
 
+      {!isVenue && !inviteToken && (
+        <div className="mb-6" role="radiogroup" aria-label="Who are you collecting tips for?">
+          <p className="mb-2 text-sm font-semibold text-ink-700">Who are you collecting tips for?</p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            {(['self', 'team'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={collectingFor === value}
+                onClick={() => setCollectingFor(value)}
+                disabled={profileCreated}
+                className={`flex flex-1 flex-col rounded-2xl border-2 p-4 text-left transition-colors disabled:opacity-60 ${
+                  collectingFor === value ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white hover:border-slate-300'
+                }`}
+              >
+                <span className="font-bold text-ink-900">{value === 'self' ? 'Me' : 'My team'}</span>
+                <span className="text-sm text-ink-500">
+                  {value === 'self' ? 'I play, sing or entertain and get tipped.' : 'A food truck, café or crew that shares its tips.'}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {errors.accountError && step === 1 && (
         <Banner tone="error" title="We could not create your account" className="mb-5">
           {errors.accountError}
@@ -889,15 +918,15 @@ const Onboarding: React.FC = () => {
         ) : (
           <Field
             id="stageName"
-            label="Stage name"
+            label={collectingFor === 'team' ? 'Team name' : 'Stage name'}
             error={errors.stageName}
-            hint="The name your audience sees on your tipping page."
+            hint={collectingFor === 'team' ? 'The name your guests see on your tipping page.' : 'The name your audience sees on your tipping page.'}
           >
             <input
               id="stageName"
               name="stageName"
               className={inputClass(!!errors.stageName)}
-              placeholder="Your artist or performer name"
+              placeholder={collectingFor === 'team' ? 'Your truck, café or crew name' : 'Your artist or performer name'}
               value={formData.stageName}
               onChange={handleInputChange}
             />

@@ -35,6 +35,7 @@ interface DeviceInfo {
     stageName?: string
   profilePhotoUrl?: string
   bio?: string
+  collectingFor?: 'self' | 'team'
   songCount?: number
   ownerId: string
   stripeAccountId?: string
@@ -405,6 +406,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
             stageName: device.stageName,
           profilePhotoUrl: device.profilePhotoUrl,
           bio: device.bio,
+          collectingFor: (device.collectingFor === 'team' ? 'team' : 'self') as 'self' | 'team',
           songCount: device.songCount,
           ownerId: device.id, // Using device.id since profileId is not exposed in public endpoint
           stripeAccountId: '', // Not exposed in public endpoint
@@ -1229,6 +1231,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
       )}
       <TipScreen
         performerName={performerName}
+        collectingFor={deviceInfo?.collectingFor}
         venueName={deviceInfo?.isVenueDevice ? deviceInfo.venueName : undefined}
         photoUrl={deviceInfo?.profilePhotoUrl}
         bio={deviceInfo?.bio}

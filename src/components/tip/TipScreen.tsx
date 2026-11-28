@@ -47,6 +47,8 @@ export interface TipScreenProps {
   /** False until the tipper has saved a card. The bar then invites them to add one, and the amounts open the card sheet. */
   hasCard?: boolean
   performerName: string
+  /** "team" for a food truck, café or crew: the page thanks the team instead of tipping a person */
+  collectingFor?: 'self' | 'team'
   photoUrl?: string
   bio?: string
   /** On a venue's device: the venue the performer is playing at */
@@ -84,6 +86,7 @@ export function TipScreen({
   venueName,
   photoUrl,
   bio,
+  collectingFor,
   amounts,
   ready,
   sentAmount,
@@ -188,7 +191,7 @@ export function TipScreen({
         )}
         <div className="min-w-0">
           {performerName ? (
-            <h1 className="truncate text-lg font-extrabold leading-tight">Tip {performerName}</h1>
+            <h1 className="truncate text-lg font-extrabold leading-tight">{collectingFor === 'team' ? `Thank the team at ${performerName}` : `Tip ${performerName}`}</h1>
           ) : (
             <div aria-hidden className="h-5 w-40 animate-pulse rounded bg-white/20" />
           )}
