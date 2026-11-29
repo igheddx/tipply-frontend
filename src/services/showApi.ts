@@ -18,6 +18,8 @@ export interface ShowSummary {
   /** Taken out of the charged tips: the card processing fee (Stripe) and Tipwave's platform fee, shown separately */
   processingFees?: number
   platformFees?: number
+  /** False while some charged tip's card processing fee is still provisional (Stripe finalizes it a little after the charge) */
+  feesFinal?: boolean
   refundedCount: number
   refundedGross: number
   /** Different people who tipped in this show, and how many of them had tipped this performer before */
@@ -47,6 +49,7 @@ export interface ShowTip {
   processingFee?: number | null
   platformFee?: number | null
   youKeep?: number | null
+  feeFinal?: boolean
   /** pending or declined when a refund was asked for this tip */
   refundRequest?: 'pending' | 'declined' | null
 }

@@ -85,7 +85,7 @@ export function HeadcountModal({ show, ending = false, onClose, onSaved }: Props
             onChange={e => setCount(e.target.value)}
             className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-ink-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
-          <FeeBreakdown gross={show.gross} waiting={show.waitingGross} processing={show.processingFees ?? 0} platform={show.platformFees ?? 0} kept={show.youKeep} />
+          <FeeBreakdown gross={show.gross} waiting={show.waitingGross} processing={show.processingFees ?? 0} platform={show.platformFees ?? 0} kept={show.youKeep} final={show.feesFinal !== false} />
           <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-ink-700" aria-live="polite">
             {share !== null ? (
               <div className="mt-1" data-testid="share-each">

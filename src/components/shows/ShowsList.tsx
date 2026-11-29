@@ -169,7 +169,7 @@ export function ShowsList({ refreshKey }: { refreshKey?: string | number }) {
               )}
               {t.team && show.tipCount > 0 && (
                 <div className="mt-1 text-xs text-ink-500" data-testid="list-fees">
-                  Card processing fee −{money(show.processingFees ?? 0)} · Tipwave fee {money(show.platformFees ?? 0)} · keeps {money(show.youKeep)}
+                  {show.feesFinal === false ? 'Card processing fee pending' : `Card processing fee −${money(show.processingFees ?? 0)}`} · Tipwave fee {money(show.platformFees ?? 0)} · keeps {money(show.youKeep)}
                 </div>
               )}
               {t.team && show.workerCount && show.sharePerPerson != null && (

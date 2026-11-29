@@ -45,6 +45,22 @@ describe('FeeBreakdown', () => {
   })
 })
 
+describe('a provisional fee', () => {
+  it('says the final card processing fee is pending until Stripe settles it', () => {
+    render(<FeeBreakdown gross={100} waiting={0} processing={3.2} platform={0} kept={96.8} final={false} />)
+    expect(screen.getByTestId('fee-pending')).toHaveTextContent(/Final card processing fee pending/)
+  })
+  it('says nothing about pending when the fee is final', () => {
+    render(<FeeBreakdown gross={100} waiting={0} processing={3.2} platform={0} kept={96.8} />)
+    expect(screen.queryByTestId('fee-pending')).toBeNull()
+  })
+  it('the service days list marks a day whose fee is not final', async () => {
+    api.list.mockResolvedValue({ data: { shows: [day({ feesFinal: false })], total: 1, page: 1, pageSize: 20 } })
+    render(<AccountTermsProvider collectingFor="team"><ShowsList /></AccountTermsProvider>)
+    expect(await screen.findByTestId('list-fees')).toHaveTextContent('Card processing fee pending')
+  })
+})
+
 describe('service day views for a business', () => {
   it('the card shows the breakdown', async () => {
     api.current.mockResolvedValue({ data: { show: day() } })

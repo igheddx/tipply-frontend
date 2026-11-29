@@ -10,6 +10,10 @@ interface TipLinkCardProps {
   onCopy: () => void
   /** Shown while the link is locked: takes the owner to payout set-up */
   onFinishSetup?: () => void
+  /** True when Stripe has the account but is still waiting for details: the button then says "Continue with Stripe" */
+  stripePending?: boolean
+  /** True while Stripe's page is being opened */
+  opening?: boolean
   /** An extra line under the link (a venue explains who is tipped through it) */
   note?: string
 }
@@ -18,17 +22,19 @@ interface TipLinkCardProps {
  * The one tip link and QR code for the account. It does not change when the owner changes devices, so printed codes stay good.
  * Until the account can take payments the link is NOT shown (so nobody prints or shares a page that cannot take a tip).
  */
-export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, onCopy, onFinishSetup, note }: TipLinkCardProps) {
+export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, onCopy, onFinishSetup, stripePending = false, opening = false, note }: TipLinkCardProps) {
   if (!url) {
     return (
       <Card title="Your tip link" subtitle="Your link and QR code appear here as soon as your payout set-up is finished.">
         <p className="text-sm text-ink-700" data-testid="tip-link-locked">
-          We hold the link back until you can receive money, so nobody scans a page that cannot take a tip yet.
+          {stripePending
+            ? 'Stripe is still waiting for a few details from you. We hold the link back until you can receive money, so nobody scans a page that cannot take a tip yet.'
+            : 'We hold the link back until you can receive money, so nobody scans a page that cannot take a tip yet.'}
         </p>
         {onFinishSetup && (
           <div className="mt-3">
-            <Button variant="secondary" onClick={onFinishSetup}>
-              Finish payout set-up
+            <Button variant="secondary" loading={opening} onClick={onFinishSetup}>
+              {stripePending ? 'Continue with Stripe' : 'Set up payouts'}
             </Button>
           </div>
         )}

@@ -17,7 +17,7 @@ describe('TipLinkCard', () => {
     expect(screen.getByTestId('tip-link-locked')).toBeInTheDocument()
     expect(screen.queryByTestId('tip-link-url')).toBeNull()
     expect(screen.queryByRole('button', { name: /Print QR code|Open tip page|Copy link/ })).toBeNull()
-    screen.getByRole('button', { name: 'Finish payout set-up' }).click()
+    screen.getByRole('button', { name: 'Set up payouts' }).click()
     expect(onFinish).toHaveBeenCalled()
   })
 })

@@ -128,7 +128,7 @@ export function ShowTipsSheet({ open, initialShowId, onClose, onChanged }: Props
                   <span className={`text-base font-bold ${refunded ? 'text-ink-400 line-through' : 'text-ink-900'}`}>{money(t.amount)}</span>
                   {team ? (
                     <span className="text-xs text-ink-500" data-testid="tip-fee">
-                      {t.processingFee != null ? `Card processing fee −${money(t.processingFee)}${t.platformFee ? ` · Tipwave fee −${money(t.platformFee)}` : ''}` : t.status === 'pending' ? 'Fees shown once charged' : ''}
+                      {t.processingFee != null ? `Card processing fee −${money(t.processingFee)}${t.feeFinal === false ? ' (final fee pending)' : ''}${t.platformFee ? ` · Tipwave fee −${money(t.platformFee)}` : ''}` : t.status === 'pending' ? 'Fees shown once charged' : ''}
                     </span>
                   ) : (
                     <span className="text-xs text-ink-500">{t.hasSongRequest ? 'Song request' : 'Tip only'}</span>
