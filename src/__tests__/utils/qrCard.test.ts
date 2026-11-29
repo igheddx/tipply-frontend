@@ -113,3 +113,35 @@ describe('the cut-out sheet', () => {
       }
   })
 })
+
+describe('the card title follows who is tipped', () => {
+  const titles = async (audience?: 'self' | 'team') => {
+    const texts: string[] = []
+    const icons: string[] = []
+    const ctx: any = new Proxy({}, {
+      get: (_t, name: string) => {
+        if (name === 'fillText') return (t: string) => texts.push(t)
+        if (name === 'measureText') return () => ({ width: 100 })
+        return () => {}
+      },
+      set: () => true
+    })
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx) as any
+    ;(globalThis as any).Path2D = class {}
+    // the logo image never loads in a simulated browser: let it finish at once
+    ;(globalThis as any).Image = class { onload: (() => void) | null = null; width = 10; height = 10; set src(_v: string) { setTimeout(() => this.onload?.(), 0) } }
+    const { renderQrCard } = await import('@/utils/qrCard')
+    await renderQrCard({ width: 10, height: 10 } as any, 'Food 4 Thought', 'card', audience)
+    return { texts, icons }
+  }
+
+  it('says "Tip the performer" for a person', async () => {
+    expect((await titles()).texts).toContain('Tip the performer')
+  })
+
+  it('says "Tip our team" for a business, never "performer"', async () => {
+    const { texts } = await titles('team')
+    expect(texts).toContain('Tip our team')
+    expect(texts.join(' ')).not.toMatch(/performer/i)
+  })
+})

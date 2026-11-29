@@ -15,6 +15,8 @@ interface QrCardDialogProps {
   /** Used in the downloaded file's name */
   fileLabel: string
   note?: string
+  /** "team" for a business or team: the card then says "Tip our team" with a people icon, not "Tip the performer" */
+  audience?: 'self' | 'team'
 }
 
 const saveBlob = (blob: Blob, filename: string) => {
@@ -29,7 +31,7 @@ const saveBlob = (blob: Blob, filename: string) => {
 }
 
 /** The printable QR card in two sizes: 4 x 6 in and 8.5 x 11 in (US Letter), both at 300 dpi. */
-export function QrCardDialog({ open, onClose, title, deviceId, performerId, name, fileLabel, note }: QrCardDialogProps) {
+export function QrCardDialog({ open, onClose, title, deviceId, performerId, name, fileLabel, note, audience }: QrCardDialogProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState<CardFormat | 'sheet' | null>(null)
@@ -46,7 +48,7 @@ export function QrCardDialog({ open, onClose, title, deviceId, performerId, name
       try {
         const png = await fetchQrPng(deviceId, performerId)
         const bitmap = await createImageBitmap(png)
-        const canvas = await renderQrCard(bitmap, name, 'card')
+        const canvas = await renderQrCard(bitmap, name, 'card', ...(audience ? [audience] as const : []))
         const blob = await cardToPng(canvas)
         if (cancelled) return
         bitmapRef.current = bitmap
@@ -60,13 +62,13 @@ export function QrCardDialog({ open, onClose, title, deviceId, performerId, name
       cancelled = true
       if (url) URL.revokeObjectURL(url)
     }
-  }, [open, deviceId, performerId, name])
+  }, [open, deviceId, performerId, name, audience])
 
   const download = async (format: CardFormat) => {
     if (!bitmapRef.current) return
     setBusy(format)
     try {
-      const canvas = await renderQrCard(bitmapRef.current, name, format)
+      const canvas = await renderQrCard(bitmapRef.current, name, format, ...(audience ? [audience] as const : []))
       saveBlob(await cardToPng(canvas), `tipwave-${fileLabel}-${CARD_FORMATS[format].inches}.png`.replace(/\s+/g, '-'))
     } finally {
       setBusy(null)
@@ -78,7 +80,7 @@ export function QrCardDialog({ open, onClose, title, deviceId, performerId, name
     if (!bitmapRef.current) return
     setBusy('sheet')
     try {
-      const card = await renderQrCard(bitmapRef.current, name, 'card')
+      const card = await renderQrCard(bitmapRef.current, name, 'card', ...(audience ? [audience] as const : []))
       saveBlob(await cardToPng(renderCutSheet(card)), `tipwave-${fileLabel}-cut-out-sheet.png`.replace(/\s+/g, '-'))
     } finally {
       setBusy(null)

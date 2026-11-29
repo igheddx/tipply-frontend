@@ -52,7 +52,9 @@ const fitFont = (ctx: CanvasRenderingContext2D, text: string, weight: number, st
 export async function renderQrCard(
   qr: CanvasImageSource & { width: number; height: number },
   stageName: string,
-  format: CardFormat = 'card'
+  format: CardFormat = 'card',
+  /** Who is tipped: a person ("self", the default) or a business or team ("team"). It sets the card's title and icon. */
+  audience: 'self' | 'team' = 'self'
 ): Promise<HTMLCanvasElement> {
   if (!qr.width || !qr.height) throw new Error('QR image is empty or failed to load')
 
@@ -88,7 +90,8 @@ export async function renderQrCard(
   ctx.fillStyle = PINK
   ctx.fillRect(0, headerH - 10, w, 10)
 
-  const title = 'Tip the performer'
+  // A business is never called a performer, and gets a people icon instead of the music note
+  const title = audience === 'team' ? 'Tip our team' : 'Tip the performer'
   const tile = 150
   const gap = 40
   const titlePx = fitFont(ctx, title, 800, 112, w - 140 - tile - gap)
@@ -99,7 +102,7 @@ export async function renderQrCard(
   ctx.beginPath()
   ctx.arc(startX + tile / 2, tileY + tile / 2, tile / 2, 0, Math.PI * 2)
   ctx.fill()
-  drawBrandIcon(ctx, 'music', startX + tile * 0.2, tileY + tile * 0.2, tile * 0.6, { strokeWidth: 1.7 })
+  drawBrandIcon(ctx, audience === 'team' ? 'users' : 'music', startX + tile * 0.2, tileY + tile * 0.2, tile * 0.6, { strokeWidth: 1.7 })
   ctx.fillStyle = '#FFFFFF'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'

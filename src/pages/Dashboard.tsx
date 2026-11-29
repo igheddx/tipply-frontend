@@ -1927,6 +1927,7 @@ const Dashboard: React.FC = () => {
           deviceId={tipLinkId}
           name={displayName}
           fileLabel="tip-link"
+          audience={terms.team ? 'team' : 'self'}
           note="This code never changes, even if you change devices, so you can print it once."
         />
       )}

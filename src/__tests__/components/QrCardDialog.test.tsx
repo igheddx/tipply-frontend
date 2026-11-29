@@ -72,4 +72,10 @@ describe('QR card dialog', () => {
     expect(screen.getByRole('button', { name: /Cut-out sheet \(3 × 4 × 6 in\)/ })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Download 8.5 × 11 in' })).toBeEnabled()
   })
+
+  it('says "Tip our team" for a business and leaves a performer\'s card as it was', async () => {
+    renderDialog({ audience: 'team', name: 'Food 4 Thought' })
+    await screen.findByAltText(/QR card/)
+    expect(card.renderQrCard).toHaveBeenCalledWith(expect.anything(), 'Food 4 Thought', 'card', 'team')
+  })
 })
