@@ -4,6 +4,7 @@ import { useFeedback } from '../ui/Feedback'
 import { showApi, type ShowSummary } from '../../services/showApi'
 import { showTitle, showTimes } from '../../utils/showName'
 import { useAccountTerms } from '../../utils/accountTermsContext'
+import { HeadcountModal } from './HeadcountModal'
 import { VenuePicker } from './VenuePicker'
 import { ShowTipsSheet } from './ShowTipsSheet'
 
@@ -20,6 +21,7 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
   const [show, setShow] = useState<ShowSummary | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [headcount, setHeadcount] = useState<'end' | 'edit' | null>(null)
   const [picking, setPicking] = useState(false)
   const [seeingTips, setSeeingTips] = useState(false)
 
@@ -135,13 +137,18 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
           New {t.session}
         </Button>
         {show.isLive && (
-          <Button variant="ghost" loading={busy} onClick={end}>
+          <Button variant="ghost" loading={busy} onClick={t.team ? () => setHeadcount('end') : end}>
             End {t.session}
           </Button>
         )}
         <Button variant="ghost" onClick={() => setSeeingTips(true)}>
           Tips
         </Button>
+        {t.team && !show.isLive && (
+          <Button variant="ghost" onClick={() => setHeadcount('edit')}>
+            {show.workerCount ? 'Change headcount' : 'Enter how many worked'}
+          </Button>
+        )}
         {onSeeShows && (
           <Button variant="ghost" onClick={onSeeShows}>
             All {t.sessions}
@@ -149,6 +156,20 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
         )}
       </div>
 
+      {t.team && show.workerCount && show.sharePerPerson != null && (
+        <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800" data-testid="share-line">
+          Shared among {show.workerCount} {show.workerCount === 1 ? 'person' : 'people'}: {money(show.sharePerPerson)} each
+        </p>
+      )}
+      <HeadcountModal
+        show={headcount ? show : null}
+        ending={headcount === 'end'}
+        onClose={() => setHeadcount(null)}
+        onSaved={s => {
+          setShow(s)
+          setHeadcount(null)
+        }}
+      />
       <VenuePicker open={picking} current={show.venueName} onPick={setVenue} onClose={() => setPicking(false)} />
       <ShowTipsSheet open={seeingTips} initialShowId={show.id} onClose={() => setSeeingTips(false)} onChanged={() => void load()} />
     </Card>

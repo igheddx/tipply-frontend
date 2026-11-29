@@ -5,6 +5,7 @@ import { useFeedback } from '../ui/Feedback'
 import { showApi, type ShowSummary } from '../../services/showApi'
 import { defaultShowName, showTitle, showTimes } from '../../utils/showName'
 import { useAccountTerms } from '../../utils/accountTermsContext'
+import { HeadcountModal } from './HeadcountModal'
 import { VenuePicker } from './VenuePicker'
 import { SplitShowModal } from './SplitShowModal'
 import { ShowTipsSheet } from './ShowTipsSheet'
@@ -29,6 +30,7 @@ export function ShowsList({ refreshKey }: { refreshKey?: string | number }) {
   const [pickingVenue, setPickingVenue] = useState(false)
   const [saving, setSaving] = useState(false)
   const [splitting, setSplitting] = useState<ShowSummary | null>(null)
+  const [headcount, setHeadcount] = useState<{ show: ShowSummary; ending: boolean } | null>(null)
   const [seeingTips, setSeeingTips] = useState<ShowSummary | null>(null)
 
   const load = useCallback(async () => {
@@ -154,6 +156,7 @@ export function ShowsList({ refreshKey }: { refreshKey?: string | number }) {
                   label={`More actions for ${showTitle(show, shows, t.session)}`}
                   items={[
                     { key: 'edit', label: 'Rename or add a place', onSelect: () => openEdit(show) },
+                    ...(t.team && !show.isLive ? [{ key: 'workers', label: show.workerCount ? 'Change headcount' : 'Enter how many worked', onSelect: () => setHeadcount({ show, ending: false }) }] : []),
                     ...(show.tipCount + show.refundedCount >= 2 ? [{ key: 'split', label: `Split this ${t.session}`, onSelect: () => setSplitting(show) }] : []),
                     ...(index < shows.length - 1 || shows.length < total ? [{ key: 'join', label: `Join with the ${t.session} before`, onSelect: () => merge(show) }] : [])
                   ]}
@@ -164,9 +167,14 @@ export function ShowsList({ refreshKey }: { refreshKey?: string | number }) {
                   {plural(show.refundedCount, 'tip')} ({money(show.refundedGross)}) refunded to the tipper and not counted.
                 </div>
               )}
+              {t.team && show.workerCount && show.sharePerPerson != null && (
+                <div className="mt-1 text-xs font-semibold text-brand-800">
+                  {show.workerCount} {show.workerCount === 1 ? 'person' : 'people'} · {money(show.sharePerPerson)} each
+                </div>
+              )}
               {show.isLive && (
                 <div className="mt-2">
-                  <Button size="sm" variant="secondary" onClick={() => end(show)}>
+                  <Button size="sm" variant="secondary" onClick={() => (t.team ? setHeadcount({ show, ending: true }) : end(show))}>
                     End {t.session}
                   </Button>
                 </div>
@@ -217,6 +225,15 @@ export function ShowsList({ refreshKey }: { refreshKey?: string | number }) {
           </>
         )}
       </Modal>
+      <HeadcountModal
+        show={headcount?.show ?? null}
+        ending={headcount?.ending}
+        onClose={() => setHeadcount(null)}
+        onSaved={async () => {
+          setHeadcount(null)
+          await load()
+        }}
+      />
       <ShowTipsSheet open={!!seeingTips} initialShowId={seeingTips?.id} onClose={() => setSeeingTips(null)} />
       <SplitShowModal
         show={splitting}

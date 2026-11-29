@@ -459,7 +459,7 @@ const Onboarding: React.FC = () => {
         email: formData.email,
         phone: formData.phone,
         nickname: formData.deviceNickname,
-        isAllowSongRequest: isVenue ? false : formData.isAllowSongRequest
+        isAllowSongRequest: isVenue || collectingFor === 'team' ? false : formData.isAllowSongRequest
       })
 
       if (result.error) {

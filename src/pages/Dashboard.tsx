@@ -1340,8 +1340,8 @@ const Dashboard: React.FC = () => {
     { id: 'overview', label: 'Home', icon: 'home', pin: true },
     { id: 'tips', label: 'Tips', icon: 'coin', pin: true },
     // Live shows every tip as well as song requests, so everyone has it
-    { id: 'monitor', label: 'Live', icon: 'mic', pin: true },
-    { id: 'songs', label: 'Songs', icon: 'music', pin: true },
+    // A business takes tips only: no Live screen and no songs
+    ...(terms.team ? [] : [{ id: 'monitor', label: 'Live', icon: 'mic', pin: true } as PortalNavItem, { id: 'songs', label: 'Songs', icon: 'music', pin: true } as PortalNavItem]),
     { id: 'devices', label: 'Devices', icon: 'device' },
     ...(userProfile?.role === 'root_admin' ? [{ id: 'admin', label: 'Admin', icon: 'shield' } as PortalNavItem] : [])
   ]
@@ -1414,7 +1414,7 @@ const Dashboard: React.FC = () => {
         actionLabel: 'Set up',
         onAction: () => navigate('/profile')
       },
-      ...(hasSongRequestEnabled
+      ...(hasSongRequestEnabled && !terms.team
         ? [
             {
               id: 'songs',
@@ -1523,7 +1523,7 @@ const Dashboard: React.FC = () => {
                 formatCurrency={formatCurrency}
                 onGoToDevices={() => (stats.totalDevices === 0 ? handleAddDeviceClick() : setActiveTab('devices'))}
                 onGoToTips={() => setActiveTab('tips')}
-                onGoToLive={() => setShowMonitorFullscreen(true)}
+                onGoToLive={terms.team ? undefined : () => setShowMonitorFullscreen(true)}
                 alertsSlot={<AlertsPrompt />}
                 showSlot={
                   showsEnabled ? (
@@ -1642,6 +1642,7 @@ const Dashboard: React.FC = () => {
                           </Button>
                         </div>
 
+                        {!terms.team && (
                         <div className="mt-4 flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
                           <div>
                             <div className="text-sm font-semibold text-ink-900">Song requests</div>
@@ -1654,7 +1655,8 @@ const Dashboard: React.FC = () => {
                             onChange={() => toggleSongRequestSetting(device)}
                           />
                         </div>
-                        {device.isAllowSongRequest && (
+                        )}
+                        {!terms.team && device.isAllowSongRequest && (
                           <DeviceSongPromptSwitch
                             deviceId={device.id}
                             checked={!!device.askForSongFirst}
@@ -1910,6 +1912,7 @@ const Dashboard: React.FC = () => {
                         )}
                       </div>
 
+                      {!terms.team && (
                       <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 p-4">
                         <div className="flex items-center gap-3">
                           <IconTile name="music" size={40} />
@@ -1924,6 +1927,7 @@ const Dashboard: React.FC = () => {
                           onChange={() => setAddDeviceForm(prev => ({ ...prev, isAllowSongRequest: !prev.isAllowSongRequest }))}
                         />
                       </div>
+                      )}
 
                       {addDeviceErrors.submit && (
                         <Banner tone="error" title="We could not add the device">
@@ -1963,7 +1967,7 @@ const Dashboard: React.FC = () => {
               </div>
             )}
 
-            {activeTab === 'songs' && (
+            {activeTab === 'songs' && !terms.team && (
               <div id="songs-section" className="space-y-6">
                 <SongManagement profileId={userProfile?.id} />
               </div>

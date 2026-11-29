@@ -1,3 +1,4 @@
+import { useAccountTerms } from '../../utils/accountTermsContext'
 import { useCallback, useEffect, useState } from 'react'
 import { apiService } from '../../services/api'
 import { Banner, Button, Card, Switch } from '../ui'
@@ -22,6 +23,7 @@ type PushState = 'loading' | 'unavailable' | PushSupport | 'blocked' | 'off' | '
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function AlertsCard(_props: AlertsCardProps) {
+  const terms = useAccountTerms()
   // Phone alerts cover every tip (the default). On: only tips that come with a song request alert.
   const [songsOnly, setSongsOnly] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -147,8 +149,11 @@ export default function AlertsCard(_props: AlertsCardProps) {
             Which tips alert you
           </h3>
           <p className="mt-1 text-sm text-ink-500">
-            Every tip shows on your Live tab, and every tip sends an alert to your phone or tablet, with or without a song request.
+            {terms.team
+              ? 'Every tip sends an alert to your phone or tablet.'
+              : 'Every tip shows on your Live tab, and every tip sends an alert to your phone or tablet, with or without a song request.'}
           </p>
+          {!terms.team && (
           <div className="mt-3 flex items-start justify-between gap-4 rounded-xl border border-slate-100 p-3">
             <div className="min-w-0">
               <div className="text-sm font-semibold text-ink-900">Only alert me for tips with a song</div>
@@ -156,6 +161,7 @@ export default function AlertsCard(_props: AlertsCardProps) {
             </div>
             <Switch checked={songsOnly} disabled={!loaded || saving} onChange={() => void toggleSongsOnly()} label="Only alert me for tips with a song" />
           </div>
+          )}
           {saveError && (
             <p className="mt-2 text-sm font-semibold text-red-700" role="alert">
               {saveError}
