@@ -2,7 +2,7 @@ import logger from "../utils/logger";
 import { PortalShell, type PortalNavItem } from '../components/portal/PortalShell'
 import { HomeTab, type HomeData } from '../components/portal/HomeTab'
 import { DemoBanner } from '../components/portal/DemoBanner'
-import { renderQrCard } from '../utils/qrCard'
+import { QrCardDialog } from '../components/QrCardDialog'
 import { TipsTimeline } from '../components/charts/TipsTimeline'
 import { Banner, Button, Card, DisclosureChevron, EmptyState, Modal, PageHeader, PageLoader, RefreshControl, RowMenu, StatusChip, Tabs, useFeedback } from '../components/ui'
 import { BrandIcon, IconTile } from '../components/icons/BrandIcons'
@@ -30,9 +30,16 @@ import { DEFAULT_TIP_AMOUNTS, TIP_AMOUNT_COUNT, SOUND_OPTIONS, VOLUME_OPTIONS, D
 import TipButtonsCard from '../components/TipButtonsCard'
 import DeviceSongPromptSwitch from '../components/DeviceSongPromptSwitch'
 import { readyToPayOut } from '../utils/payouts'
+import { TipLinkCard } from '../components/TipLinkCard'
+import { accountTerms } from '../utils/accountTerms'
+import { AccountTermsProvider } from '../utils/accountTermsContext'
 import AlertsPrompt from '../components/portal/AlertsPrompt'
 
 interface DashboardStats {
+  /** The account's permanent tip page: it never changes when devices do */
+  tipLinkUrl?: string | null
+  /** False until the account can take payments; the link is then withheld */
+  tipLinkReady?: boolean
   totalDevices: number
   activeDevices: number
   totalTipsReceived: number
@@ -78,6 +85,8 @@ interface DeviceSummary {
   totalTipsCount: number
   lastTipReceived: string
   qrCodeUrl: string
+  /** The device the account's permanent tip link opens */
+  isPrimary?: boolean
   isAllowSongRequest: boolean
   askForSongFirst?: boolean
   isSoundEnabled?: boolean
@@ -234,7 +243,7 @@ const Dashboard: React.FC = () => {
   // Song Catalog Alert States
   const [, setShowSongCatalogAlert] = useState(false)
   const [songCatalogCount, setSongCatalogCount] = useState(0)
-  const [downloadingDeviceId, setDownloadingDeviceId] = useState<string | null>(null)
+  const [qrCardOpen, setQrCardOpen] = useState(false)
   
   const navigate = useNavigate()
 
@@ -927,117 +936,18 @@ const Dashboard: React.FC = () => {
     }
   }
 
-  const downloadQRCode = async (deviceId: string, nickname: string) => {
-    setDownloadingDeviceId(deviceId)
-    try {
-      console.info('[QR] Download clicked', { deviceId, nickname })
-
-      // Always fetch QR as a blob from API to avoid cross-origin issues
-      const qrBlob = await apiService.downloadQRCode(deviceId)
-      if (!qrBlob) {
-        toast('Could not download QR code. Please try again or check your connection.', 'error')
-        setDownloadingDeviceId(null)
-        return
-      }
-
-      if (!qrBlob.type.startsWith('image/')) {
-        toast(`QR download returned a non-image content-type: ${qrBlob.type || 'unknown'}`, 'error')
-        setDownloadingDeviceId(null)
-        return
-      }
-
-      // Some environments return base64 PNG text with image/png header. Try to normalize it to real binary before decoding.
-      let sourceBlob: Blob = qrBlob
-      if (qrBlob.size < 10000) {
-        try {
-          const possibleBase64 = (await qrBlob.text()).trim()
-          const isLikelyBase64Png = possibleBase64.startsWith('iVBORw0KGgo') && /^[A-Za-z0-9+/=\n\r]+$/.test(possibleBase64)
-          if (isLikelyBase64Png) {
-            const byteChars = atob(possibleBase64)
-            const byteNumbers = new Array(byteChars.length)
-            for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i)
-            const byteArray = new Uint8Array(byteNumbers)
-            sourceBlob = new Blob([byteArray], { type: 'image/png' })
-            console.info('[QR] Detected base64 PNG response; converted to binary', { originalSize: qrBlob.size, binarySize: sourceBlob.size })
-          }
-        } catch (decodeErr) {
-          logger.warn('[QR] Base64 normalization failed; using original blob', decodeErr)
-        }
-      }
-
-      const qrBlobUrl = URL.createObjectURL(sourceBlob)
-      let qrBitmap: ImageBitmap
-      try {
-        qrBitmap = await createImageBitmap(sourceBlob)
-      } catch (err) {
-        const blobSize = sourceBlob.size
-        let snippet = ''
-        try {
-          const text = await sourceBlob.text()
-          snippet = text.slice(0, 200)
-        } catch (e) {
-          snippet = '[unreadable]'
-        }
-        logger.error('[QR] Bitmap decode failed', { err, blobType: sourceBlob.type, blobSize, snippet })
-
-        // Fallback: download raw QR blob so user still gets the code
-        const rawUrl = URL.createObjectURL(sourceBlob)
-        const a = document.createElement('a')
-        a.href = rawUrl
-        a.download = `tipwave-qr-${nickname || deviceId}.png`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        URL.revokeObjectURL(rawUrl)
-        toast('Could not generate the branded card because the QR image could not be decoded. Downloaded the raw QR instead.', 'info')
-        setDownloadingDeviceId(null)
-        return
-      }
-
-      // Get stage name from profile
-      const stageName = userProfile?.stageName || userProfile?.firstName || 'Performer'
-
-      let canvas: HTMLCanvasElement
-      try {
-        canvas = await renderQrCard(qrBitmap, stageName)
-      } catch (err) {
-        logger.error('[QR] Draw failed, falling back to raw QR download', err)
-        const rawUrl = URL.createObjectURL(qrBlob)
-        const a = document.createElement('a')
-        a.href = rawUrl
-        a.download = `tipwave-qr-${nickname || deviceId}.png`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        URL.revokeObjectURL(rawUrl)
-        toast('Could not render the branded card. Downloaded the raw QR instead.', 'info')
-        setDownloadingDeviceId(null)
-        return
-      }
-
-      // Convert canvas to blob and download
-      canvas.toBlob((blob) => {
-        if (blob) {
-          const url = window.URL.createObjectURL(blob)
-          const a = document.createElement('a')
-          a.href = url
-          a.download = `tipwave-card-${nickname || deviceId}.png`
-          document.body.appendChild(a)
-          a.click()
-          window.URL.revokeObjectURL(url)
-          window.URL.revokeObjectURL(qrBlobUrl)
-          document.body.removeChild(a)
-          setDownloadingDeviceId(null)
-        } else {
-          toast('Failed to create download file', 'error')
-          setDownloadingDeviceId(null)
-        }
-      }, 'image/png')
-    } catch (error) {
-      logger.error('Error generating QR card:', error)
-      toast(`Could not generate the QR card. ${error instanceof Error ? error.message : 'Please try again.'}`, 'error')
-      setDownloadingDeviceId(null)
+  const [settingPrimary, setSettingPrimary] = useState<string | null>(null)
+  // Which device the permanent tip link opens (its lights play on tips)
+  const makePrimary = async (deviceId: string) => {
+    setSettingPrimary(deviceId)
+    const res = await apiService.put(`/api/devices/${deviceId}/primary`, {})
+    setSettingPrimary(null)
+    if (res.error) {
+      toast(res.error, 'error')
+      return
     }
+    setStats(prev => (prev ? { ...prev, devices: prev.devices.map(d => ({ ...d, isPrimary: d.id === deviceId })) } : prev))
+    toast('Your tip link now opens this device', 'success')
   }
 
   const fetchDeletedDevices = async () => {
@@ -1330,15 +1240,33 @@ const Dashboard: React.FC = () => {
 
   const hasSongRequestEnabled = stats?.devices?.some(device => device.isAllowSongRequest) ?? false
 
-  const displayName = userProfile?.stageName || `${userProfile?.firstName || ''} ${userProfile?.lastName || ''}`.trim() || 'Performer'
+  const terms = accountTerms(userProfile?.collectingFor)
+  const displayName = userProfile?.stageName || `${userProfile?.firstName || ''} ${userProfile?.lastName || ''}`.trim() || terms.fallbackName
+
+  // The permanent tip link: on Home, where it is easy to find, even before a device is added
+  const tipLinkId = stats?.tipLinkUrl?.split('/').pop() ?? ''
+  const tipLinkCard = stats && (stats.tipLinkUrl || stats.tipLinkReady === false) ? (
+    <TipLinkCard
+      url={stats.tipLinkUrl ?? null}
+      onFinishSetup={() => navigate('/profile')}
+      hasDevice={stats.devices.length > 0}
+      onDownload={() => setQrCardOpen(true)}
+      onCopy={() => {
+        void navigator.clipboard?.writeText(stats.tipLinkUrl ?? '').then(
+          () => toast('Link copied', 'success'),
+          () => toast('Could not copy the link', 'error')
+        )
+      }}
+    />
+  ) : undefined
 
   const navItems: PortalNavItem[] = [
     // Used every night, so on the phone's bar: Home, Tips, Live, Songs. Set-up screens (Devices) wait under More.
     { id: 'overview', label: 'Home', icon: 'home', pin: true },
     { id: 'tips', label: 'Tips', icon: 'coin', pin: true },
     // Live shows every tip as well as song requests, so everyone has it
-    { id: 'monitor', label: 'Live', icon: 'mic', pin: true },
-    { id: 'songs', label: 'Songs', icon: 'music', pin: true },
+    // A business takes tips only: no Live screen and no songs
+    ...(terms.team ? [] : [{ id: 'monitor', label: 'Live', icon: 'mic', pin: true } as PortalNavItem, { id: 'songs', label: 'Songs', icon: 'music', pin: true } as PortalNavItem]),
     { id: 'devices', label: 'Devices', icon: 'device' },
     ...(userProfile?.role === 'root_admin' ? [{ id: 'admin', label: 'Admin', icon: 'shield' } as PortalNavItem] : [])
   ]
@@ -1360,7 +1288,7 @@ const Dashboard: React.FC = () => {
   const PAGE_TITLES: Record<string, { title: string; subtitle?: string }> = {
     devices: { title: 'Devices', subtitle: 'Your Tipwave devices, tip amounts and QR codes.' },
     tips: { title: 'Tips', subtitle: 'Every tip, before and after fees.' },
-    songs: { title: 'Song catalog', subtitle: 'The songs your audience can pick from.' },
+    songs: { title: 'Song catalog', subtitle: `The songs your ${terms.audience} can pick from.` },
     monitor: { title: 'Live', subtitle: 'Tips and song requests as they come in.' }
   }
 
@@ -1396,8 +1324,8 @@ const Dashboard: React.FC = () => {
       {
         id: 'device',
         icon: 'device',
-        title: 'Add your first device',
-        detail: 'Register the Tipwave device you will perform with.',
+        title: 'Add a Tipwave device (optional)',
+        detail: 'Your tip link already takes tips. A device adds lights and sound.',
         done: stats.totalDevices > 0,
         actionLabel: 'Add device',
         onAction: handleAddDeviceClick
@@ -1411,13 +1339,13 @@ const Dashboard: React.FC = () => {
         actionLabel: 'Set up',
         onAction: () => navigate('/profile')
       },
-      ...(hasSongRequestEnabled
+      ...(hasSongRequestEnabled && !terms.team
         ? [
             {
               id: 'songs',
               icon: 'music' as const,
               title: 'Add songs to your catalog',
-              detail: 'Fans can only request songs that are in your catalog.',
+              detail: `${terms.tippers} can only request songs that are in your catalog.`,
               done: songCatalogCount > 0,
               actionLabel: 'Add songs',
               onAction: () => setActiveTab('songs')
@@ -1437,6 +1365,7 @@ const Dashboard: React.FC = () => {
   }
 
   return (
+    <AccountTermsProvider collectingFor={userProfile?.collectingFor}>
     <div className="min-h-screen bg-surface text-ink-900">
       {/* KYC Result Alert */}
       {/* Removed KYC alert as per edit hint */}
@@ -1519,8 +1448,9 @@ const Dashboard: React.FC = () => {
                 formatCurrency={formatCurrency}
                 onGoToDevices={() => (stats.totalDevices === 0 ? handleAddDeviceClick() : setActiveTab('devices'))}
                 onGoToTips={() => setActiveTab('tips')}
-                onGoToLive={() => setShowMonitorFullscreen(true)}
+                onGoToLive={terms.team ? undefined : () => setShowMonitorFullscreen(true)}
                 alertsSlot={<AlertsPrompt />}
+                tipLinkSlot={tipLinkCard}
                 showSlot={
                   showsEnabled ? (
                     <ShowCard
@@ -1616,13 +1546,14 @@ const Dashboard: React.FC = () => {
                         </dl>
 
                         <div className="mt-4 flex flex-wrap gap-2">
-                          <Button
-                            icon="download"
-                            loading={downloadingDeviceId === device.id}
-                            onClick={() => downloadQRCode(device.id, device.nickname)}
-                          >
-                            Download QR code
-                          </Button>
+                          {stats.devices.length > 1 &&
+                            (device.isPrimary ? (
+                              <StatusChip kind="active" label="Opens from your tip link" />
+                            ) : (
+                              <Button variant="secondary" loading={settingPrimary === device.id} onClick={() => makePrimary(device.id)}>
+                                Use for my tip link
+                              </Button>
+                            ))}
                           <Button
                             variant="secondary"
                             icon={device.isPaused ? 'play' : 'pause'}
@@ -1638,6 +1569,7 @@ const Dashboard: React.FC = () => {
                           </Button>
                         </div>
 
+                        {!terms.team && (
                         <div className="mt-4 flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
                           <div>
                             <div className="text-sm font-semibold text-ink-900">Song requests</div>
@@ -1650,7 +1582,8 @@ const Dashboard: React.FC = () => {
                             onChange={() => toggleSongRequestSetting(device)}
                           />
                         </div>
-                        {device.isAllowSongRequest && (
+                        )}
+                        {!terms.team && device.isAllowSongRequest && (
                           <DeviceSongPromptSwitch
                             deviceId={device.id}
                             checked={!!device.askForSongFirst}
@@ -1721,11 +1654,6 @@ const Dashboard: React.FC = () => {
                                 label="Random light effect"
                                 onChange={() => saveDeviceConfig(device, { isRandomLightEffect: !(device.isRandomLightEffect ?? false) })}
                               />
-                            </div>
-                            <div className="border-t border-slate-200 pt-3">
-                              <Button variant="secondary" icon="qr" onClick={() => window.open(device.qrCodeUrl, '_blank')}>
-                                Open tip page
-                              </Button>
                             </div>
                             {busyConfig && <div className="text-center text-xs text-brand-700">Saving…</div>}
                           </div>
@@ -1819,7 +1747,7 @@ const Dashboard: React.FC = () => {
                 className="mb-4"
                 active={tipsView}
                 onChange={id => setTipsView(id as 'tips' | 'shows')}
-                items={[{ id: 'shows', label: 'Shows' }, { id: 'tips', label: 'All tips' }]}
+                items={[{ id: 'shows', label: terms.Sessions }, { id: 'tips', label: 'All tips' }]}
               />
             )}
 
@@ -1906,12 +1834,13 @@ const Dashboard: React.FC = () => {
                         )}
                       </div>
 
+                      {!terms.team && (
                       <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 p-4">
                         <div className="flex items-center gap-3">
                           <IconTile name="music" size={40} />
                           <div>
                             <div className="font-semibold text-ink-900">Let people request songs</div>
-                            <div className="text-sm text-ink-500">Fans can pick a song when they tip. You can change this any time.</div>
+                            <div className="text-sm text-ink-500">{terms.tippers} can pick a song when they tip. You can change this any time.</div>
                           </div>
                         </div>
                         <Switch
@@ -1920,6 +1849,7 @@ const Dashboard: React.FC = () => {
                           onChange={() => setAddDeviceForm(prev => ({ ...prev, isAllowSongRequest: !prev.isAllowSongRequest }))}
                         />
                       </div>
+                      )}
 
                       {addDeviceErrors.submit && (
                         <Banner tone="error" title="We could not add the device">
@@ -1959,7 +1889,7 @@ const Dashboard: React.FC = () => {
               </div>
             )}
 
-            {activeTab === 'songs' && (
+            {activeTab === 'songs' && !terms.team && (
               <div id="songs-section" className="space-y-6">
                 <SongManagement profileId={userProfile?.id} />
               </div>
@@ -1989,6 +1919,19 @@ const Dashboard: React.FC = () => {
         </p>
       </Modal>
 
+      {tipLinkId && (
+        <QrCardDialog
+          open={qrCardOpen}
+          onClose={() => setQrCardOpen(false)}
+          title="Your tip link QR card"
+          deviceId={tipLinkId}
+          name={displayName}
+          fileLabel="tip-link"
+          audience={terms.team ? 'team' : 'self'}
+          note="This code never changes, even if you change devices, so you can print it once."
+        />
+      )}
+
       {/* Full-Screen Song Request Monitor */}
       <SongRequestMonitor
         profileId={userProfile?.id || ''}
@@ -1999,6 +1942,7 @@ const Dashboard: React.FC = () => {
         onTogglePause={toggleDevicePause}
       />
     </div>
+    </AccountTermsProvider>
   )
 }
 

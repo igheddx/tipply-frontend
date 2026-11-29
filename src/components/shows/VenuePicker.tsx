@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../ui'
 import { Modal } from '../ui/Modal'
 import { showApi } from '../../services/showApi'
+import { useAccountTerms } from '../../utils/accountTermsContext'
 
 interface Props {
   open: boolean
@@ -27,12 +28,13 @@ export function VenuePicker({ open, current, onPick, onClose }: Props) {
     }
   }, [open])
 
+  const t = useAccountTerms()
   const query = typed.trim().toLowerCase()
   const shown = query ? venues.filter(v => v.toLowerCase().includes(query)) : venues
   const exact = venues.some(v => v.toLowerCase() === query)
 
   return (
-    <Modal open={open} title="Where are you playing?" onClose={onClose}>
+    <Modal open={open} title={t.whereTitle} onClose={onClose}>
       <label className="block text-sm font-semibold text-ink-700" htmlFor="venue-typed">
         Search or add a place
       </label>

@@ -186,3 +186,51 @@ describe('Onboarding, step 2: the email code', () => {
     expect(screen.queryByRole('button', { name: 'Verify identity with Stripe' })).toBeNull()
   })
 })
+
+describe('Onboarding, step 1: who the tips are for', () => {
+  const chooseTeam = () => userEvent.click(screen.getByRole('radio', { name: /Business or team/ }))
+
+  it('starts on "Performer" and sends collectingFor "self"', async () => {
+    api.createProfileOnboarding.mockResolvedValue({ data: { id: 'p1' } })
+    api.sendOnboardingVerification.mockResolvedValue({ data: { message: 'sent' } })
+    await open()
+    expect(screen.getByRole('radio', { name: /^Performer/ })).toHaveAttribute('aria-checked', 'true')
+    await fillAccount()
+    await createAccount()
+    await screen.findByLabelText('Verification code')
+    expect(api.createProfileOnboarding).toHaveBeenCalledWith(expect.objectContaining({ collectingFor: 'self' }))
+  })
+
+  it('is one question, and switching back to Performer restores the stage-name wording', async () => {
+    await open()
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(1)
+    expect(screen.queryByText('Who are you collecting tips for?')).toBeNull()
+    await chooseTeam()
+    expect(screen.getByRole('radio', { name: /Business or team/ })).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(screen.getByRole('radio', { name: /^Performer/ }))
+    expect(screen.getByLabelText(/Stage name/)).toBeInTheDocument()
+  })
+
+  it('for a team asks for a team name, in words that fit, and sends collectingFor "team"', async () => {
+    api.createProfileOnboarding.mockResolvedValue({ data: { id: 'p1' } })
+    api.sendOnboardingVerification.mockResolvedValue({ data: { message: 'sent' } })
+    await open()
+    await chooseTeam()
+
+    expect(screen.getByLabelText(/Business or team name/)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/Stage name/)).toBeNull()
+    await createAccount()
+    expect(await screen.findByText('Enter the name your guests will see')).toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText('First name'), 'Sam')
+    await userEvent.type(screen.getByLabelText('Last name'), 'Baker')
+    await userEvent.type(screen.getByLabelText(/Business or team name/), 'Sweet Crumbs Coffee')
+    await userEvent.type(screen.getByLabelText('Email'), 'sam@truck.test')
+    await userEvent.type(screen.getByLabelText('Password'), 'Str0ng!Passw0rd')
+    await userEvent.type(screen.getByLabelText('Confirm password'), 'Str0ng!Passw0rd')
+    await createAccount()
+
+    await screen.findByLabelText('Verification code')
+    expect(api.createProfileOnboarding).toHaveBeenCalledWith(expect.objectContaining({ stageName: 'Sweet Crumbs Coffee', collectingFor: 'team' }))
+  })
+})

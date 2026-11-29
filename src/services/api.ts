@@ -368,6 +368,8 @@ class ApiService {
     email: string
     phone?: string
     password: string
+    // Who the tips are collected for: a person (default) or a team
+    collectingFor?: 'self' | 'team'
     // Venue sign-up
     accountType?: 'venue'
     businessName?: string

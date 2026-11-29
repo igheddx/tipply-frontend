@@ -3,6 +3,7 @@ import { Button, StatusChip } from '../ui'
 import { Modal } from '../ui/Modal'
 import { showApi, type ShowTip } from '../../services/showApi'
 import { useShowList } from '../../hooks/useShowList'
+import { useAccountTerms } from '../../utils/accountTermsContext'
 import { showTitle } from '../../utils/showName'
 import { RefundRequestDialog } from '../refunds/RefundRequestDialog'
 import { REFUND_WINDOW_DAYS } from '../../services/refundRequestApi'
@@ -26,6 +27,8 @@ interface Props {
  * earlier shows too, so a tip from last night is as easy to find as one from tonight.
  */
 export function ShowTipsSheet({ open, initialShowId, onClose, onChanged }: Props) {
+  const t = useAccountTerms()
+  const team = t.team
   const { shows, hasMore: moreShows, loadMore: loadMoreShows, loadingMore: loadingMoreShows } = useShowList(open)
   const [showId, setShowId] = useState<string | null>(null)
   const [tips, setTips] = useState<ShowTip[] | null>(null)
@@ -69,10 +72,10 @@ export function ShowTipsSheet({ open, initialShowId, onClose, onChanged }: Props
 
   return (
     <>
-      <Modal open={open} title="Tips in this show" onClose={onClose} wide>
+      <Modal open={open} title={`Tips in this ${t.session}`} onClose={onClose} wide>
         {shows.length > 1 && (
           <label className="mb-3 flex items-center gap-2 text-sm text-ink-500">
-            Show
+            {t.Session}
             <select
               value={showId ?? ''}
               onChange={e => setShowId(e.target.value)}
@@ -80,7 +83,7 @@ export function ShowTipsSheet({ open, initialShowId, onClose, onChanged }: Props
             >
               {shows.map((s, i) => (
                 <option key={s.id} value={s.id}>
-                  {showTitle(s, shows)}
+                  {showTitle(s, shows, t.session)}
                   {s.isLive ? ' (live)' : ''}
                   {i === 0 ? '' : ` · ${dayText(s.startedAt)}`}
                 </option>
@@ -93,14 +96,14 @@ export function ShowTipsSheet({ open, initialShowId, onClose, onChanged }: Props
                 disabled={loadingMoreShows}
                 className="rounded-lg px-2 py-1.5 text-sm font-semibold text-brand-700 hover:bg-slate-100 disabled:opacity-50"
               >
-                {loadingMoreShows ? 'Loading…' : 'Older shows'}
+                {loadingMoreShows ? 'Loading…' : `Older ${t.sessions}`}
               </button>
             )}
           </label>
         )}
         {selected && (
           <p className="mb-3 text-sm text-ink-500">
-            {showTitle(selected, shows)} · {dayText(selected.startedAt)}
+            {showTitle(selected, shows, t.session)} · {dayText(selected.startedAt)}
           </p>
         )}
 
@@ -113,9 +116,9 @@ export function ShowTipsSheet({ open, initialShowId, onClose, onChanged }: Props
             ))}
           </div>
         ) : tips.length === 0 ? (
-          <p className="text-sm text-ink-700">No tips in this show yet.</p>
+          <p className="text-sm text-ink-700">No tips in this {t.session} yet.</p>
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100" aria-label="Tips in this show">
+          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100" aria-label={`Tips in this ${t.session}`}>
             {tips.map(t => {
               const refunded = t.status === 'refunded'
               const canAsk = t.status === 'processed' && !t.refundRequest && withinWindow(t.createdAt)
@@ -123,7 +126,13 @@ export function ShowTipsSheet({ open, initialShowId, onClose, onChanged }: Props
                 <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
                   <span className="w-[4.5rem] text-sm font-semibold text-ink-900">{timeText(t.createdAt)}</span>
                   <span className={`text-base font-bold ${refunded ? 'text-ink-400 line-through' : 'text-ink-900'}`}>{money(t.amount)}</span>
-                  <span className="text-xs text-ink-500">{t.hasSongRequest ? 'Song request' : 'Tip only'}</span>
+                  {team ? (
+                    <span className="text-xs text-ink-500" data-testid="tip-fee">
+                      {t.processingFee != null ? `Card processing fee −${money(t.processingFee)}${t.platformFee ? ` · Tipwave fee −${money(t.platformFee)}` : ''}` : t.status === 'pending' ? 'Fees shown once charged' : ''}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-ink-500">{t.hasSongRequest ? 'Song request' : 'Tip only'}</span>
+                  )}
                   <span className="ml-auto flex items-center gap-2">
                     {refunded && <StatusChip kind="info" label="Refunded" />}
                     {t.status === 'pending' && <StatusChip kind="processing" label="Waiting" />}

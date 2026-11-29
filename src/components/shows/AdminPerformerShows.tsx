@@ -132,6 +132,11 @@ export function AdminPerformerShows({ profileId }: { profileId: string }) {
             </div>
           </div>
         </div>
+        {selected.tipCount > 0 && (
+          <p className="mt-2 text-xs font-semibold text-ink-700" data-testid="admin-show-fees">
+            Card processing fee (Stripe) −{money(selected.processingFees ?? 0)} · Tipwave platform fee {money(selected.platformFees ?? 0)} · account keeps {money(selected.youKeep)}
+          </p>
+        )}
         {!!selected.tipperCount && (
           <p className="mt-2 text-xs text-ink-500">
             {plural(selected.tipperCount, 'tipper')}

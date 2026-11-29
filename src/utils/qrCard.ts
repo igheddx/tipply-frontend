@@ -52,7 +52,9 @@ const fitFont = (ctx: CanvasRenderingContext2D, text: string, weight: number, st
 export async function renderQrCard(
   qr: CanvasImageSource & { width: number; height: number },
   stageName: string,
-  format: CardFormat = 'card'
+  format: CardFormat = 'card',
+  /** Who is tipped: a person ("self", the default) or a business or team ("team"). It sets the card's title and icon. */
+  audience: 'self' | 'team' = 'self'
 ): Promise<HTMLCanvasElement> {
   if (!qr.width || !qr.height) throw new Error('QR image is empty or failed to load')
 
@@ -88,7 +90,8 @@ export async function renderQrCard(
   ctx.fillStyle = PINK
   ctx.fillRect(0, headerH - 10, w, 10)
 
-  const title = 'Tip the performer'
+  // A business is never called a performer, and gets a people icon instead of the music note
+  const title = audience === 'team' ? 'Tip our team' : 'Tip the performer'
   const tile = 150
   const gap = 40
   const titlePx = fitFont(ctx, title, 800, 112, w - 140 - tile - gap)
@@ -99,7 +102,7 @@ export async function renderQrCard(
   ctx.beginPath()
   ctx.arc(startX + tile / 2, tileY + tile / 2, tile / 2, 0, Math.PI * 2)
   ctx.fill()
-  drawBrandIcon(ctx, 'music', startX + tile * 0.2, tileY + tile * 0.2, tile * 0.6, { strokeWidth: 1.7 })
+  drawBrandIcon(ctx, audience === 'team' ? 'users' : 'music', startX + tile * 0.2, tileY + tile * 0.2, tile * 0.6, { strokeWidth: 1.7 })
   ctx.fillStyle = '#FFFFFF'
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
@@ -222,6 +225,56 @@ export async function withPngDpi(png: Blob, dpi = PRINT_DPI): Promise<Blob> {
   out.set(chunk, ihdrEnd)
   out.set(bytes.subarray(ihdrEnd), ihdrEnd + chunk.length)
   return new Blob([out], { type: 'image/png' })
+}
+
+/**
+ * A US Letter page (8.5 x 11 in, portrait, 300 dpi) holding as many 4 x 6 in cards as fit, each with a dashed cut line on its edge:
+ * two upright cards side by side, and a third turned on its side underneath (cut it out and turn it to put it in a holder).
+ * 0.25 in is left clear all round, the least most printers can reach, so print at actual size (100%), never "fit to page".
+ */
+export const SHEET = { width: 2550, height: 3300 }
+export const SHEET_CARDS = 3
+
+export function renderCutSheet(card: CanvasImageSource & { width: number; height: number }): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = SHEET.width
+  canvas.height = SHEET.height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas is not available')
+  const M = 75 // 0.25 in
+  const W = QR_CARD_WIDTH
+  const H = QR_CARD_HEIGHT
+
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillRect(0, 0, SHEET.width, SHEET.height)
+
+  // Two upright cards across the top, touching so one cut separates them
+  const top = [{ x: M, y: M }, { x: M + W, y: M }]
+  for (const p of top) ctx.drawImage(card, p.x, p.y, W, H)
+
+  // The third lies on its side below them, centred, with a gap for the cut
+  const sideX = (SHEET.width - H) / 2
+  const sideY = M + H + M
+  ctx.save()
+  ctx.translate(sideX, sideY + W)
+  ctx.rotate(-Math.PI / 2)
+  ctx.drawImage(card, 0, 0, W, H)
+  ctx.restore()
+
+  // Dashed cut lines on every card's edge
+  ctx.save()
+  ctx.strokeStyle = '#111111'
+  ctx.lineWidth = 4
+  ctx.setLineDash([22, 14])
+  for (const p of top) ctx.strokeRect(p.x, p.y, W, H)
+  ctx.strokeRect(sideX, sideY, H, W)
+  ctx.restore()
+
+  ctx.fillStyle = SLATE
+  ctx.font = `400 28px ${FONT}`
+  ctx.textAlign = 'center'
+  ctx.fillText('Print at actual size (100%). Cut along the dashed lines. Turn the card on its side to fit a 4 × 6 holder.', SHEET.width / 2, SHEET.height - 28)
+  return canvas
 }
 
 /** The card as a PNG file with its print size set. */

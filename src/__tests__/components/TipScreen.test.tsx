@@ -24,6 +24,15 @@ describe('TipScreen', () => {
     expect(screen.getByText('Performing at The Flying J')).toBeInTheDocument()
   })
 
+  it('says "Tip" with the name for a person and "Thank the team" for a team', () => {
+    const { rerender } = render(<TipScreen {...base} performerName="Dave Lovett" />)
+    expect(screen.getByRole('heading', { name: 'Tip Dave Lovett' })).toBeInTheDocument()
+    rerender(<TipScreen {...base} performerName="Sweet Crumbs Coffee" collectingFor="team" />)
+    expect(screen.getByRole('heading', { name: 'Thank the team at Sweet Crumbs Coffee' })).toBeInTheDocument()
+    rerender(<TipScreen {...base} performerName="Dave Lovett" collectingFor="self" />)
+    expect(screen.getByRole('heading', { name: 'Tip Dave Lovett' })).toBeInTheDocument()
+  })
+
   it('shows no venue line on a performer\'s own device', () => {
     render(<TipScreen {...base} />)
     expect(screen.queryByText(/Performing at/)).toBeNull()

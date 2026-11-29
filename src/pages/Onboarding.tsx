@@ -85,6 +85,8 @@ const Onboarding: React.FC = () => {
   const [searchParams] = useSearchParams()
   const inviteToken = searchParams.get('invite') || ''
   const [accountType, setAccountType] = useState<AccountType>('performer')
+  // A performer is tipped as a person, or as a team (a food truck, café or crew). Only the words and the amounts change.
+  const [collectingFor, setCollectingFor] = useState<'self' | 'team'>('self')
   const [venuesEnabled, setVenuesEnabled] = useState(false)
   const [invitedBy, setInvitedBy] = useState<string | null>(null)
 
@@ -306,7 +308,7 @@ const Onboarding: React.FC = () => {
 
     if (!formData.firstName.trim()) newErrors.firstName = 'Enter your first name'
     if (!formData.lastName.trim()) newErrors.lastName = 'Enter your last name'
-    if (!isVenue && !formData.stageName.trim()) newErrors.stageName = 'Enter the name your audience will see'
+    if (!isVenue && !formData.stageName.trim()) newErrors.stageName = collectingFor === 'team' ? 'Enter the name your guests will see' : 'Enter the name your audience will see'
     if (isVenue) {
       if (!formData.businessName.trim()) newErrors.businessName = 'Enter the business name'
       if (formData.phone.replace(/\D/g, '').length < 10) newErrors.phone = 'Enter a phone number with area code'
@@ -397,6 +399,7 @@ const Onboarding: React.FC = () => {
         email: formData.email,
         phone: formData.phone,
         password: formData.password,
+        collectingFor: isVenue ? undefined : collectingFor,
         ...(isVenue
           ? {
               accountType: 'venue',
@@ -456,7 +459,7 @@ const Onboarding: React.FC = () => {
         email: formData.email,
         phone: formData.phone,
         nickname: formData.deviceNickname,
-        isAllowSongRequest: isVenue ? false : formData.isAllowSongRequest
+        isAllowSongRequest: isVenue || collectingFor === 'team' ? false : formData.isAllowSongRequest
       })
 
       if (result.error) {
@@ -784,18 +787,25 @@ const Onboarding: React.FC = () => {
     </div>
   )
 
-  const typeChoice = (value: AccountType, title: string, text: string, icon: BrandIconName) => (
+  // One choice: performer, business or team, or venue. A business is a performer-type account that collects for a team.
+  type Kind = 'performer' | 'team' | 'venue'
+  const kind: Kind = isVenue ? 'venue' : collectingFor === 'team' ? 'team' : 'performer'
+  const chooseKind = (value: Kind) => {
+    setAccountType(value === 'venue' ? 'venue' : 'performer')
+    setCollectingFor(value === 'team' ? 'team' : 'self')
+  }
+  const typeChoice = (value: Kind, title: string, text: string, icon: BrandIconName) => (
     <button
       type="button"
       role="radio"
-      aria-checked={accountType === value}
-      onClick={() => setAccountType(value)}
+      aria-checked={kind === value}
+      onClick={() => chooseKind(value)}
       disabled={profileCreated}
       className={`flex flex-1 items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors disabled:opacity-60 ${
-        accountType === value ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white hover:border-slate-300'
+        kind === value ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white hover:border-slate-300'
       }`}
     >
-      <IconTile name={icon} size={40} state={accountType === value ? 'current' : 'upcoming'} />
+      <IconTile name={icon} size={40} state={kind === value ? 'current' : 'upcoming'} />
       <span>
         <span className="block font-bold text-ink-900">{title}</span>
         <span className="block text-sm text-ink-500">{text}</span>
@@ -813,12 +823,13 @@ const Onboarding: React.FC = () => {
         </Banner>
       )}
 
-      {venuesEnabled && !inviteToken && (
+      {!inviteToken && (
         <div className="mb-6" role="radiogroup" aria-label="Account type">
           <p className="mb-2 text-sm font-semibold text-ink-700">I am a…</p>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3">
             {typeChoice('performer', 'Performer', 'I play, sing or entertain and get tipped.', 'mic')}
-            {typeChoice('venue', 'Venue', 'I own a venue with Tipwave devices that performers can use.', 'home')}
+            {typeChoice('team', 'Business or team', 'A food truck, café, shop or crew that collects tips.', 'users')}
+            {venuesEnabled && typeChoice('venue', 'Venue', 'I own a venue with Tipwave devices that performers can use.', 'home')}
           </div>
         </div>
       )}
@@ -889,15 +900,15 @@ const Onboarding: React.FC = () => {
         ) : (
           <Field
             id="stageName"
-            label="Stage name"
+            label={collectingFor === 'team' ? 'Business or team name' : 'Stage name'}
             error={errors.stageName}
-            hint="The name your audience sees on your tipping page."
+            hint={collectingFor === 'team' ? 'The name your guests see on your tipping page.' : 'The name your audience sees on your tipping page.'}
           >
             <input
               id="stageName"
               name="stageName"
               className={inputClass(!!errors.stageName)}
-              placeholder="Your artist or performer name"
+              placeholder={collectingFor === 'team' ? 'Your business or team name' : 'Your artist or performer name'}
               value={formData.stageName}
               onChange={handleInputChange}
             />

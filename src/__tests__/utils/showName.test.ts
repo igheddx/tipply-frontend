@@ -8,6 +8,11 @@ const show = (over: Partial<ShowSummary> = {}): ShowSummary => ({
 })
 
 describe('show names', () => {
+  it('uses the business word when given one', () => {
+    expect(defaultShowName(show(), 'service day')).toBe('Sat Nov 7 service day')
+    expect(showTitle(show(), [], 'service day')).toBe('Sat Nov 7 service day')
+  })
+
   it('is dated by when the show started, so a set past midnight keeps the day it began', () => {
     expect(defaultShowName(show())).toBe('Sat Nov 7 show')
   })

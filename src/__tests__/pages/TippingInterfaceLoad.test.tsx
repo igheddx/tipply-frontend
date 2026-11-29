@@ -56,6 +56,17 @@ const open = () =>
     </MemoryRouter>
   )
 
+describe('the tip page for an account that is not ready for payments', () => {
+  it('shows a kind message and never the tip amounts', async () => {
+    Object.assign(device, { isStripeVerified: false, isKycVerified: false, collectingFor: 'team' })
+    open()
+    expect(await screen.findByText('Tips are not open here yet')).toBeInTheDocument()
+    expect(screen.getByText(/This business is still getting set up/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /\$5/ })).toBeNull()
+    Object.assign(device, { isStripeVerified: true, isKycVerified: true, collectingFor: 'self' })
+  })
+})
+
 describe('the tip page on opening', () => {
   it('does not ask for the AWS IoT status, which a tipper cannot use', async () => {
     open()

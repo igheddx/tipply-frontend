@@ -70,6 +70,50 @@ interface DashboardMetricsResponse {
   stripeInTransit: number
   stripeLifetimeVolume: number
   recordedLifetimeGross?: number
+  recordedLifetimeRefunded?: number
+  recordedLifetimePending?: number
+  recordedLifetimeFailed?: number
+  recordedLifetimeOtherDevices?: number
+}
+
+/** Money that sits between what Stripe charged and what Tipwave recorded, line by line, so a gap can be traced without searching. */
+export function LifetimeGapBreakdown({ metrics }: { metrics?: DashboardMetricsResponse }) {
+  if (!metrics || metrics.recordedLifetimeGross === undefined) return null
+  const money = (n: number) => `$${n.toFixed(2)}`
+  const charged = metrics.stripeLifetimeVolume || 0
+  const recorded = metrics.recordedLifetimeGross
+  const refunded = metrics.recordedLifetimeRefunded || 0
+  const pending = metrics.recordedLifetimePending || 0
+  const failed = metrics.recordedLifetimeFailed || 0
+  const otherDevices = metrics.recordedLifetimeOtherDevices || 0
+  // Failed tips are not counted as explaining the gap: most were never charged
+  const left = charged - recorded - refunded - pending - otherDevices
+  const gap = charged - recorded
+  const rows: Array<[string, number, string]> = [
+    ['Refunded', refunded, 'Stripe still counts these as charged'],
+    ['Pending', pending, 'charged, waiting for the hourly batch'],
+    ['On a device no longer theirs', otherDevices, 'filed under this performer, left out of the totals'],
+    ['Marked failed', failed, 'only part of the gap if Stripe did charge them: use Recover charged tips'],
+  ]
+  return (
+    <div data-testid="lifetime-gap">
+      <div className="text-xs text-ink-500">Recorded in Tipwave: {money(recorded)}</div>
+      {Math.abs(gap) >= 0.01 && rows.filter(([, n]) => n >= 0.01).map(([label, n, note]) => (
+        <div key={label} className="text-xs text-ink-500">{label}: {money(n)} <span className="text-ink-400">({note})</span></div>
+      ))}
+      {Math.abs(gap) >= 0.01 && (
+        Math.abs(left) < 0.01 ? (
+          <div className="mt-1 text-xs font-semibold text-green-700">The difference of {money(Math.abs(gap))} is fully accounted for above.</div>
+        ) : (
+          <div className="mt-1 text-xs font-semibold text-amber-700">
+            {left > 0
+              ? `${money(left)} charged by Stripe is not matched to any Tipwave tip. A charge made outside Tipwave, such as a test, can cause this.`
+              : `Tipwave has ${money(-left)} more than Stripe charged.`}
+          </div>
+        )
+      )}
+    </div>
+  )
 }
 
 interface PerformerInsights {
@@ -667,15 +711,7 @@ const PerformerInsights: React.FC = () => {
                   <div className="text-sm text-ink-500">Lifetime Volume (gross)</div>
                   <div className="text-2xl font-bold text-ink-900">${(insights.metrics?.stripeLifetimeVolume || 0).toFixed(2)}</div>
                   <div className="text-xs text-ink-400">What Stripe charged</div>
-                  {insights.metrics?.recordedLifetimeGross !== undefined && (
-                    <div className="text-xs text-ink-500">Recorded in Tipwave: ${insights.metrics.recordedLifetimeGross.toFixed(2)}</div>
-                  )}
-                  {insights.metrics?.recordedLifetimeGross !== undefined &&
-                    Math.abs((insights.metrics.stripeLifetimeVolume || 0) - insights.metrics.recordedLifetimeGross) >= 0.01 && (
-                      <div className="mt-1 text-xs font-semibold text-amber-700">
-                        Differs by ${Math.abs((insights.metrics.stripeLifetimeVolume || 0) - insights.metrics.recordedLifetimeGross).toFixed(2)}. Some charged tips may be marked failed: use Recover charged tips.
-                      </div>
-                    )}
+                  <LifetimeGapBreakdown metrics={insights.metrics} />
                 </div>
                 
                 <div className="bg-white rounded-lg shadow-sm p-6">

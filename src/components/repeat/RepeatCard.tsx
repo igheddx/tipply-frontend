@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Card } from '../ui'
 import { repeatApi, type RepeatStats } from '../../services/repeatApi'
+import { useAccountTerms } from '../../utils/accountTermsContext'
 import { cohortFor, cohortText, daysText, percent } from '../../utils/repeat'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
@@ -25,6 +26,7 @@ export function RepeatCard({ refreshKey }: { refreshKey?: string | number }) {
     }
   }, [refreshKey])
 
+  const t = useAccountTerms()
   if (!loaded) return <div className="h-32 animate-pulse rounded-2xl bg-slate-100" aria-busy="true" />
   if (!stats) return null
 
@@ -33,7 +35,7 @@ export function RepeatCard({ refreshKey }: { refreshKey?: string | number }) {
   const back = daysText(stats.medianDaysToReturn)
 
   return (
-    <Card title="Your regulars" subtitle="People who come back to tip you on another night">
+    <Card title="Your regulars" subtitle={`People who come back to tip you on another ${t.returnUnit}`}>
       {stats.tippers === 0 ? (
         <p className="text-sm text-ink-700">Your regulars appear here once people start tipping you.</p>
       ) : (
@@ -48,14 +50,14 @@ export function RepeatCard({ refreshKey }: { refreshKey?: string | number }) {
             <div className="text-sm text-ink-700">
               {stats.returningTippers === 0
                 ? `${plural(stats.tippers, 'person')} has tipped you so far.`
-                : `${stats.returningTippers} of ${plural(stats.tippers, 'tipper')} tipped on more than one night.`}
+                : `${stats.returningTippers} of ${plural(stats.tippers, 'tipper')} tipped on more than one ${t.returnUnit}.`}
             </div>
           </div>
 
           <ul className="mt-4 space-y-1.5 text-sm text-ink-700">
             {within7 && <li>Back within a week: <strong className="text-ink-900">{within7}</strong></li>}
             {within30 && <li>Back within a month: <strong className="text-ink-900">{within30}</strong></li>}
-            {stats.regulars > 0 && <li>Regulars (three nights or more): <strong className="text-ink-900">{stats.regulars}</strong></li>}
+            {stats.regulars > 0 && <li>Regulars (three {t.returnUnit}s or more): <strong className="text-ink-900">{stats.regulars}</strong></li>}
             {back && stats.returningTippers > 0 && <li>People usually come back after about <strong className="text-ink-900">{back}</strong>.</li>}
             {stats.totalTipAmount > 0 && stats.returningTipAmount > 0 && (
               <li>
@@ -63,7 +65,7 @@ export function RepeatCard({ refreshKey }: { refreshKey?: string | number }) {
               </li>
             )}
           </ul>
-          {stats.returningTippers === 0 && <p className="mt-3 text-sm text-ink-500">Nobody has come back yet. It takes a few shows for regulars to show up.</p>}
+          {stats.returningTippers === 0 && <p className="mt-3 text-sm text-ink-500">Nobody has come back yet. It takes a few {t.sessions} for regulars to show up.</p>}
           <p className="mt-3 text-xs text-ink-500">Tippers are counted by the phone browser they use, so the real number is at least this high.</p>
         </>
       )}

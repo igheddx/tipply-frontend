@@ -29,7 +29,7 @@ import { repeatApi, type PerformerRepeatRow } from '../services/repeatApi';
 import { percent } from '../utils/repeat';
 import dayjs from 'dayjs';
 import { PortalShell, type PortalNavItem } from '../components/portal/PortalShell';
-import { Tabs as SegmentTabs, Banner, Button as UiButton, Card as UiCard, Modal, PageHeader, PageLoader, RefreshControl, StatCard, StatusChip, useFeedback, type ChipKind } from '../components/ui';
+import { Tabs as SegmentTabs, Banner, Button as UiButton, Card as UiCard, Modal, PageHeader, PageLoader, RefreshControl, StatCard, StatusChip, Switch, useFeedback, type ChipKind } from '../components/ui';
 import { BrandIcon } from '../components/icons/BrandIcons';
 
 const { Search } = Input;
@@ -62,6 +62,8 @@ interface PerformerSummary {
   stageName?: string;
   role: string;
   platformFeePercentage: number;
+  /** "team" for a business or team account: its platform fee is off by default */
+  collectingFor?: string;
   totalTips: number;
   totalGross: number;
   totalEarnings: number;
@@ -1055,6 +1057,7 @@ const AdminDashboard: React.FC = () => {
       render: (record: PerformerSummary) => (
         <div className="text-center">
           <div className="font-medium text-brand-700">{record.platformFeePercentage}%</div>
+          {record.collectingFor === 'team' && <div className="text-xs text-ink-500">Business</div>}
           <Button 
             type="link" 
             size="small"
@@ -2137,19 +2140,34 @@ const AdminDashboard: React.FC = () => {
                 Platform fee for <strong className="text-ink-900">{selectedPerformer.firstName} {selectedPerformer.lastName}</strong>. It is now{' '}
                 {selectedPerformer.platformFeePercentage}%.
               </p>
+              {selectedPerformer.collectingFor === 'team' && (
+                <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 p-4">
+                  <div>
+                    <div className="text-sm font-semibold text-ink-900">Charge a Tipwave platform fee</div>
+                    <p className="mt-0.5 text-xs text-ink-500">
+                      A business account has no platform fee by default: only the card processing fee (Stripe) is taken from its tips. Turn this on to charge the standard {7}% platform fee.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={newFeePercentage > 0}
+                    label="Charge a Tipwave platform fee"
+                    onChange={() => setNewFeePercentage(newFeePercentage > 0 ? 0 : 7)}
+                  />
+                </div>
+              )}
               <div>
                 <label htmlFor="fee-pct" className="mb-1.5 block text-sm font-semibold text-ink-700">New fee (%)</label>
                 <input
                   id="fee-pct"
                   type="number"
-                  min="0.01"
+                  min="0"
                   max="100"
                   step="0.01"
                   value={newFeePercentage}
                   onChange={(e) => setNewFeePercentage(Number(e.target.value))}
                   className='h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-ink-900 placeholder:text-ink-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-500'
                 />
-                <p className="mt-1.5 text-sm text-ink-500">A value between 0.01 and 100. It applies to new tips.</p>
+                <p className="mt-1.5 text-sm text-ink-500">A value between 0 and 100. 0 means no platform fee: only the card processing fee is taken. It applies to new tips.</p>
               </div>
             </div>
           )}

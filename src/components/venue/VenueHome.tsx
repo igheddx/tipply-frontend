@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Banner, Button, Card, EmptyState, StatusChip } from '../ui'
 import { useFeedback } from '../ui/Feedback'
 import { venueApi, type VenueDevice, type VenueProfile, type VenueSession } from '../../services/venueApi'
+import { TipLinkCard } from '../TipLinkCard'
+import { QrCardDialog } from '../QrCardDialog'
 import { PerformerChip } from './PerformerChip'
 import { LocationNote } from './LocationNote'
 import { timeOnly, untilLabel, windowLabel } from '../../utils/venueTime'
@@ -47,6 +49,9 @@ export function VenueHome({ venue, devices, requests, linkedCount, onChanged, on
     onChanged()
   }
 
+  const tipLinkId = venue.tipLinkUrl?.split('/').pop() ?? ''
+  const [qrOpen, setQrOpen] = useState(false)
+
   const approved = venue.status === 'approved'
 
   return (
@@ -80,6 +85,21 @@ export function VenueHome({ venue, devices, requests, linkedCount, onChanged, on
         >
           Performers you trust can only start a session by themselves when their phone shows they are at your venue. Open your profile on a device at the venue and tap “Use my current location”.
         </Banner>
+      )}
+
+      {venue.tipLinkUrl && (
+        <TipLinkCard
+          url={venue.tipLinkUrl}
+          hasDevice
+          note="Guests who scan this see who is performing on your devices right now. When nobody is, they see a short, kind message instead of tip amounts."
+          onDownload={() => setQrOpen(true)}
+          onCopy={() => {
+            void navigator.clipboard?.writeText(venue.tipLinkUrl ?? '').then(
+              () => toast('Link copied', 'success'),
+              () => toast('Could not copy the link', 'error')
+            )
+          }}
+        />
       )}
 
       {requests.length > 0 && (
@@ -150,6 +170,17 @@ export function VenueHome({ venue, devices, requests, linkedCount, onChanged, on
             Search for performers on Tipwave, or invite someone by email. Once they accept, they can use your devices.
           </EmptyState>
         </Card>
+      )}
+
+      {tipLinkId && (
+        <QrCardDialog
+          open={qrOpen}
+          onClose={() => setQrOpen(false)}
+          title="Your venue tip link QR card"
+          deviceId={tipLinkId}
+          name={venue.businessName ?? ''}
+          fileLabel="venue-tip-link"
+        />
       )}
     </div>
   )

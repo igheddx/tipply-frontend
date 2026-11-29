@@ -8,6 +8,7 @@ import { PortalShell, type PortalNavItem } from '../components/portal/PortalShel
 import { Banner, Button, Card, PageLoader, StatusChip, Tabs, ThemeToggle } from '../components/ui'
 import { IconTile } from '../components/icons/BrandIcons'
 import { photoSrc } from '../utils/photoUrl'
+import { accountTerms } from '../utils/accountTerms'
 
 interface ProfileData {
   firstName: string
@@ -18,6 +19,7 @@ interface ProfileData {
   bio?: string
   stripeAccountId?: string
   profilePhotoUrl?: string
+  collectingFor?: 'self' | 'team'
 }
 
 interface PasswordData {
@@ -464,10 +466,12 @@ const Profile: React.FC = () => {
     { id: 'overview', label: 'Home', icon: 'home' },
     { id: 'devices', label: 'Devices', icon: 'device' },
     { id: 'tips', label: 'Tips', icon: 'coin' },
-    { id: 'songs', label: 'Songs', icon: 'music' }
+    // A business takes tips only: no songs
+    ...(profile?.collectingFor === 'team' ? [] : [{ id: 'songs', label: 'Songs', icon: 'music' } as PortalNavItem])
   ]
   const goTo = (id: string) => navigate(id === 'overview' ? '/dashboard' : `/dashboard?tab=${id}`)
-  const displayName = profile?.stageName || `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim() || 'Performer'
+  const terms = accountTerms(profile?.collectingFor)
+  const displayName = profile?.stageName || `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim() || terms.fallbackName
 
   const inputClass = (hasError?: boolean) =>
     `h-12 w-full rounded-xl border bg-white px-4 text-ink-900 placeholder:text-ink-400 transition-colors focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-500 ${hasError ? 'border-red-400' : 'border-slate-300'}`
@@ -584,7 +588,7 @@ const Profile: React.FC = () => {
             </Card>
 
             <Card
-              title="Stage name and bio"
+              title={terms.nameAndBioTitle}
               actions={
                 editingSection !== 'public' && (
                   <Button variant="secondary" size="sm" onClick={() => handleEditProfile('public')}>
@@ -595,23 +599,23 @@ const Profile: React.FC = () => {
             >
               {editingSection === 'public' ? (
                 <div className="space-y-5">
-                  <Field label="Stage name" hint="The name your audience sees.">
-                    <input className={inputClass()} value={editForm.stageName} onChange={e => handleProfileInputChange('stageName', e.target.value)} placeholder="Your stage name" />
+                  <Field label={terms.nameLabel} hint={terms.nameHint}>
+                    <input className={inputClass()} value={editForm.stageName} onChange={e => handleProfileInputChange('stageName', e.target.value)} placeholder={terms.namePlaceholder} />
                   </Field>
-                  <Field label="Bio" hint="A short line about you. It appears on your tipping page.">
+                  <Field label="Bio" hint={terms.bioHint}>
                     <textarea
                       className={`${inputClass()} h-auto py-3`}
                       rows={4}
                       value={editForm.bio}
                       onChange={e => handleProfileInputChange('bio', e.target.value)}
-                      placeholder="Tell your audience a little about you"
+                      placeholder={terms.bioPlaceholder}
                     />
                   </Field>
                   {editActions}
                 </div>
               ) : (
                 <dl className="divide-y divide-slate-100">
-                  <ReadRow label="Stage name" value={profile?.stageName} />
+                  <ReadRow label={terms.nameLabel} value={profile?.stageName} />
                   <ReadRow label="Bio" value={profile?.bio} />
                 </dl>
               )}
@@ -619,8 +623,8 @@ const Profile: React.FC = () => {
           </div>
 
           {/* A small preview of the tipping page header, updating as you type */}
-          <aside className="lg:sticky lg:top-6" aria-label="How fans see you">
-            <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-ink-500">How fans see you</h2>
+          <aside className="lg:sticky lg:top-6" aria-label={terms.previewHeading}>
+            <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-ink-500">{terms.previewHeading}</h2>
             <div
               className="rounded-3xl p-5 text-white shadow-lift"
               style={{ background: 'linear-gradient(160deg,#0a2533,#0d4254 60%,#0f3447)' }}
@@ -634,7 +638,7 @@ const Profile: React.FC = () => {
                   </span>
                 )}
                 <div className="min-w-0">
-                  <div className="truncate font-extrabold">Tip {previewName}</div>
+                  <div className="truncate font-extrabold">{terms.tipTitle(previewName)}</div>
                   <div className="truncate text-sm text-white/70">{previewBio || 'Your bio shows here'}</div>
                 </div>
               </div>

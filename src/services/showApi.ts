@@ -15,11 +15,17 @@ export interface ShowSummary {
   waitingGross: number
   fees: number
   youKeep: number
+  /** Taken out of the charged tips: the card processing fee (Stripe) and Tipwave's platform fee, shown separately */
+  processingFees?: number
+  platformFees?: number
   refundedCount: number
   refundedGross: number
   /** Different people who tipped in this show, and how many of them had tipped this performer before */
   tipperCount?: number
   returningTipperCount?: number
+  /** Business accounts: how many people worked, and each person's equal share of what the team kept (null until entered) */
+  workerCount?: number | null
+  sharePerPerson?: number | null
 }
 
 export interface ShowList {
@@ -37,6 +43,10 @@ export interface ShowTip {
   status: string
   /** It came with a song request, or it was a tip only */
   hasSongRequest?: boolean
+  /** Fees taken out of this tip once charged (null before) */
+  processingFee?: number | null
+  platformFee?: number | null
+  youKeep?: number | null
   /** pending or declined when a refund was asked for this tip */
   refundRequest?: 'pending' | 'declined' | null
 }
@@ -51,6 +61,7 @@ export const showApi = {
   list: (page = 1, pageSize = 20) => apiService.get(`/api/shows?page=${page}&pageSize=${pageSize}`),
   startNew: () => apiService.post('/api/shows/new'),
   end: (id: string) => apiService.post(`/api/shows/${id}/end`),
+  setWorkers: (id: string, count: number) => apiService.put(`/api/shows/${id}/workers`, { count }),
   update: (id: string, body: { name: string | null; venueName: string | null }) => apiService.put(`/api/shows/${id}`, body),
   mergeIntoPrevious: (id: string) => apiService.post(`/api/shows/${id}/merge`),
   venues: () => apiService.get('/api/shows/venues'),
