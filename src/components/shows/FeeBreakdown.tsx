@@ -11,13 +11,15 @@ interface FeeBreakdownProps {
   platform: number
   /** What the account keeps from the charged tips */
   kept: number
+  /** False while the card processing fee is still provisional; it becomes final by itself (Stripe settles it shortly after each charge) */
+  final?: boolean
 }
 
 /**
  * Where the money went, line by line: what was tipped, what the card processor took, what Tipwave took, and what the account keeps.
  * The card processing fee is always shown on its own line, never folded into one "fees" number.
  */
-export function FeeBreakdown({ gross, waiting, processing, platform, kept }: FeeBreakdownProps) {
+export function FeeBreakdown({ gross, waiting, processing, platform, kept, final = true }: FeeBreakdownProps) {
   const charged = Math.max(0, gross - waiting)
   return (
     <div className="mt-4 rounded-xl border border-slate-200 p-4" data-testid="fee-breakdown">
@@ -39,6 +41,11 @@ export function FeeBreakdown({ gross, waiting, processing, platform, kept }: Fee
           <dd className="font-bold text-ink-900">{money(kept)}</dd>
         </div>
       </dl>
+      {!final && (
+        <p className="mt-2 text-xs font-semibold text-ink-700" data-testid="fee-pending">
+          Final card processing fee pending: Stripe is still settling it, so this figure may change slightly. It updates by itself and is final once the service day has ended.
+        </p>
+      )}
       {waiting > 0 && <p className="mt-2 text-xs text-ink-500">{money(waiting)} is waiting to be charged. Its fees are shown once it is.</p>}
     </div>
   )

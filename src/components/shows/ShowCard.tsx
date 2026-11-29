@@ -121,7 +121,7 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
         {show.youKeep > 0 ? ` · You keep ${money(show.youKeep)}` : ''}
       </p>
       {t.team && (
-        <FeeBreakdown gross={show.gross} waiting={show.waitingGross} processing={show.processingFees ?? 0} platform={show.platformFees ?? 0} kept={show.youKeep} />
+        <FeeBreakdown gross={show.gross} waiting={show.waitingGross} processing={show.processingFees ?? 0} platform={show.platformFees ?? 0} kept={show.youKeep} final={show.feesFinal !== false} />
       )}
       {!!show.tipperCount && (
         <p className="mt-1 text-xs text-ink-500">
