@@ -4,6 +4,7 @@ import { Modal } from '../ui/Modal'
 import { useFeedback } from '../ui/Feedback'
 import { showApi, type ShowSummary } from '../../services/showApi'
 import { useAccountTerms } from '../../utils/accountTermsContext'
+import { FeeBreakdown } from './FeeBreakdown'
 import { sharePerPerson } from '../../utils/tipShare'
 
 const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
@@ -84,10 +85,8 @@ export function HeadcountModal({ show, ending = false, onClose, onSaved }: Props
             onChange={e => setCount(e.target.value)}
             className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-ink-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
+          <FeeBreakdown gross={show.gross} waiting={show.waitingGross} processing={show.processingFees ?? 0} platform={show.platformFees ?? 0} kept={show.youKeep} />
           <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-ink-700" aria-live="polite">
-            <div>
-              Tips your team keeps after fees: <strong className="text-ink-900">{money(show.youKeep)}</strong>
-            </div>
             {share !== null ? (
               <div className="mt-1" data-testid="share-each">
                 Shared equally among {n} {n === 1 ? 'person' : 'people'}: <strong className="text-ink-900">{money(share)} each</strong>

@@ -4,6 +4,7 @@ import { useFeedback } from '../ui/Feedback'
 import { showApi, type ShowSummary } from '../../services/showApi'
 import { showTitle, showTimes } from '../../utils/showName'
 import { useAccountTerms } from '../../utils/accountTermsContext'
+import { FeeBreakdown } from './FeeBreakdown'
 import { HeadcountModal } from './HeadcountModal'
 import { VenuePicker } from './VenuePicker'
 import { ShowTipsSheet } from './ShowTipsSheet'
@@ -119,6 +120,9 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
         {plural(show.tipCount, 'tip')}, before fees
         {show.youKeep > 0 ? ` · You keep ${money(show.youKeep)}` : ''}
       </p>
+      {t.team && (
+        <FeeBreakdown gross={show.gross} waiting={show.waitingGross} processing={show.processingFees ?? 0} platform={show.platformFees ?? 0} kept={show.youKeep} />
+      )}
       {!!show.tipperCount && (
         <p className="mt-1 text-xs text-ink-500">
           {plural(show.tipperCount, 'tipper')}

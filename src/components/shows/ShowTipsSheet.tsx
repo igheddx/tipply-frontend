@@ -28,6 +28,7 @@ interface Props {
  */
 export function ShowTipsSheet({ open, initialShowId, onClose, onChanged }: Props) {
   const t = useAccountTerms()
+  const team = t.team
   const { shows, hasMore: moreShows, loadMore: loadMoreShows, loadingMore: loadingMoreShows } = useShowList(open)
   const [showId, setShowId] = useState<string | null>(null)
   const [tips, setTips] = useState<ShowTip[] | null>(null)
@@ -125,7 +126,13 @@ export function ShowTipsSheet({ open, initialShowId, onClose, onChanged }: Props
                 <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
                   <span className="w-[4.5rem] text-sm font-semibold text-ink-900">{timeText(t.createdAt)}</span>
                   <span className={`text-base font-bold ${refunded ? 'text-ink-400 line-through' : 'text-ink-900'}`}>{money(t.amount)}</span>
-                  <span className="text-xs text-ink-500">{t.hasSongRequest ? 'Song request' : 'Tip only'}</span>
+                  {team ? (
+                    <span className="text-xs text-ink-500" data-testid="tip-fee">
+                      {t.processingFee != null ? `Card processing fee −${money(t.processingFee)}${t.platformFee ? ` · Tipwave fee −${money(t.platformFee)}` : ''}` : t.status === 'pending' ? 'Fees shown once charged' : ''}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-ink-500">{t.hasSongRequest ? 'Song request' : 'Tip only'}</span>
+                  )}
                   <span className="ml-auto flex items-center gap-2">
                     {refunded && <StatusChip kind="info" label="Refunded" />}
                     {t.status === 'pending' && <StatusChip kind="processing" label="Waiting" />}

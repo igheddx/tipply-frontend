@@ -167,6 +167,11 @@ export function ShowsList({ refreshKey }: { refreshKey?: string | number }) {
                   {plural(show.refundedCount, 'tip')} ({money(show.refundedGross)}) refunded to the tipper and not counted.
                 </div>
               )}
+              {t.team && show.tipCount > 0 && (
+                <div className="mt-1 text-xs text-ink-500" data-testid="list-fees">
+                  Card processing fee −{money(show.processingFees ?? 0)} · Tipwave fee {money(show.platformFees ?? 0)} · keeps {money(show.youKeep)}
+                </div>
+              )}
               {t.team && show.workerCount && show.sharePerPerson != null && (
                 <div className="mt-1 text-xs font-semibold text-brand-800">
                   {show.workerCount} {show.workerCount === 1 ? 'person' : 'people'} · {money(show.sharePerPerson)} each
