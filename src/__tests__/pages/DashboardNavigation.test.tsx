@@ -167,6 +167,17 @@ describe('the performer dashboard, Devices', () => {
     expect(screen.getAllByRole('button', { name: /Download QR code/ })).toHaveLength(1)
   })
 
+  it('holds the tip link back until the account can take payments, and says why', async () => {
+    api.getDashboardStats.mockResolvedValue({ data: { ...stats([device()]), tipLinkUrl: null, tipLinkReady: false } })
+    render(<Dashboard />)
+    expect(await screen.findByTestId('tip-link-locked')).toBeInTheDocument()
+    expect(screen.queryByTestId('tip-link-url')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Download QR code/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Finish payout set-up' }))
+    expect(navigate).toHaveBeenCalledWith('/profile')
+  })
+
   it('shows the tip link on Home even before any device is added', async () => {
     api.getDashboardStats.mockResolvedValue({ data: stats([]) })
     render(<Dashboard />)

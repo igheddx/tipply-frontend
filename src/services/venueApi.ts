@@ -92,6 +92,8 @@ export interface VenueInvite {
 
 export interface VenueProfile {
   id: string
+  /** The venue's permanent tip page: it shows a kind message unless a performer who is ready for payments is on one of its devices */
+  tipLinkUrl?: string | null
   businessName?: string | null
   firstName: string
   lastName: string

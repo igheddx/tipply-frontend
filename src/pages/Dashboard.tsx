@@ -38,6 +38,8 @@ import AlertsPrompt from '../components/portal/AlertsPrompt'
 interface DashboardStats {
   /** The account's permanent tip page: it never changes when devices do */
   tipLinkUrl?: string | null
+  /** False until the account can take payments; the link is then withheld */
+  tipLinkReady?: boolean
   totalDevices: number
   activeDevices: number
   totalTipsReceived: number
@@ -1356,14 +1358,15 @@ const Dashboard: React.FC = () => {
 
   // The permanent tip link: on Home, where it is easy to find, even before a device is added
   const tipLinkId = stats?.tipLinkUrl?.split('/').pop() ?? ''
-  const tipLinkCard = stats?.tipLinkUrl ? (
+  const tipLinkCard = stats && (stats.tipLinkUrl || stats.tipLinkReady === false) ? (
     <TipLinkCard
-      url={stats.tipLinkUrl}
+      url={stats.tipLinkUrl ?? null}
+      onFinishSetup={() => navigate('/profile')}
       hasDevice={stats.devices.length > 0}
       downloading={downloadingDeviceId === tipLinkId}
       onDownload={() => downloadQRCode(tipLinkId, displayName)}
       onCopy={() => {
-        void navigator.clipboard?.writeText(stats.tipLinkUrl!).then(
+        void navigator.clipboard?.writeText(stats.tipLinkUrl ?? '').then(
           () => toast('Link copied', 'success'),
           () => toast('Could not copy the link', 'error')
         )

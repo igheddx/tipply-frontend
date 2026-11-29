@@ -1204,8 +1204,8 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   // Check if device is verified (Stripe and KYC)
   if (isDeviceVerified === false) {
     return (
-      <InfoScreen feedback={userId ? { userId, deviceUuid: deviceInfo?.uuid } : undefined} icon="shield" title="Performer not set up">
-        This performer is not set up to receive tips yet. Please let them know.
+      <InfoScreen feedback={userId ? { userId, deviceUuid: deviceInfo?.uuid } : undefined} icon="shield" title="Tips are not open here yet">
+        {deviceInfo?.collectingFor === 'team' ? 'This business' : 'This performer'} is still getting set up to receive tips, so this page cannot take one yet. Thank you for wanting to, and please check back soon.
       </InfoScreen>
     )
   }
