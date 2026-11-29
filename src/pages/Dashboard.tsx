@@ -30,11 +30,14 @@ import { DEFAULT_TIP_AMOUNTS, TIP_AMOUNT_COUNT, SOUND_OPTIONS, VOLUME_OPTIONS, D
 import TipButtonsCard from '../components/TipButtonsCard'
 import DeviceSongPromptSwitch from '../components/DeviceSongPromptSwitch'
 import { readyToPayOut } from '../utils/payouts'
+import { TipLinkCard } from '../components/TipLinkCard'
 import { accountTerms } from '../utils/accountTerms'
 import { AccountTermsProvider } from '../utils/accountTermsContext'
 import AlertsPrompt from '../components/portal/AlertsPrompt'
 
 interface DashboardStats {
+  /** The account's permanent tip page: it never changes when devices do */
+  tipLinkUrl?: string | null
   totalDevices: number
   activeDevices: number
   totalTipsReceived: number
@@ -80,6 +83,8 @@ interface DeviceSummary {
   totalTipsCount: number
   lastTipReceived: string
   qrCodeUrl: string
+  /** The device the account's permanent tip link opens */
+  isPrimary?: boolean
   isAllowSongRequest: boolean
   askForSongFirst?: boolean
   isSoundEnabled?: boolean
@@ -929,6 +934,20 @@ const Dashboard: React.FC = () => {
     }
   }
 
+  const [settingPrimary, setSettingPrimary] = useState<string | null>(null)
+  // Which device the permanent tip link opens (its lights play on tips)
+  const makePrimary = async (deviceId: string) => {
+    setSettingPrimary(deviceId)
+    const res = await apiService.put(`/api/devices/${deviceId}/primary`, {})
+    setSettingPrimary(null)
+    if (res.error) {
+      toast(res.error, 'error')
+      return
+    }
+    setStats(prev => (prev ? { ...prev, devices: prev.devices.map(d => ({ ...d, isPrimary: d.id === deviceId })) } : prev))
+    toast('Your tip link now opens this device', 'success')
+  }
+
   const downloadQRCode = async (deviceId: string, nickname: string) => {
     setDownloadingDeviceId(deviceId)
     try {
@@ -1555,6 +1574,21 @@ const Dashboard: React.FC = () => {
                   <Button variant="ghost" icon="refresh" onClick={refreshDashboard} aria-label="Refresh device status" title="Refresh device status" />
                 </div>
 
+                {stats.tipLinkUrl && (
+                  <TipLinkCard
+                    url={stats.tipLinkUrl}
+                    hasDevice={stats.devices.length > 0}
+                    downloading={downloadingDeviceId === stats.tipLinkUrl.split('/').pop()}
+                    onDownload={() => downloadQRCode(stats.tipLinkUrl!.split('/').pop() ?? '', displayName)}
+                    onCopy={() => {
+                      void navigator.clipboard?.writeText(stats.tipLinkUrl!).then(
+                        () => toast('Link copied', 'success'),
+                        () => toast('Could not copy the link', 'error')
+                      )
+                    }}
+                  />
+                )}
+
                 {stats.devices.length === 0 && (
                   <Card>
                     <EmptyState
@@ -1620,13 +1654,14 @@ const Dashboard: React.FC = () => {
                         </dl>
 
                         <div className="mt-4 flex flex-wrap gap-2">
-                          <Button
-                            icon="download"
-                            loading={downloadingDeviceId === device.id}
-                            onClick={() => downloadQRCode(device.id, device.nickname)}
-                          >
-                            Download QR code
-                          </Button>
+                          {stats.devices.length > 1 &&
+                            (device.isPrimary ? (
+                              <StatusChip kind="active" label="Opens from your tip link" />
+                            ) : (
+                              <Button variant="secondary" loading={settingPrimary === device.id} onClick={() => makePrimary(device.id)}>
+                                Use for my tip link
+                              </Button>
+                            ))}
                           <Button
                             variant="secondary"
                             icon={device.isPaused ? 'play' : 'pause'}
@@ -1727,11 +1762,6 @@ const Dashboard: React.FC = () => {
                                 label="Random light effect"
                                 onChange={() => saveDeviceConfig(device, { isRandomLightEffect: !(device.isRandomLightEffect ?? false) })}
                               />
-                            </div>
-                            <div className="border-t border-slate-200 pt-3">
-                              <Button variant="secondary" icon="qr" onClick={() => window.open(device.qrCodeUrl, '_blank')}>
-                                Open tip page
-                              </Button>
                             </div>
                             {busyConfig && <div className="text-center text-xs text-brand-700">Saving…</div>}
                           </div>
