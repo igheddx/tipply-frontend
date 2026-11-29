@@ -10,6 +10,7 @@ import { RefundRequestDialog, type RefundableTip } from './refunds/RefundRequest
 import { useShowList } from '../hooks/useShowList'
 import { ShowTotalsStrip } from './shows/ShowTotalsStrip'
 import { showTitle } from '../utils/showName'
+import { useAccountTerms } from '../utils/accountTermsContext'
 
 interface SongRequest {
   songId: string
@@ -261,6 +262,7 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
 
   // The list of shows to pick from, loaded when the monitor opens (a page at a time, with "older shows" for the rest).
   // Watching someone else's screen: the show list would be the watcher's own, so it is left out; the queue shows their current show.
+  const terms = useAccountTerms()
   const { shows, hasMore: moreShows, loadMore: loadMoreShows, loadingMore: loadingMoreShows } = useShowList(isVisible && !readOnly)
 
   // Switching shows is not new activity: start the "what is new" tracking again so nothing glows or chimes
@@ -755,7 +757,7 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
       >
         {!readOnly && shows.length > 1 && (
           <div className="mx-auto mb-3 flex max-w-6xl items-center gap-2 text-sm text-ink-500">
-            <label htmlFor="monitor-show">Show</label>
+            <label htmlFor="monitor-show">{terms.Session}</label>
             <select
               id="monitor-show"
               value={pickedShowId ?? ''}
@@ -764,7 +766,7 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
             >
               {shows.map((sh, i) => (
                 <option key={sh.id} value={i === 0 ? '' : sh.id}>
-                  {showTitle(sh, shows)}
+                  {showTitle(sh, shows, terms.session)}
                   {sh.isLive ? ' (live)' : ''}
                   {i === 0 ? '' : ` · ${new Date(sh.startedAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`}
                 </option>
@@ -777,7 +779,7 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
                 disabled={loadingMoreShows}
                 className="rounded-lg px-2 py-1.5 text-sm font-semibold text-brand-700 hover:bg-slate-100 disabled:opacity-50"
               >
-                {loadingMoreShows ? 'Loading…' : 'Older shows'}
+                {loadingMoreShows ? 'Loading…' : `Older ${terms.sessions}`}
               </button>
             )}
           </div>

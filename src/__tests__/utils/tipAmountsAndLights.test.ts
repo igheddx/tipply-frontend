@@ -20,7 +20,7 @@ describe('tip amounts', () => {
   })
 
   it('offers the sixteen amounts from $2 to $100', () => {
-    expect(ALLOWED_TIP_AMOUNTS).toEqual([2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100])
+    expect(ALLOWED_TIP_AMOUNTS).toEqual([2, 3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100])
   })
 
   it('accepts exactly six different amounts from the list', () => {

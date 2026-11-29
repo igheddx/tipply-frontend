@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useAccountTerms } from '../../utils/accountTermsContext'
 import { showApi, type ShowSummary } from '../../services/showApi'
 
 const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
@@ -18,6 +19,7 @@ interface Props {
  * on someone else's screen (the caller does not render it there).
  */
 export function ShowTotalsStrip({ active, picked = null, refreshMs = 5000 }: Props) {
+  const t = useAccountTerms()
   const [current, setCurrent] = useState<ShowSummary | null>(null)
 
   useEffect(() => {
@@ -45,8 +47,8 @@ export function ShowTotalsStrip({ active, picked = null, refreshMs = 5000 }: Pro
   if (!show) return null
 
   return (
-    <section aria-label="Show totals" className="flex flex-none flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-slate-200 bg-white px-4 py-2">
-      <span className="text-xs font-semibold uppercase tracking-wide text-ink-500">{show.isLive ? 'Tonight' : 'This show'}</span>
+    <section aria-label={`${t.Session} totals`} className="flex flex-none flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-slate-200 bg-white px-4 py-2">
+      <span className="text-xs font-semibold uppercase tracking-wide text-ink-500">{show.isLive ? t.tonight : `This ${t.session}`}</span>
       <span className="text-2xl font-extrabold text-ink-900" aria-label={`You keep ${money(show.youKeep)}`}>
         {money(show.youKeep)}
         <span className="ml-1 text-xs font-semibold text-ink-500">you keep</span>

@@ -4,6 +4,7 @@ import { Modal } from '../ui/Modal'
 import { StatusChip } from '../ui'
 import { useFeedback } from '../ui/Feedback'
 import { showApi, type ShowSummary, type ShowTip } from '../../services/showApi'
+import { useAccountTerms } from '../../utils/accountTermsContext'
 import { showTitle } from '../../utils/showName'
 
 const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
@@ -30,6 +31,7 @@ interface Props {
  */
 export function SplitShowModal({ show, allShows, onClose, onSplit }: Props) {
   const { toast } = useFeedback()
+  const t = useAccountTerms()
   const [tips, setTips] = useState<ShowTip[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [chosen, setChosen] = useState<string | null>(null)
@@ -64,14 +66,14 @@ export function SplitShowModal({ show, allShows, onClose, onSplit }: Props) {
       toast(res.error, 'error')
       return
     }
-    toast('Split into two shows', 'success')
+    toast(`Split into two ${t.sessions}`, 'success')
     onSplit()
   }
 
   return (
     <Modal
       open={!!show}
-      title="Split this show"
+      title={`Split this ${t.session}`}
       onClose={onClose}
       footer={
         <Button size="lg" block disabled={index < 1} loading={saving} onClick={split}>
@@ -82,7 +84,7 @@ export function SplitShowModal({ show, allShows, onClose, onSplit }: Props) {
       {show && (
         <>
           <p className="text-sm text-ink-700">
-            {showTitle(show, allShows)}: tap the <strong>first tip of the new show</strong>. Everything before it stays in this show.
+            {showTitle(show, allShows, t.session)}: tap the <strong>first tip of the new {t.session}</strong>. Everything before it stays in this {t.session}.
           </p>
 
           {failed ? (
@@ -94,7 +96,7 @@ export function SplitShowModal({ show, allShows, onClose, onSplit }: Props) {
               ))}
             </div>
           ) : (
-            <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-100" aria-label="Tips in this show">
+            <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-100" aria-label={`Tips in this ${t.session}`}>
               {tips.map((tip, i) => {
                 const first = i === 0
                 const isChosen = tip.id === chosen
@@ -102,7 +104,7 @@ export function SplitShowModal({ show, allShows, onClose, onSplit }: Props) {
                 return (
                   <li key={tip.id}>
                     {(i === 0 || newDay) && <div className="bg-slate-50 px-4 py-1.5 text-xs font-semibold text-ink-500">{dayText(tip.createdAt)}</div>}
-                    {isChosen && <div className="bg-brand-50 px-4 py-1.5 text-xs font-bold text-brand-800">New show starts here</div>}
+                    {isChosen && <div className="bg-brand-50 px-4 py-1.5 text-xs font-bold text-brand-800">New {t.session} starts here</div>}
                     <button
                       type="button"
                       disabled={first}
@@ -128,18 +130,18 @@ export function SplitShowModal({ show, allShows, onClose, onSplit }: Props) {
           {before && after && (
             <div className="mt-4 grid grid-cols-2 gap-3" data-testid="split-preview">
               <div className="rounded-xl border border-slate-200 p-3">
-                <div className="text-xs font-semibold text-ink-500">First show</div>
+                <div className="text-xs font-semibold text-ink-500">First {t.session}</div>
                 <div className="text-lg font-bold text-ink-900">{money(before.gross)}</div>
                 <div className="text-xs text-ink-500">{plural(before.count, 'tip')}</div>
               </div>
               <div className="rounded-xl border border-brand-200 bg-brand-50 p-3">
-                <div className="text-xs font-semibold text-brand-800">New show</div>
+                <div className="text-xs font-semibold text-brand-800">New {t.session}</div>
                 <div className="text-lg font-bold text-ink-900">{money(after.gross)}</div>
                 <div className="text-xs text-ink-500">{plural(after.count, 'tip')}</div>
               </div>
             </div>
           )}
-          <p className="mt-3 text-xs text-ink-500">Changed your mind later? Use “Join to the show before” to put them back together.</p>
+          <p className="mt-3 text-xs text-ink-500">Changed your mind later? Use “Join with the {t.session} before” to put them back together.</p>
         </>
       )}
     </Modal>

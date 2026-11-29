@@ -23,6 +23,18 @@ export function accountTerms(collectingFor?: string | null) {
     fallbackName: team ? 'Your business' : 'Performer',
     /** Who tips: guests of a business, fans of a performer */
     tippers: team ? 'Guests' : 'Fans',
-    audience: team ? 'guests' : 'audience'
+    audience: team ? 'guests' : 'audience',
+    /** One stretch of collecting tips: a performer's show, a business's service day */
+    session: team ? 'service day' : 'show',
+    sessions: team ? 'service days' : 'shows',
+    Session: team ? 'Service day' : 'Show',
+    Sessions: team ? 'Service days' : 'Shows',
+    /** Label for the running session in the live view */
+    tonight: team ? 'Today' : 'Tonight',
+    /** Prompt to say where the session is */
+    wherePrompt: team ? 'Add where you’re set up' : 'Add where you’re playing',
+    whereTitle: team ? 'Where are you set up?' : 'Where are you playing?',
+    /** A person who comes back: another night for a performer, another day for a business */
+    returnUnit: team ? 'day' : 'night'
   }
 }

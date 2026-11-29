@@ -24,4 +24,11 @@ describe('accountTerms', () => {
     expect(t.tipTitle('Sweet Crumbs')).toBe('Thank the team at Sweet Crumbs')
     expect(t.nameLabel).toBe('Business or team name')
   })
+
+  it('calls a business stretch of collecting a service day, never a show', () => {
+    const t = accountTerms('team')
+    expect([t.session, t.sessions, t.Session, t.Sessions, t.tonight, t.wherePrompt, t.whereTitle, t.returnUnit].join(' | ')).not.toMatch(/show|night|playing|perform/i)
+    expect(t.Sessions).toBe('Service days')
+    expect(accountTerms('self').Sessions).toBe('Shows')
+  })
 })

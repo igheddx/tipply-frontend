@@ -31,6 +31,7 @@ import TipButtonsCard from '../components/TipButtonsCard'
 import DeviceSongPromptSwitch from '../components/DeviceSongPromptSwitch'
 import { readyToPayOut } from '../utils/payouts'
 import { accountTerms } from '../utils/accountTerms'
+import { AccountTermsProvider } from '../utils/accountTermsContext'
 import AlertsPrompt from '../components/portal/AlertsPrompt'
 
 interface DashboardStats {
@@ -1439,6 +1440,7 @@ const Dashboard: React.FC = () => {
   }
 
   return (
+    <AccountTermsProvider collectingFor={userProfile?.collectingFor}>
     <div className="min-h-screen bg-surface text-ink-900">
       {/* KYC Result Alert */}
       {/* Removed KYC alert as per edit hint */}
@@ -1821,7 +1823,7 @@ const Dashboard: React.FC = () => {
                 className="mb-4"
                 active={tipsView}
                 onChange={id => setTipsView(id as 'tips' | 'shows')}
-                items={[{ id: 'shows', label: 'Shows' }, { id: 'tips', label: 'All tips' }]}
+                items={[{ id: 'shows', label: terms.Sessions }, { id: 'tips', label: 'All tips' }]}
               />
             )}
 
@@ -2001,6 +2003,7 @@ const Dashboard: React.FC = () => {
         onTogglePause={toggleDevicePause}
       />
     </div>
+    </AccountTermsProvider>
   )
 }
 

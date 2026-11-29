@@ -3,7 +3,7 @@
 
 // Tip amounts every performer starts with; each performer picks six from ALLOWED_TIP_AMOUNTS (whole dollars, shown smallest to largest)
 export const DEFAULT_TIP_AMOUNTS = [5, 10, 15, 20, 50, 100]
-export const ALLOWED_TIP_AMOUNTS = [2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100]
+export const ALLOWED_TIP_AMOUNTS = [2, 3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100]
 export const TIP_AMOUNT_COUNT = 6
 export const MIN_TIP_AMOUNT = 2 // no $1 tips
 export const MAX_TIP_AMOUNT = 500
