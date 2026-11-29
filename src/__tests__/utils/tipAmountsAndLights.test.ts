@@ -19,8 +19,8 @@ describe('tip amounts', () => {
     DEFAULT_TIP_AMOUNTS.forEach(a => expect(ALLOWED_TIP_AMOUNTS).toContain(a))
   })
 
-  it('offers the sixteen amounts from $2 to $100', () => {
-    expect(ALLOWED_TIP_AMOUNTS).toEqual([2, 3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100])
+  it('offers every dollar from $2 to $10, then the larger steps to $100', () => {
+    expect(ALLOWED_TIP_AMOUNTS).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100])
   })
 
   it('accepts exactly six different amounts from the list', () => {

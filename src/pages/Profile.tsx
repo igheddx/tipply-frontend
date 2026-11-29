@@ -466,7 +466,8 @@ const Profile: React.FC = () => {
     { id: 'overview', label: 'Home', icon: 'home' },
     { id: 'devices', label: 'Devices', icon: 'device' },
     { id: 'tips', label: 'Tips', icon: 'coin' },
-    { id: 'songs', label: 'Songs', icon: 'music' }
+    // A business takes tips only: no songs
+    ...(profile?.collectingFor === 'team' ? [] : [{ id: 'songs', label: 'Songs', icon: 'music' } as PortalNavItem])
   ]
   const goTo = (id: string) => navigate(id === 'overview' ? '/dashboard' : `/dashboard?tab=${id}`)
   const terms = accountTerms(profile?.collectingFor)
