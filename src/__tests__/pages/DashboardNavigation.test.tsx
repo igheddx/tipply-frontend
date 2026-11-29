@@ -148,24 +148,30 @@ describe('the performer dashboard, Devices', () => {
     const fold = await screen.findByRole('button', { name: /Advanced/ })
     expect(fold).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByText('Random light effect')).toBeNull()
-    // by default a device shows only: status, pause and song requests. The one QR code and tip link are in "Your tip link" above the devices.
-    expect(screen.getByRole('button', { name: /Download QR code/ })).toBeInTheDocument()
+    // by default a device shows only: status, pause and song requests. The tip link and QR code live on Home, not on a device.
+    expect(screen.queryByRole('button', { name: /Download QR code/ })).toBeNull()
     expect(screen.getByRole('button', { name: /Pause/ })).toBeInTheDocument()
     expect(screen.getByText('Song requests')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Open tip page' })).toHaveLength(1)
 
     fireEvent.click(fold)
     expect(await screen.findByText('Random light effect')).toBeInTheDocument()
     expect(screen.getByText('Tone')).toBeInTheDocument()
     expect(screen.getByText('Volume')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Open tip page' })).toHaveLength(1) // still only the one in "Your tip link"
+    expect(screen.queryByRole('button', { name: 'Open tip page' })).toBeNull()
   })
 
-  it('shows one permanent tip link and QR code for the account, not one per device', async () => {
+  it('shows the permanent tip link and QR code on Home, one for the account and not one per device', async () => {
     api.getDashboardStats.mockResolvedValue({ data: stats([device(), device({ id: 'd2', uuid: 'u2', nickname: 'Bar', isPrimary: false })]) })
-    await openDevices()
+    render(<Dashboard />)
     expect(await screen.findByTestId('tip-link-url')).toHaveTextContent('https://x/tip/LINK1')
     expect(screen.getAllByRole('button', { name: /Download QR code/ })).toHaveLength(1)
+  })
+
+  it('shows the tip link on Home even before any device is added', async () => {
+    api.getDashboardStats.mockResolvedValue({ data: stats([]) })
+    render(<Dashboard />)
+    expect(await screen.findByTestId('tip-link-url')).toBeInTheDocument()
+    expect(screen.getByText(/takes tips without a device/)).toBeInTheDocument()
   })
 
   it('lets the owner choose which device the tip link opens, only when there are several', async () => {
@@ -182,7 +188,7 @@ describe('the performer dashboard, Devices', () => {
   it('does not offer a choice with a single device', async () => {
     api.getDashboardStats.mockResolvedValue({ data: stats([device({ isPrimary: true })]) })
     await openDevices()
-    await screen.findByTestId('tip-link-url')
+    await screen.findByText('Song requests')
     expect(screen.queryByRole('button', { name: 'Use for my tip link' })).toBeNull()
   })
 

@@ -50,6 +50,8 @@ interface HomeTabProps {
   requestsSlot?: ReactNode
   /** The one-time offer to turn on tip alerts on this phone or tablet; it shows nothing once that is done */
   alertsSlot?: ReactNode
+  /** The account's permanent tip link and QR code, near the top so it is easy to find and share */
+  tipLinkSlot?: ReactNode
   /** Top right of the greeting, e.g. the Refresh button */
   headerAction?: ReactNode
   /** Called after a withdrawal is sent, so the balances can be read again */
@@ -79,7 +81,7 @@ function MoneyRow({ row }: { row: { label: string; hint: string; value: string; 
   )
 }
 
-export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot, regularsSlot, requestsSlot, alertsSlot, headerAction, onWithdrawn, formatCurrency }: HomeTabProps) {
+export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot, regularsSlot, requestsSlot, alertsSlot, tipLinkSlot, headerAction, onWithdrawn, formatCurrency }: HomeTabProps) {
   const openSteps = data.nextSteps.filter(s => !s.done)
   const [showMore, setShowMore] = useState(false)
   const money = (n: number) => (data.balancesLoading ? '…' : formatCurrency(n))
@@ -115,8 +117,9 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
     { label: 'All-time tips', hint: 'Before fees. Payouts are after fees.', value: money(data.lifetime), icon: 'trend-up' }
   ]
 
-  // Missing device or payouts stops tips from working, so those lead the page. Songs and a photo wait lower down.
-  const setupBlocking = openSteps.some(st => st.id === 'device' || st.id === 'payouts')
+  // Missing payouts stops tips from reaching the bank, so it leads the page. A device is optional (the tip link takes tips without one).
+  // Songs and a photo wait lower down.
+  const setupBlocking = openSteps.some(st => st.id === 'payouts')
   const setupCard =
     openSteps.length > 0 ? (
       <Card title="Finish setting up" subtitle={`${openSteps.length} of ${data.nextSteps.length} left`}>
@@ -170,6 +173,8 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
       {setupBlocking && setupCard}
 
       {alertsSlot}
+
+      {tipLinkSlot}
 
       {onGoToLive && (
         <Button icon="mic" size="lg" block onClick={onGoToLive}>

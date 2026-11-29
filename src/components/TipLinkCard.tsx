@@ -17,7 +17,7 @@ export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, o
       <p className="break-all rounded-xl bg-surface px-3 py-2 text-sm font-semibold text-ink-900" data-testid="tip-link-url">
         {url}
       </p>
-      {!hasDevice && <p className="mt-2 text-xs text-ink-500">Add a device so tips from this link can light it up.</p>}
+      {!hasDevice && <p className="mt-2 text-xs text-ink-500">This link takes tips without a device. Add a Tipwave device if you want lights and sound.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button icon="download" loading={downloading} onClick={onDownload}>
           Download QR code

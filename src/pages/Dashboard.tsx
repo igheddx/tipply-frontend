@@ -1354,6 +1354,23 @@ const Dashboard: React.FC = () => {
   const terms = accountTerms(userProfile?.collectingFor)
   const displayName = userProfile?.stageName || `${userProfile?.firstName || ''} ${userProfile?.lastName || ''}`.trim() || terms.fallbackName
 
+  // The permanent tip link: on Home, where it is easy to find, even before a device is added
+  const tipLinkId = stats?.tipLinkUrl?.split('/').pop() ?? ''
+  const tipLinkCard = stats?.tipLinkUrl ? (
+    <TipLinkCard
+      url={stats.tipLinkUrl}
+      hasDevice={stats.devices.length > 0}
+      downloading={downloadingDeviceId === tipLinkId}
+      onDownload={() => downloadQRCode(tipLinkId, displayName)}
+      onCopy={() => {
+        void navigator.clipboard?.writeText(stats.tipLinkUrl!).then(
+          () => toast('Link copied', 'success'),
+          () => toast('Could not copy the link', 'error')
+        )
+      }}
+    />
+  ) : undefined
+
   const navItems: PortalNavItem[] = [
     // Used every night, so on the phone's bar: Home, Tips, Live, Songs. Set-up screens (Devices) wait under More.
     { id: 'overview', label: 'Home', icon: 'home', pin: true },
@@ -1418,8 +1435,8 @@ const Dashboard: React.FC = () => {
       {
         id: 'device',
         icon: 'device',
-        title: 'Add your first device',
-        detail: 'Register the Tipwave device you will perform with.',
+        title: 'Add a Tipwave device (optional)',
+        detail: 'Your tip link already takes tips. A device adds lights and sound.',
         done: stats.totalDevices > 0,
         actionLabel: 'Add device',
         onAction: handleAddDeviceClick
@@ -1544,6 +1561,7 @@ const Dashboard: React.FC = () => {
                 onGoToTips={() => setActiveTab('tips')}
                 onGoToLive={terms.team ? undefined : () => setShowMonitorFullscreen(true)}
                 alertsSlot={<AlertsPrompt />}
+                tipLinkSlot={tipLinkCard}
                 showSlot={
                   showsEnabled ? (
                     <ShowCard
@@ -1573,21 +1591,6 @@ const Dashboard: React.FC = () => {
                   </Button>
                   <Button variant="ghost" icon="refresh" onClick={refreshDashboard} aria-label="Refresh device status" title="Refresh device status" />
                 </div>
-
-                {stats.tipLinkUrl && (
-                  <TipLinkCard
-                    url={stats.tipLinkUrl}
-                    hasDevice={stats.devices.length > 0}
-                    downloading={downloadingDeviceId === stats.tipLinkUrl.split('/').pop()}
-                    onDownload={() => downloadQRCode(stats.tipLinkUrl!.split('/').pop() ?? '', displayName)}
-                    onCopy={() => {
-                      void navigator.clipboard?.writeText(stats.tipLinkUrl!).then(
-                        () => toast('Link copied', 'success'),
-                        () => toast('Could not copy the link', 'error')
-                      )
-                    }}
-                  />
-                )}
 
                 {stats.devices.length === 0 && (
                   <Card>
