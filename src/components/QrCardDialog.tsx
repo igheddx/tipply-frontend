@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, Modal } from './ui'
 import { fetchQrPng } from '../utils/qrImage'
-import { CARD_FORMATS, cardToPng, renderQrCard, type CardFormat } from '../utils/qrCard'
+import { CARD_FORMATS, cardToPng, renderCutSheet, renderQrCard, SHEET_CARDS, type CardFormat } from '../utils/qrCard'
 
 interface QrCardDialogProps {
   open: boolean
@@ -32,7 +32,7 @@ const saveBlob = (blob: Blob, filename: string) => {
 export function QrCardDialog({ open, onClose, title, deviceId, performerId, name, fileLabel, note }: QrCardDialogProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
-  const [busy, setBusy] = useState<CardFormat | null>(null)
+  const [busy, setBusy] = useState<CardFormat | 'sheet' | null>(null)
   const bitmapRef = useRef<ImageBitmap | null>(null)
 
   useEffect(() => {
@@ -73,6 +73,18 @@ export function QrCardDialog({ open, onClose, title, deviceId, performerId, name
     }
   }
 
+  // A Letter page of 4 x 6 cut-outs with dashed cut lines, for holders
+  const downloadSheet = async () => {
+    if (!bitmapRef.current) return
+    setBusy('sheet')
+    try {
+      const card = await renderQrCard(bitmapRef.current, name, 'card')
+      saveBlob(await cardToPng(renderCutSheet(card)), `tipwave-${fileLabel}-cut-out-sheet.png`.replace(/\s+/g, '-'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <Modal
       open={open}
@@ -80,6 +92,9 @@ export function QrCardDialog({ open, onClose, title, deviceId, performerId, name
       onClose={onClose}
       footer={
         <>
+          <Button variant="secondary" disabled={!previewUrl} loading={busy === 'sheet'} onClick={downloadSheet}>
+            Cut-out sheet ({SHEET_CARDS} × {CARD_FORMATS.card.label})
+          </Button>
           <Button variant="secondary" disabled={!previewUrl} loading={busy === 'card'} onClick={() => download('card')}>
             Download {CARD_FORMATS.card.label}
           </Button>
@@ -99,7 +114,7 @@ export function QrCardDialog({ open, onClose, title, deviceId, performerId, name
           <div className="flex h-72 items-center justify-center text-sm text-ink-500">Making your card…</div>
         )}
         {note && <p className="mt-3 text-sm text-ink-500">{note}</p>}
-        <p className="mt-1 text-xs text-ink-400">Print at actual size: 4 × 6 in for a table stand, 8.5 × 11 in (US Letter) for a wall or window.</p>
+        <p className="mt-1 text-xs text-ink-400">Print at actual size (100%, not “fit to page”). The cut-out sheet is one US Letter page with {SHEET_CARDS} bordered 4 × 6 in cards to cut out for holders; the large card is for an 8.5 × 11 in stand, wall or window.</p>
       </div>
     </Modal>
   )

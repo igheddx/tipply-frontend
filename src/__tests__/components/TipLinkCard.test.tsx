@@ -7,7 +7,7 @@ describe('TipLinkCard', () => {
   it('shows the link and its actions once there is one', () => {
     render(<TipLinkCard url="https://x/tip/abc" hasDevice onDownload={() => {}} onCopy={() => {}} />)
     expect(screen.getByTestId('tip-link-url')).toHaveTextContent('https://x/tip/abc')
-    expect(screen.getByRole('button', { name: /Download QR code/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Print QR code/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Open tip page' })).toBeInTheDocument()
   })
 
@@ -16,7 +16,7 @@ describe('TipLinkCard', () => {
     render(<TipLinkCard url={null} hasDevice onDownload={() => {}} onCopy={() => {}} onFinishSetup={onFinish} />)
     expect(screen.getByTestId('tip-link-locked')).toBeInTheDocument()
     expect(screen.queryByTestId('tip-link-url')).toBeNull()
-    expect(screen.queryByRole('button', { name: /Download QR code|Open tip page|Copy link/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Print QR code|Open tip page|Copy link/ })).toBeNull()
     screen.getByRole('button', { name: 'Finish payout set-up' }).click()
     expect(onFinish).toHaveBeenCalled()
   })

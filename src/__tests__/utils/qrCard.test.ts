@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { withPngDpi, CARD_FORMATS, PRINT_DPI } from '@/utils/qrCard'
+import { vi } from 'vitest'
+import { withPngDpi, CARD_FORMATS, PRINT_DPI, renderCutSheet, SHEET, SHEET_CARDS } from '@/utils/qrCard'
 
 // A tiny real 1x1 PNG
 const PNG_1X1 = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), c => c.charCodeAt(0))
@@ -60,5 +61,55 @@ describe('writing the print density into a PNG', () => {
   it('returns something that is not a PNG unchanged', async () => {
     const text = new Blob(['not a png at all, just text that is long enough to pass'], { type: 'text/plain' })
     expect(await withPngDpi(text)).toBe(text)
+  })
+})
+
+describe('the cut-out sheet', () => {
+  const draw = () => {
+    const calls: { fn: string; args: number[] }[] = []
+    const rotations: number[] = []
+    const ctx: any = new Proxy({}, {
+      get: (_t, name: string) => {
+        if (name === 'drawImage') return (_img: unknown, ...a: number[]) => calls.push({ fn: 'drawImage', args: a })
+        if (name === 'strokeRect') return (...a: number[]) => calls.push({ fn: 'strokeRect', args: a })
+        if (name === 'rotate') return (r: number) => rotations.push(r)
+        return () => {}
+      },
+      set: () => true
+    })
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx) as any
+    renderCutSheet({ width: 1200, height: 1800 } as any)
+    return { calls, rotations }
+  }
+
+  it('is one US Letter page at 300 dpi', () => {
+    expect(SHEET).toEqual({ width: 2550, height: 3300 })
+  })
+
+  it('fits three 4 x 6 cards, two upright and one on its side', () => {
+    const { calls, rotations } = draw()
+    expect(SHEET_CARDS).toBe(3)
+    expect(calls.filter(c => c.fn === 'drawImage')).toHaveLength(3)
+    expect(rotations).toEqual([-Math.PI / 2])
+  })
+
+  it('draws a cut line around every card, inside the printable margin and never overlapping', () => {
+    const { calls } = draw()
+    const boxes = calls.filter(c => c.fn === 'strokeRect').map(c => ({ x: c.args[0], y: c.args[1], w: c.args[2], h: c.args[3] }))
+    expect(boxes).toHaveLength(3)
+    for (const b of boxes) {
+      expect(b.x).toBeGreaterThanOrEqual(75) // 0.25 in clear all round
+      expect(b.y).toBeGreaterThanOrEqual(75)
+      expect(b.x + b.w).toBeLessThanOrEqual(SHEET.width - 75)
+      expect(b.y + b.h).toBeLessThanOrEqual(SHEET.height - 75)
+    }
+    // the three cards are 4 x 6 in (or 6 x 4 turned): same area, none overlapping another
+    for (const b of boxes) expect(b.w * b.h).toBe(1200 * 1800)
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], c = boxes[j]
+        const overlap = a.x < c.x + c.w && c.x < a.x + a.w && a.y < c.y + c.h && c.y < a.y + a.h
+        expect(overlap).toBe(false)
+      }
   })
 })

@@ -149,7 +149,7 @@ describe('the performer dashboard, Devices', () => {
     expect(fold).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByText('Random light effect')).toBeNull()
     // by default a device shows only: status, pause and song requests. The tip link and QR code live on Home, not on a device.
-    expect(screen.queryByRole('button', { name: /Download QR code/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Print QR code/ })).toBeNull()
     expect(screen.getByRole('button', { name: /Pause/ })).toBeInTheDocument()
     expect(screen.getByText('Song requests')).toBeInTheDocument()
 
@@ -164,7 +164,7 @@ describe('the performer dashboard, Devices', () => {
     api.getDashboardStats.mockResolvedValue({ data: stats([device(), device({ id: 'd2', uuid: 'u2', nickname: 'Bar', isPrimary: false })]) })
     render(<Dashboard />)
     expect(await screen.findByTestId('tip-link-url')).toHaveTextContent('https://x/tip/LINK1')
-    expect(screen.getAllByRole('button', { name: /Download QR code/ })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /Print QR code/ })).toHaveLength(1)
   })
 
   it('holds the tip link back until the account can take payments, and says why', async () => {
@@ -172,7 +172,7 @@ describe('the performer dashboard, Devices', () => {
     render(<Dashboard />)
     expect(await screen.findByTestId('tip-link-locked')).toBeInTheDocument()
     expect(screen.queryByTestId('tip-link-url')).toBeNull()
-    expect(screen.queryByRole('button', { name: /Download QR code/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Print QR code/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Finish payout set-up' }))
     expect(navigate).toHaveBeenCalledWith('/profile')

@@ -3,7 +3,7 @@ import { Banner, Button, Card, EmptyState, StatusChip } from '../ui'
 import { useFeedback } from '../ui/Feedback'
 import { venueApi, type VenueDevice, type VenueProfile, type VenueSession } from '../../services/venueApi'
 import { TipLinkCard } from '../TipLinkCard'
-import { fetchQrPng } from '../../utils/qrImage'
+import { QrCardDialog } from '../QrCardDialog'
 import { PerformerChip } from './PerformerChip'
 import { LocationNote } from './LocationNote'
 import { timeOnly, untilLabel, windowLabel } from '../../utils/venueTime'
@@ -50,21 +50,7 @@ export function VenueHome({ venue, devices, requests, linkedCount, onChanged, on
   }
 
   const tipLinkId = venue.tipLinkUrl?.split('/').pop() ?? ''
-  const downloadLinkQr = async () => {
-    try {
-      const png = await fetchQrPng(tipLinkId)
-      const url = URL.createObjectURL(png)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = 'tipwave-venue-qr.png'
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-    } catch {
-      toast('The QR code could not be downloaded. Try again in a moment.', 'error')
-    }
-  }
+  const [qrOpen, setQrOpen] = useState(false)
 
   const approved = venue.status === 'approved'
 
@@ -106,7 +92,7 @@ export function VenueHome({ venue, devices, requests, linkedCount, onChanged, on
           url={venue.tipLinkUrl}
           hasDevice
           note="Guests who scan this see who is performing on your devices right now. When nobody is, they see a short, kind message instead of tip amounts."
-          onDownload={downloadLinkQr}
+          onDownload={() => setQrOpen(true)}
           onCopy={() => {
             void navigator.clipboard?.writeText(venue.tipLinkUrl ?? '').then(
               () => toast('Link copied', 'success'),
@@ -184,6 +170,17 @@ export function VenueHome({ venue, devices, requests, linkedCount, onChanged, on
             Search for performers on Tipwave, or invite someone by email. Once they accept, they can use your devices.
           </EmptyState>
         </Card>
+      )}
+
+      {tipLinkId && (
+        <QrCardDialog
+          open={qrOpen}
+          onClose={() => setQrOpen(false)}
+          title="Your venue tip link QR card"
+          deviceId={tipLinkId}
+          name={venue.businessName ?? ''}
+          fileLabel="venue-tip-link"
+        />
       )}
     </div>
   )

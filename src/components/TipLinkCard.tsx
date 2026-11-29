@@ -44,7 +44,7 @@ export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, o
       {!hasDevice && <p className="mt-2 text-xs text-ink-500">This link takes tips without a device. Add a Tipwave device if you want lights and sound.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button icon="download" loading={downloading} onClick={onDownload}>
-          Download QR code
+          Print QR code
         </Button>
         <Button variant="secondary" icon="qr" onClick={() => window.open(url, '_blank', 'noopener')}>
           Open tip page

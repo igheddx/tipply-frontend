@@ -65,4 +65,11 @@ describe('QR card dialog', () => {
     unmount()
     expect((URL as any).revokeObjectURL).toHaveBeenCalledWith('blob:preview')
   })
+
+  it('offers the cut-out sheet and the large portrait page', async () => {
+    renderDialog()
+    await screen.findByAltText(/QR card/)
+    expect(screen.getByRole('button', { name: /Cut-out sheet \(3 × 4 × 6 in\)/ })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Download 8.5 × 11 in' })).toBeEnabled()
+  })
 })
