@@ -787,18 +787,25 @@ const Onboarding: React.FC = () => {
     </div>
   )
 
-  const typeChoice = (value: AccountType, title: string, text: string, icon: BrandIconName) => (
+  // One choice: performer, business or team, or venue. A business is a performer-type account that collects for a team.
+  type Kind = 'performer' | 'team' | 'venue'
+  const kind: Kind = isVenue ? 'venue' : collectingFor === 'team' ? 'team' : 'performer'
+  const chooseKind = (value: Kind) => {
+    setAccountType(value === 'venue' ? 'venue' : 'performer')
+    setCollectingFor(value === 'team' ? 'team' : 'self')
+  }
+  const typeChoice = (value: Kind, title: string, text: string, icon: BrandIconName) => (
     <button
       type="button"
       role="radio"
-      aria-checked={accountType === value}
-      onClick={() => setAccountType(value)}
+      aria-checked={kind === value}
+      onClick={() => chooseKind(value)}
       disabled={profileCreated}
       className={`flex flex-1 items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors disabled:opacity-60 ${
-        accountType === value ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white hover:border-slate-300'
+        kind === value ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white hover:border-slate-300'
       }`}
     >
-      <IconTile name={icon} size={40} state={accountType === value ? 'current' : 'upcoming'} />
+      <IconTile name={icon} size={40} state={kind === value ? 'current' : 'upcoming'} />
       <span>
         <span className="block font-bold text-ink-900">{title}</span>
         <span className="block text-sm text-ink-500">{text}</span>
@@ -816,38 +823,13 @@ const Onboarding: React.FC = () => {
         </Banner>
       )}
 
-      {venuesEnabled && !inviteToken && (
+      {!inviteToken && (
         <div className="mb-6" role="radiogroup" aria-label="Account type">
           <p className="mb-2 text-sm font-semibold text-ink-700">I am a…</p>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3">
             {typeChoice('performer', 'Performer', 'I play, sing or entertain and get tipped.', 'mic')}
-            {typeChoice('venue', 'Venue', 'I own a venue with Tipwave devices that performers can use.', 'home')}
-          </div>
-        </div>
-      )}
-
-      {!isVenue && !inviteToken && (
-        <div className="mb-6" role="radiogroup" aria-label="Who are you collecting tips for?">
-          <p className="mb-2 text-sm font-semibold text-ink-700">Who are you collecting tips for?</p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            {(['self', 'team'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={collectingFor === value}
-                onClick={() => setCollectingFor(value)}
-                disabled={profileCreated}
-                className={`flex flex-1 flex-col rounded-2xl border-2 p-4 text-left transition-colors disabled:opacity-60 ${
-                  collectingFor === value ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-white hover:border-slate-300'
-                }`}
-              >
-                <span className="font-bold text-ink-900">{value === 'self' ? 'Me' : 'My business or team'}</span>
-                <span className="text-sm text-ink-500">
-                  {value === 'self' ? 'I play, sing or entertain and get tipped.' : 'A food truck, café, shop or crew that collects tips.'}
-                </span>
-              </button>
-            ))}
+            {typeChoice('team', 'Business or team', 'A food truck, café, shop or crew that collects tips.', 'users')}
+            {venuesEnabled && typeChoice('venue', 'Venue', 'I own a venue with Tipwave devices that performers can use.', 'home')}
           </div>
         </div>
       )}

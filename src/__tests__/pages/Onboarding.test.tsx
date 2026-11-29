@@ -188,17 +188,27 @@ describe('Onboarding, step 2: the email code', () => {
 })
 
 describe('Onboarding, step 1: who the tips are for', () => {
-  const chooseTeam = () => userEvent.click(screen.getByRole('radio', { name: /My business or team/ }))
+  const chooseTeam = () => userEvent.click(screen.getByRole('radio', { name: /Business or team/ }))
 
-  it('starts on "Me" and sends collectingFor "self"', async () => {
+  it('starts on "Performer" and sends collectingFor "self"', async () => {
     api.createProfileOnboarding.mockResolvedValue({ data: { id: 'p1' } })
     api.sendOnboardingVerification.mockResolvedValue({ data: { message: 'sent' } })
     await open()
-    expect(screen.getByRole('radio', { name: /^Me/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: /^Performer/ })).toHaveAttribute('aria-checked', 'true')
     await fillAccount()
     await createAccount()
     await screen.findByLabelText('Verification code')
     expect(api.createProfileOnboarding).toHaveBeenCalledWith(expect.objectContaining({ collectingFor: 'self' }))
+  })
+
+  it('is one question, and switching back to Performer restores the stage-name wording', async () => {
+    await open()
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(1)
+    expect(screen.queryByText('Who are you collecting tips for?')).toBeNull()
+    await chooseTeam()
+    expect(screen.getByRole('radio', { name: /Business or team/ })).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(screen.getByRole('radio', { name: /^Performer/ }))
+    expect(screen.getByLabelText(/Stage name/)).toBeInTheDocument()
   })
 
   it('for a team asks for a team name, in words that fit, and sends collectingFor "team"', async () => {
