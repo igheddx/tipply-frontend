@@ -174,8 +174,25 @@ describe('the performer dashboard, Devices', () => {
     expect(screen.queryByTestId('tip-link-url')).toBeNull()
     expect(screen.queryByRole('button', { name: /Print QR code/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Finish payout set-up' }))
-    expect(navigate).toHaveBeenCalledWith('/profile')
+    // one tap: no detour through Profile and its Payouts tab
+    fireEvent.click(screen.getAllByRole('button', { name: 'Set up payouts' })[0])
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/stripe/profile-onboarding-link', {}))
+    expect(navigate).not.toHaveBeenCalledWith('/profile')
+  })
+
+  it('says Stripe is pending and continues verification in one tap', async () => {
+    api.getProfile.mockResolvedValueOnce({ data: { id: 'p1', firstName: 'Dave', lastName: 'L', stageName: 'Dave', role: 'user', accountType: 'performer', stripeAccountId: 'acct_1', tipAmounts: [5, 10, 15, 20, 50, 100] } })
+    api.get.mockImplementation(async (url: string) => ({ data: url.includes('profile-stripe-status') ? { IsEnabled: true, ChargesEnabled: true, PayoutsEnabled: false } : null }))
+    api.getDashboardStats.mockResolvedValue({ data: { ...stats([device()]), tipLinkUrl: null, tipLinkReady: false } })
+    api.post.mockResolvedValue({ data: { onboardingUrl: '#stripe' } })
+    render(<Dashboard />)
+    expect(await screen.findByText('Stripe verification pending')).toBeInTheDocument()
+    const continueButtons = await screen.findAllByRole('button', { name: 'Continue with Stripe' })
+    expect(continueButtons.length).toBeGreaterThan(0) // the set-up step and the locked tip link card
+    fireEvent.click(continueButtons[0])
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/stripe/profile-verification-link', {}))
+    expect(navigate).not.toHaveBeenCalledWith('/profile')
+    api.get.mockImplementation(async () => ({ data: null }))
   })
 
   it('shows the tip link on Home even before any device is added', async () => {

@@ -31,6 +31,7 @@ import TipButtonsCard from '../components/TipButtonsCard'
 import DeviceSongPromptSwitch from '../components/DeviceSongPromptSwitch'
 import { readyToPayOut } from '../utils/payouts'
 import { TipLinkCard } from '../components/TipLinkCard'
+import { payoutStateFromStatus, startStripeSetup, type PayoutState } from '../utils/stripeSetup'
 import { accountTerms } from '../utils/accountTerms'
 import { AccountTermsProvider } from '../utils/accountTermsContext'
 import AlertsPrompt from '../components/portal/AlertsPrompt'
@@ -244,6 +245,35 @@ const Dashboard: React.FC = () => {
   const [, setShowSongCatalogAlert] = useState(false)
   const [songCatalogCount, setSongCatalogCount] = useState(0)
   const [qrCardOpen, setQrCardOpen] = useState(false)
+  // Where Stripe set-up stands: no account yet, an account still waiting for details, or verified (found out in the background)
+  const [payoutState, setPayoutState] = useState<PayoutState>('unknown')
+  const [openingStripe, setOpeningStripe] = useState(false)
+
+  useEffect(() => {
+    if (!userProfile) return
+    if (!userProfile.stripeAccountId) {
+      setPayoutState('not_started')
+      return
+    }
+    let cancelled = false
+    void apiService.get('/api/stripe/profile-stripe-status').then(res => {
+      if (!cancelled) setPayoutState(res.error ? 'unknown' : payoutStateFromStatus(res.data))
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [userProfile?.stripeAccountId])
+
+  // One tap to Stripe's own page: set-up for a new account, "continue" for one Stripe is still waiting on
+  const goToStripeSetup = async () => {
+    if (openingStripe) return
+    setOpeningStripe(true)
+    const error = await startStripeSetup(apiService, !!userProfile?.stripeAccountId)
+    if (error) {
+      setOpeningStripe(false)
+      toast(error, 'error')
+    }
+  }
   
   const navigate = useNavigate()
 
@@ -1248,7 +1278,9 @@ const Dashboard: React.FC = () => {
   const tipLinkCard = stats && (stats.tipLinkUrl || stats.tipLinkReady === false) ? (
     <TipLinkCard
       url={stats.tipLinkUrl ?? null}
-      onFinishSetup={() => navigate('/profile')}
+      onFinishSetup={() => void goToStripeSetup()}
+      stripePending={payoutState === 'pending'}
+      opening={openingStripe}
       hasDevice={stats.devices.length > 0}
       onDownload={() => setQrCardOpen(true)}
       onCopy={() => {
@@ -1333,11 +1365,15 @@ const Dashboard: React.FC = () => {
       {
         id: 'payouts',
         icon: 'bank',
-        title: 'Set up payouts',
-        detail: 'Verify your identity with Stripe so tips can reach your bank.',
-        done: !!userProfile?.stripeAccountId,
-        actionLabel: 'Set up',
-        onAction: () => navigate('/profile')
+        title: payoutState === 'pending' ? 'Stripe verification pending' : 'Set up payouts',
+        detail:
+          payoutState === 'pending'
+            ? 'Stripe is still waiting for a few details. Pick up where you left off.'
+            : 'Verify your identity with Stripe so tips can reach your bank.',
+        // With an account, the step stays open only while Stripe says it is pending (before that is known it counts as done, as it always did)
+        done: userProfile?.stripeAccountId ? payoutState !== 'pending' : false,
+        actionLabel: payoutState === 'pending' ? 'Continue with Stripe' : 'Set up payouts',
+        onAction: () => void goToStripeSetup()
       },
       ...(hasSongRequestEnabled && !terms.team
         ? [
