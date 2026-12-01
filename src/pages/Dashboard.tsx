@@ -1299,7 +1299,7 @@ const Dashboard: React.FC = () => {
     { id: 'tips', label: 'Tips', icon: 'coin', pin: true },
     // Live shows every tip as well as song requests, so everyone has it
     // A business takes tips only: no Live screen and no songs
-    ...(terms.team ? [] : [{ id: 'monitor', label: 'Live', icon: 'mic', pin: true } as PortalNavItem, { id: 'songs', label: 'Songs', icon: 'music', pin: true } as PortalNavItem]),
+    ...(!terms.performer ? [] : [{ id: 'monitor', label: 'Live', icon: 'mic', pin: true } as PortalNavItem, { id: 'songs', label: 'Songs', icon: 'music', pin: true } as PortalNavItem]),
     { id: 'devices', label: 'Devices', icon: 'device' },
     ...(userProfile?.role === 'root_admin' ? [{ id: 'admin', label: 'Admin', icon: 'shield' } as PortalNavItem] : [])
   ]
@@ -1376,7 +1376,7 @@ const Dashboard: React.FC = () => {
         actionLabel: payoutState === 'pending' ? 'Continue with Stripe' : 'Set up payouts',
         onAction: () => void goToStripeSetup()
       },
-      ...(hasSongRequestEnabled && !terms.team
+      ...(hasSongRequestEnabled && terms.performer
         ? [
             {
               id: 'songs',
@@ -1485,7 +1485,7 @@ const Dashboard: React.FC = () => {
                 formatCurrency={formatCurrency}
                 onGoToDevices={() => (stats.totalDevices === 0 ? handleAddDeviceClick() : setActiveTab('devices'))}
                 onGoToTips={() => setActiveTab('tips')}
-                onGoToLive={terms.team ? undefined : () => setShowMonitorFullscreen(true)}
+                onGoToLive={terms.performer ? () => setShowMonitorFullscreen(true) : undefined}
                 alertsSlot={<AlertsPrompt />}
                 tipLinkSlot={tipLinkCard}
                 showSlot={
@@ -1606,7 +1606,7 @@ const Dashboard: React.FC = () => {
                           </Button>
                         </div>
 
-                        {!terms.team && (
+                        {terms.performer && (
                         <div className="mt-4 flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
                           <div>
                             <div className="text-sm font-semibold text-ink-900">Song requests</div>
@@ -1620,7 +1620,7 @@ const Dashboard: React.FC = () => {
                           />
                         </div>
                         )}
-                        {!terms.team && device.isAllowSongRequest && (
+                        {terms.performer && device.isAllowSongRequest && (
                           <DeviceSongPromptSwitch
                             deviceId={device.id}
                             checked={!!device.askForSongFirst}
@@ -1871,7 +1871,7 @@ const Dashboard: React.FC = () => {
                         )}
                       </div>
 
-                      {!terms.team && (
+                      {terms.performer && (
                       <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 p-4">
                         <div className="flex items-center gap-3">
                           <IconTile name="music" size={40} />
@@ -1926,7 +1926,7 @@ const Dashboard: React.FC = () => {
               </div>
             )}
 
-            {activeTab === 'songs' && !terms.team && (
+            {activeTab === 'songs' && terms.performer && (
               <div id="songs-section" className="space-y-6">
                 <SongManagement profileId={userProfile?.id} />
               </div>
@@ -1964,7 +1964,7 @@ const Dashboard: React.FC = () => {
           deviceId={tipLinkId}
           name={displayName}
           fileLabel="tip-link"
-          audience={terms.team ? 'team' : 'self'}
+          audience={terms.kind}
           note="This code never changes, even if you change devices, so you can print it once."
         />
       )}

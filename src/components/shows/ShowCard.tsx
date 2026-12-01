@@ -84,7 +84,7 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
 
   if (!show) {
     return (
-      <Card title={`Your ${t.sessions}`} subtitle={t.team ? `Every ${t.session} gets its own total, even when it runs past midnight.` : `Every show you play gets its own total, even when it runs past midnight.`}>
+      <Card title={`Your ${t.sessions}`} subtitle={t.performer ? `Every show you play gets its own total, even when it runs past midnight.` : `Every ${t.session} gets its own total, even when it runs past midnight.`}>
         <p className="text-sm text-ink-700">Your first tip starts your first {t.session}. Or start one now to begin counting from $0.</p>
         <Button className="mt-4" icon="play" loading={busy} onClick={startNew}>
           Start a {t.session}
@@ -121,7 +121,7 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
         {plural(show.tipCount, 'tip')}, before fees
         {show.youKeep > 0 ? ` · You keep ${money(show.youKeep)}` : ''}
       </p>
-      {t.team && (
+      {!t.performer && (
         <FeeBreakdown gross={show.gross} waiting={show.waitingGross} processing={show.processingFees ?? 0} platform={show.platformFees ?? 0} kept={show.youKeep} final={show.feesFinal !== false} />
       )}
       {!!show.tipperCount && (

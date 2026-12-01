@@ -1,4 +1,5 @@
 import logger from "../utils/logger";
+import { toCollectingFor, type CollectingFor } from '../utils/accountTerms'
 import { tipHaptic, prepareHaptics } from '../utils/haptics'
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useParams } from 'react-router-dom'
@@ -35,7 +36,7 @@ interface DeviceInfo {
     stageName?: string
   profilePhotoUrl?: string
   bio?: string
-  collectingFor?: 'self' | 'team'
+  collectingFor?: CollectingFor
   songCount?: number
   ownerId: string
   stripeAccountId?: string
@@ -406,7 +407,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
             stageName: device.stageName,
           profilePhotoUrl: device.profilePhotoUrl,
           bio: device.bio,
-          collectingFor: (device.collectingFor === 'team' ? 'team' : 'self') as 'self' | 'team',
+          collectingFor: toCollectingFor(device.collectingFor),
           songCount: device.songCount,
           ownerId: device.id, // Using device.id since profileId is not exposed in public endpoint
           stripeAccountId: '', // Not exposed in public endpoint
@@ -1115,6 +1116,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
       <PaymentSetupModal
         isOpen={showPaymentModal}
         tipAmount={pendingTip}
+        collectingFor={deviceInfo?.collectingFor}
         onClose={() => {
           setShowPaymentModal(false)
           pendingTipRef.current = null
@@ -1205,7 +1207,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   if (isDeviceVerified === false) {
     return (
       <InfoScreen feedback={userId ? { userId, deviceUuid: deviceInfo?.uuid } : undefined} icon="shield" title="Tips are not open here yet">
-        {deviceInfo?.collectingFor === 'team' ? 'This business' : 'This performer'} is still getting set up to receive tips, so this page cannot take one yet. Thank you for wanting to, and please check back soon.
+        {deviceInfo?.collectingFor === 'team' ? 'This business' : deviceInfo?.collectingFor === 'service' ? 'This person' : 'This performer'} is still getting set up to receive tips, so this page cannot take one yet. Thank you for wanting to, and please check back soon.
       </InfoScreen>
     )
   }

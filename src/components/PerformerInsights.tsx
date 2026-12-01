@@ -32,6 +32,7 @@ interface PerformerSearchResult {
   lastName: string
   email: string
   stageName?: string
+  collectingFor?: string
   isActive: boolean
   devices: PerformerDevice[]
 }
@@ -666,6 +667,7 @@ const PerformerInsights: React.FC = () => {
           <TestTipLauncher
             performerName={selectedPerformer.stageName || `${selectedPerformer.firstName} ${selectedPerformer.lastName}`}
             performerId={selectedPerformer.id}
+            collectingFor={selectedPerformer.collectingFor}
             devices={selectedPerformer.devices ?? []}
           />
 

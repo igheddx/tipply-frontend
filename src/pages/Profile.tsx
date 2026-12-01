@@ -8,7 +8,7 @@ import { PortalShell, type PortalNavItem } from '../components/portal/PortalShel
 import { Banner, Button, Card, PageLoader, StatusChip, Tabs, ThemeToggle } from '../components/ui'
 import { IconTile } from '../components/icons/BrandIcons'
 import { photoSrc } from '../utils/photoUrl'
-import { accountTerms } from '../utils/accountTerms'
+import { accountTerms, type CollectingFor } from '../utils/accountTerms'
 
 interface ProfileData {
   firstName: string
@@ -19,7 +19,7 @@ interface ProfileData {
   bio?: string
   stripeAccountId?: string
   profilePhotoUrl?: string
-  collectingFor?: 'self' | 'team'
+  collectingFor?: CollectingFor
 }
 
 interface PasswordData {
@@ -467,7 +467,7 @@ const Profile: React.FC = () => {
     { id: 'devices', label: 'Devices', icon: 'device' },
     { id: 'tips', label: 'Tips', icon: 'coin' },
     // A business takes tips only: no songs
-    ...(profile?.collectingFor === 'team' ? [] : [{ id: 'songs', label: 'Songs', icon: 'music' } as PortalNavItem])
+    ...(accountTerms(profile?.collectingFor).performer ? [{ id: 'songs', label: 'Songs', icon: 'music' } as PortalNavItem] : [])
   ]
   const goTo = (id: string) => navigate(id === 'overview' ? '/dashboard' : `/dashboard?tab=${id}`)
   const terms = accountTerms(profile?.collectingFor)

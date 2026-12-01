@@ -15,8 +15,8 @@ interface QrCardDialogProps {
   /** Used in the downloaded file's name */
   fileLabel: string
   note?: string
-  /** "team" for a business or team: the card then says "Tip our team" with a people icon, not "Tip the performer" */
-  audience?: 'self' | 'team'
+  /** Sets the card's title and icon: "Tip the performer", "Tip me" (service pro) or "Tip our team" */
+  audience?: 'self' | 'service' | 'team'
 }
 
 const saveBlob = (blob: Blob, filename: string) => {

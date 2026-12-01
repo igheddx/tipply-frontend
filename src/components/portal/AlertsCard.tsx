@@ -149,11 +149,11 @@ export default function AlertsCard(_props: AlertsCardProps) {
             Which tips alert you
           </h3>
           <p className="mt-1 text-sm text-ink-500">
-            {terms.team
+            {!terms.performer
               ? 'Every tip sends an alert to your phone or tablet.'
               : 'Every tip shows on your Live tab, and every tip sends an alert to your phone or tablet, with or without a song request.'}
           </p>
-          {!terms.team && (
+          {terms.performer && (
           <div className="mt-3 flex items-start justify-between gap-4 rounded-xl border border-slate-100 p-3">
             <div className="min-w-0">
               <div className="text-sm font-semibold text-ink-900">Only alert me for tips with a song</div>

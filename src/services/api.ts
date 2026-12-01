@@ -369,7 +369,7 @@ class ApiService {
     phone?: string
     password: string
     // Who the tips are collected for: a person (default) or a team
-    collectingFor?: 'self' | 'team'
+    collectingFor?: 'self' | 'service' | 'team'
     // Venue sign-up
     accountType?: 'venue'
     businessName?: string

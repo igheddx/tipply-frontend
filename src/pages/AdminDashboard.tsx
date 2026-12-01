@@ -16,6 +16,7 @@ import ClearFailedTestTips from '../components/ClearFailedTestTips';
 import MarkDemoTips from '../components/MarkDemoTips';
 import PerformerInsights from '../components/PerformerInsights';
 import { AdminPerformerPanel } from '../components/shows/AdminPerformerPanel';
+import { accountTerms } from '../utils/accountTerms';
 import { AdminVenues } from '../components/venue/AdminVenues';
 import { AdminFeedback } from '../components/feedback/AdminFeedback';
 import { AdminApiHealth } from '../components/health/AdminApiHealth';
@@ -62,7 +63,7 @@ interface PerformerSummary {
   stageName?: string;
   role: string;
   platformFeePercentage: number;
-  /** "team" for a business or team account: its platform fee is off by default */
+  /** "team" (business) or "service" (service pro): the platform fee is off by default */
   collectingFor?: string;
   totalTips: number;
   totalGross: number;
@@ -1058,6 +1059,7 @@ const AdminDashboard: React.FC = () => {
         <div className="text-center">
           <div className="font-medium text-brand-700">{record.platformFeePercentage}%</div>
           {record.collectingFor === 'team' && <div className="text-xs text-ink-500">Business</div>}
+          {record.collectingFor === 'service' && <div className="text-xs text-ink-500">Service pro</div>}
           <Button 
             type="link" 
             size="small"
@@ -1654,7 +1656,7 @@ const AdminDashboard: React.FC = () => {
             dataSource={performers}
             rowKey="id"
             expandable={{
-              expandedRowRender: (record: PerformerSummary) => <AdminPerformerPanel key={refreshTick} profileId={record.id} />,
+              expandedRowRender: (record: PerformerSummary) => <AdminPerformerPanel key={refreshTick} profileId={record.id} collectingFor={record.collectingFor} />,
               rowExpandable: () => true,
             }}
             pagination={{
@@ -2140,12 +2142,12 @@ const AdminDashboard: React.FC = () => {
                 Platform fee for <strong className="text-ink-900">{selectedPerformer.firstName} {selectedPerformer.lastName}</strong>. It is now{' '}
                 {selectedPerformer.platformFeePercentage}%.
               </p>
-              {selectedPerformer.collectingFor === 'team' && (
+              {!accountTerms(selectedPerformer.collectingFor).performer && (
                 <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 p-4">
                   <div>
                     <div className="text-sm font-semibold text-ink-900">Charge a Tipwave platform fee</div>
                     <p className="mt-0.5 text-xs text-ink-500">
-                      A business account has no platform fee by default: only the card processing fee (Stripe) is taken from its tips. Turn this on to charge the standard {7}% platform fee.
+                      {selectedPerformer.collectingFor === 'service' ? 'A service pro' : 'A business'} account has no platform fee by default: only the card processing fee (Stripe) is taken from its tips. Turn this on to charge the standard {7}% platform fee.
                     </p>
                   </div>
                   <Switch

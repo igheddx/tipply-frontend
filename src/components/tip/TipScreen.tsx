@@ -48,7 +48,7 @@ export interface TipScreenProps {
   hasCard?: boolean
   performerName: string
   /** "team" for a food truck, café or crew: the page thanks the team instead of tipping a person */
-  collectingFor?: 'self' | 'team'
+  collectingFor?: 'self' | 'service' | 'team'
   photoUrl?: string
   bio?: string
   /** On a venue's device: the venue the performer is playing at */

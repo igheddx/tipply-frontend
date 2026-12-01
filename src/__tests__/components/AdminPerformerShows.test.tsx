@@ -109,3 +109,18 @@ describe('AdminPerformerPanel', () => {
     expect(screen.getByText('By day view')).toBeInTheDocument()
   })
 })
+
+describe('AdminPerformerPanel for an account with no songs', () => {
+  it.each([['service', 'shift'], ['team', 'service day']])('shows only the %s account’s tips, with no songs', async (kind, session) => {
+    api.adminShows.mockResolvedValue(list([show()]))
+    render(<AdminPerformerPanel profileId="p1" collectingFor={kind} />)
+
+    expect(await screen.findByTestId('admin-show-total')).toHaveTextContent('$135.00')
+    expect(screen.getByLabelText(new RegExp(`${session} summary`, 'i'))).toBeInTheDocument()
+    expect(screen.queryByText('By day')).toBeNull()
+    expect(screen.queryByText(/song request/i)).toBeNull()
+    expect(screen.getByText(new RegExp(`tippers in this ${session},`))).toBeInTheDocument()
+    expect(screen.queryByText(/this show/i)).toBeNull()
+    expect(api.adminShowRequests).not.toHaveBeenCalled()
+  })
+})

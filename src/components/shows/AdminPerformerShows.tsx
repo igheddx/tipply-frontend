@@ -6,6 +6,7 @@ import { showTitle, showTimes } from '../../utils/showName'
 import { songRequestColumns, type SongRequestRow } from '../PerformerSongRequests'
 import { ShowPlatformMix } from '../platform/ShowPlatformMix'
 import { SectionLoader } from '../ui/SectionLoader'
+import { accountTerms } from '../../utils/accountTerms'
 
 interface RequestPage {
   total: number
@@ -27,7 +28,8 @@ const dayText = (iso: string) => new Date(iso).toLocaleDateString('en-US', { wee
  * a way to look at their earlier shows, and the song requests that came in during the show you are looking at.
  * Read-only. While a show is live it refreshes by itself.
  */
-export function AdminPerformerShows({ profileId }: { profileId: string }) {
+export function AdminPerformerShows({ profileId, collectingFor }: { profileId: string; collectingFor?: string }) {
+  const terms = accountTerms(collectingFor)
   const [shows, setShows] = useState<ShowSummary[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [requests, setRequests] = useState<RequestPage | null>(null)
@@ -50,13 +52,13 @@ export function AdminPerformerShows({ profileId }: { profileId: string }) {
   }, [profileId])
 
   const loadRequests = useCallback(async () => {
-    if (!selected) {
+    if (!selected || !terms.performer) {
       setRequests(null)
       return
     }
     const res = await showApi.adminShowRequests(profileId, selected.id, page, PAGE_SIZE)
     if (res.data) setRequests(res.data)
-  }, [profileId, selected?.id, page])
+  }, [profileId, selected?.id, page, terms.performer])
 
   useEffect(() => {
     void loadShows()
@@ -77,21 +79,25 @@ export function AdminPerformerShows({ profileId }: { profileId: string }) {
     return () => clearInterval(timer)
   }, [selected?.isLive, loadShows, loadRequests])
 
-  if (loading) return <SectionLoader label="Loading shows…" className="h-32 rounded-xl bg-slate-100" />
+  if (loading) return <SectionLoader label={`Loading ${terms.sessions}…`} className="h-32 rounded-xl bg-slate-100" />
   if (failed) {
     return (
-      <Banner tone="error" title="Could not load this performer's shows">
+      <Banner tone="error" title={terms.performer ? "Could not load this performer's shows" : `Could not load these ${terms.sessions}`}>
         Try again in a moment.
       </Banner>
     )
   }
-  if (!selected) return <p className="text-sm text-ink-500">No shows yet. A show starts with this performer's first tip.</p>
+  if (!selected) return (
+    <p className="text-sm text-ink-500">
+      {terms.performer ? "No shows yet. A show starts with this performer's first tip." : `No ${terms.sessions} yet. A ${terms.session} starts with the first tip.`}
+    </p>
+  )
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-sm text-ink-500">
-          Show
+          {terms.Session}
           <select
             value={selected.id}
             onChange={e => {
@@ -103,7 +109,7 @@ export function AdminPerformerShows({ profileId }: { profileId: string }) {
           >
             {shows.map((s, i) => (
               <option key={s.id} value={s.id}>
-                {showTitle(s, shows)}
+                {showTitle(s, shows, terms.session)}
                 {s.isLive ? ' (live)' : ''}
                 {i === 0 ? '' : ` · ${dayText(s.startedAt)}`}
               </option>
@@ -112,11 +118,11 @@ export function AdminPerformerShows({ profileId }: { profileId: string }) {
         </label>
       </div>
 
-      <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card" aria-label="Show summary">
+      <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card" aria-label={`${terms.Session} summary`}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-base font-bold text-ink-900">{showTitle(selected, shows)}</span>
+              <span className="text-base font-bold text-ink-900">{showTitle(selected, shows, terms.session)}</span>
               {selected.isLive && <StatusChip kind="active" label="Live" />}
             </div>
             <div className="mt-0.5 text-sm text-ink-500">
@@ -152,8 +158,9 @@ export function AdminPerformerShows({ profileId }: { profileId: string }) {
         )}
       </section>
 
-      <ShowPlatformMix profileId={profileId} showId={selected.id} />
+      <ShowPlatformMix profileId={profileId} showId={selected.id} session={terms.session} />
 
+      {terms.performer && (
       <div>
         <div className="mb-2">
           <div className="text-sm font-semibold text-ink-900">Song requests in this show</div>
@@ -182,6 +189,7 @@ export function AdminPerformerShows({ profileId }: { profileId: string }) {
           columns={songRequestColumns}
         />
       </div>
+      )}
     </div>
   )
 }

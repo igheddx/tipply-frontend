@@ -56,3 +56,12 @@ describe('TestTipLauncher', () => {
     expect(watchLivePath('abc', 'Dave L & Co')).toBe('/admin/watch-live/abc?n=Dave%20L%20%26%20Co')
   })
 })
+
+describe('TestTipLauncher for an account with no songs', () => {
+  it.each(['service', 'team'])('offers only the test tip page to a %s account', kind => {
+    render(<TestTipLauncher performerName="Maria" performerId="p-1" collectingFor={kind} devices={[{ id: 'd1' }]} onLaunch={() => {}} />)
+    expect(screen.getByRole('button', { name: /Launch test tip page/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Live screen/ })).toBeNull()
+    expect(screen.queryByText(/Live queue|song request/i)).toBeNull()
+  })
+})
