@@ -27,7 +27,7 @@ describe('TipwavePulse', () => {
   })
 
   it('keeps the proportions of the official monogram at every size', () => {
-    for (const [size, width, height] of [['sm', '33', '14'], ['md', '84', '36'], ['lg', '112', '48']] as const) {
+    for (const [size, width, height] of [['sm', '33', '14'], ['button', '51', '22'], ['md', '84', '36'], ['lg', '112', '48']] as const) {
       const { container, unmount } = render(<TipwavePulse size={size} />)
       const svg = container.querySelector('svg')!
       expect(svg).toHaveAttribute('viewBox', '0 0 476 204')
