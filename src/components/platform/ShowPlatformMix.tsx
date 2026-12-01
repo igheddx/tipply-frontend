@@ -8,7 +8,8 @@ import { SectionLoader } from '../ui/SectionLoader'
  * The phones and ways of paying for one show, closed until the admin opens it. Nothing is asked of the server while it is closed, so the show
  * page loads exactly as fast as before; the numbers are read the first time it is opened for a show, and kept while the admin flips back and forth.
  */
-export function ShowPlatformMix({ profileId, showId }: { profileId: string; showId: string }) {
+/** `session` is the account's own word for it: a performer's show, a service pro's shift, a business's service day. */
+export function ShowPlatformMix({ profileId, showId, session = 'show' }: { profileId: string; showId: string; session?: string }) {
   const [open, setOpen] = useState(false)
   // One entry per show already read: the numbers, or null when they could not be loaded
   const [seen, setSeen] = useState<Record<string, PlatformMix | null>>({})
@@ -47,7 +48,7 @@ export function ShowPlatformMix({ profileId, showId }: { profileId: string; show
       >
         <span className="min-w-0">
           <span className="block text-sm font-bold text-ink-900">Phones and how they pay</span>
-          <span className="block text-xs text-ink-700">iPhone, Android and other tippers in this show, and Apple or Google Pay versus a typed card</span>
+          <span className="block text-xs text-ink-700">iPhone, Android and other tippers in this {session}, and Apple or Google Pay versus a typed card</span>
         </span>
         <DisclosureChevron open={open} />
       </button>
@@ -59,9 +60,9 @@ export function ShowPlatformMix({ profileId, showId }: { profileId: string; show
           ) : mix === null ? (
             <p className="text-sm text-ink-700">The numbers could not be loaded. Close this and open it again to retry.</p>
           ) : mix.tippers === 0 ? (
-            <p className="text-sm text-ink-700">Nobody tipped in this show.</p>
+            <p className="text-sm text-ink-700">Nobody tipped in this {session}.</p>
           ) : (
-            <PlatformMixView mix={mix} scope="in this show" />
+            <PlatformMixView mix={mix} scope={`in this ${session}`} />
           )}
         </div>
       )}

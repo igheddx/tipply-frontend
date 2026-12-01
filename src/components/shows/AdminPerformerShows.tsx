@@ -158,7 +158,7 @@ export function AdminPerformerShows({ profileId, collectingFor }: { profileId: s
         )}
       </section>
 
-      <ShowPlatformMix profileId={profileId} showId={selected.id} />
+      <ShowPlatformMix profileId={profileId} showId={selected.id} session={terms.session} />
 
       {terms.performer && (
       <div>

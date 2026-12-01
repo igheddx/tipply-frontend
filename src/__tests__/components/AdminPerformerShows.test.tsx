@@ -119,6 +119,8 @@ describe('AdminPerformerPanel for an account with no songs', () => {
     expect(screen.getByLabelText(new RegExp(`${session} summary`, 'i'))).toBeInTheDocument()
     expect(screen.queryByText('By day')).toBeNull()
     expect(screen.queryByText(/song request/i)).toBeNull()
+    expect(screen.getByText(new RegExp(`tippers in this ${session},`))).toBeInTheDocument()
+    expect(screen.queryByText(/this show/i)).toBeNull()
     expect(api.adminShowRequests).not.toHaveBeenCalled()
   })
 })
