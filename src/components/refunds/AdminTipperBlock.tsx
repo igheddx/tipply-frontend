@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../ui'
 import { useFeedback } from '../ui/Feedback'
 import { tipperApi, type TipperDetails } from '../../services/tipperApi'
+import { SectionLoader } from '../ui/SectionLoader'
 
 const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -47,7 +48,7 @@ export function AdminTipperBlock({ tipId, onShowAllTips }: Props) {
   }
 
   if (failed) return <p className="text-sm text-ink-500">Could not load who gave this tip.</p>
-  if (!details) return <div className="h-16 animate-pulse rounded-xl bg-slate-100" aria-busy="true" />
+  if (!details) return <SectionLoader label="Loading tipper details…" className="h-16 rounded-xl bg-slate-100" />
 
   const wallet = walletName(details.wallet)
   return (

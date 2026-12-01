@@ -2,6 +2,7 @@
 import { BrandIcon } from '../components/icons/BrandIcons'
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { TipwavePulse } from '../components/ui/TipwavePulse'
 
 const StripeReturn: React.FC = () => {
   const [searchParams] = useSearchParams()
@@ -25,8 +26,7 @@ const StripeReturn: React.FC = () => {
       <div className="max-w-md mx-auto text-center">
         {status === 'loading' && (
           <div>
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
-            <p className="mt-4 text-ink-500">Processing payment setup...</p>
+            <TipwavePulse size="lg" label="Processing payment setup..." showLabel />
           </div>
         )}
 

@@ -10,6 +10,7 @@ import { AppErrorBoundary } from './components/AppErrorBoundary'
 import { reloadOnceForNewVersion } from './utils/chunkReload'
 import 'antd/dist/reset.css'
 import './index.css'
+import { TipwavePulse } from './components/ui/TipwavePulse'
 
 const hostname = window.location.hostname.toLowerCase()
 
@@ -28,7 +29,11 @@ window.addEventListener('vite:preloadError', event => {
 function ThemedApp() {
   const { resolved, inPortal } = useTheme()
   return (
-    <ConfigProvider theme={inPortal && resolved === 'dark' ? antdDarkTheme : antdTheme}>
+    <ConfigProvider
+      theme={inPortal && resolved === 'dark' ? antdDarkTheme : antdTheme}
+      // Ant Design's spinners and table loading states use the Tipwave Pulse too
+      spin={{ indicator: <TipwavePulse size="sm" /> }}
+    >
       <FeedbackProvider>
         <BrowserRouter>
           <AppErrorBoundary>

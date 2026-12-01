@@ -4,6 +4,7 @@ import { useFeedback } from '../ui/Feedback'
 import { venueApi, type PerformerCard, type VenueLink, type VenueProfile } from '../../services/venueApi'
 import { PerformerChip } from './PerformerChip'
 import { dayAndTime } from '../../utils/venueTime'
+import { TipwavePulse } from '../ui/TipwavePulse'
 
 interface Props {
   venue: VenueProfile
@@ -111,9 +112,9 @@ export function VenuePerformers({ venue, links, onChanged }: Props) {
             disabled={!approved}
             placeholder="Search by stage name or name"
             aria-label="Search performers"
-            className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:bg-slate-50"
+            className="h-12 w-full rounded-xl border border-slate-300 bg-white pl-4 pr-14 text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:bg-slate-50"
           />
-          {searching && <span className="absolute right-4 top-3.5 h-5 w-5 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />}
+          {searching && <TipwavePulse size="sm" label="Searching…" className="absolute right-4 top-[17px]" />}
         </div>
         {results && (
           <ul className="mt-3 divide-y divide-slate-100">

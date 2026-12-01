@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiService from '../services/api';
+import { TipwavePulse } from '../components/ui/TipwavePulse'
 
 const ForgotPassword: React.FC = () => {
   const navigate = useNavigate();
@@ -241,7 +242,7 @@ const ForgotPassword: React.FC = () => {
               >
                 {loading ? (
                   <div className="flex items-center justify-center space-x-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <TipwavePulse size="sm" tone="current" decorative />
                     <span>Sending...</span>
                   </div>
                 ) : (
@@ -289,7 +290,7 @@ const ForgotPassword: React.FC = () => {
               >
                 {loading ? (
                   <div className="flex items-center justify-center space-x-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <TipwavePulse size="sm" tone="current" decorative />
                     <span>Validating...</span>
                   </div>
                 ) : (
@@ -435,7 +436,7 @@ const ForgotPassword: React.FC = () => {
               >
                 {loading ? (
                   <div className="flex items-center justify-center space-x-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <TipwavePulse size="sm" tone="current" decorative />
                     <span>Resetting...</span>
                   </div>
                 ) : (

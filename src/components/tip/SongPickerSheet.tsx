@@ -5,6 +5,7 @@ import logger from '../../utils/logger'
 import { BrandIcon } from '../icons/BrandIcons'
 import { FavoriteStar } from '../icons/FavoriteStar'
 import { Button } from '../ui'
+import { TipwavePulse } from '../ui/TipwavePulse'
 
 interface Song {
   id: string
@@ -309,6 +310,11 @@ export function SongPickerSheet({ open, deviceUuid, current, onClose, onPick, as
                 </li>
               )}
               {showSections && others.map((song) => <SongRow key={song.id} song={song} onChoose={setChosen} showMarker={!showSections} />)}
+              {loading && songs.length === 0 && (
+                <li className="flex justify-center py-10">
+                  <TipwavePulse label="Loading songs…" />
+                </li>
+              )}
               {!loading && songs.length === 0 && (
                 <li className="px-2 py-10 text-center text-sm text-ink-700">
                   {query.trim() ? `No songs match “${query.trim()}”.` : 'This performer has not added any songs yet. You can still send a tip.'}

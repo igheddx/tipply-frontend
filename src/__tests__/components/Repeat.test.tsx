@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import { RepeatCard } from '@/components/repeat/RepeatCard'
 import { AdminRepeat } from '@/components/repeat/AdminRepeat'
@@ -52,8 +52,7 @@ describe('RepeatCard (performer home screen)', () => {
   it('shows nothing at all if the numbers cannot be loaded', async () => {
     api.mine.mockResolvedValue({ error: 'nope' })
     const { container } = render(<RepeatCard />)
-    await screen.findByText('', {}, { timeout: 50 }).catch(() => {})
-    expect(container.textContent).not.toMatch(/regulars/i)
+    await waitFor(() => expect(container).toBeEmptyDOMElement())
   })
 })
 

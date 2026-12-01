@@ -147,7 +147,7 @@ const PhotoUpload: React.FC<PhotoUploadProps> = ({
         </div>
 
         <div className={`flex flex-wrap items-center gap-3 ${isOnboarding ? 'justify-center' : ''}`}>
-          <Button variant="secondary" icon="download" loading={uploading} disabled={isLoading} onClick={handleButtonClick}>
+          <Button variant="secondary" icon="download" loading={uploading} keepLabel disabled={isLoading} onClick={handleButtonClick}>
             {uploading ? 'Uploading…' : preview ? 'Change photo' : 'Upload photo'}
           </Button>
           {preview && (

@@ -27,6 +27,7 @@ import { BrandIcon, IconTile, type BrandIconName } from '../components/icons/Bra
 import { toast } from 'sonner';
 import { wifiVault, type SavedNetwork } from '../utils/savedWifi';
 import { apiService } from '../services/api';
+import { TipwavePulse } from '../components/ui/TipwavePulse'
 
 interface BluetoothDevice {
   name: string;
@@ -708,7 +709,7 @@ const DeviceWifiSetup = () => {
               </div>
 
               <div className="mt-6 flex flex-col items-center gap-3">
-                <Button size="lg" icon="search" onClick={scanForDevices} loading={scanning} disabled={!environment?.supportsWebBluetooth}>
+                <Button size="lg" icon="search" onClick={scanForDevices} loading={scanning} keepLabel disabled={!environment?.supportsWebBluetooth}>
                   {scanning ? 'Looking…' : 'Find my device'}
                 </Button>
                 {import.meta.env.DEV && (
@@ -725,7 +726,7 @@ const DeviceWifiSetup = () => {
         {currentStep === 1 && connecting && (
           <Card>
             <div className="py-8 text-center">
-              <span className="mx-auto block h-12 w-12 animate-spin rounded-full border-4 border-brand-600 border-t-transparent" />
+              <TipwavePulse size="lg" label="Connecting to your device" />
               <h2 className="mt-5 text-2xl font-bold text-ink-900">Connecting to your device</h2>
               <p className="mt-2 text-ink-500">This takes a few seconds. Keep the device close.</p>
             </div>
@@ -823,7 +824,7 @@ const DeviceWifiSetup = () => {
 
               {connecting && phase && (
                 <div role="status" className="flex items-center gap-3 rounded-xl bg-brand-50 px-4 py-3 text-sm text-ink-900">
-                  <span className="h-5 w-5 flex-none animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
+                  <TipwavePulse size="sm" decorative />
                   <span>
                     {phase === 'sending' ? 'Sending the Wi-Fi details to your device…' : 'Your device is joining the Wi-Fi…'}{' '}
                     <span className="text-ink-500">{elapsed} s</span>
@@ -835,7 +836,7 @@ const DeviceWifiSetup = () => {
                 <Button variant="secondary" size="lg" onClick={resetToStart} disabled={connecting}>
                   Start over
                 </Button>
-                <Button size="lg" icon="wifi" onClick={configureWifi} loading={connecting} disabled={!selectedSsid || !password}>
+                <Button size="lg" icon="wifi" onClick={configureWifi} loading={connecting} keepLabel disabled={!selectedSsid || !password}>
                   {connecting ? 'Connecting…' : 'Connect to Wi-Fi'}
                 </Button>
               </div>

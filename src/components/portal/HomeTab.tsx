@@ -5,6 +5,7 @@ import { Banner, Button, Card, DisclosureChevron, EmptyState, StatCard, StatusCh
 import { ChartTooltip } from '../charts/ChartTooltip'
 import { ManagePayouts } from './ManagePayouts'
 import { WithdrawMoney } from './WithdrawMoney'
+import { SectionLoader } from '../ui/SectionLoader'
 
 export interface HomeNextStep {
   id: string
@@ -220,7 +221,7 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
       {/* Weekly chart, always from zero */}
       <Card title="Tips per week" subtitle="Last 8 weeks, before fees">
         {data.weeksLoading ? (
-          <div className="h-[220px] animate-pulse rounded-2xl bg-slate-100" aria-busy="true" />
+          <SectionLoader label="Loading your weekly tips…" className="h-[220px] rounded-2xl bg-slate-100" />
         ) : data.weeks.every(w => w.total === 0) ? (
           <EmptyState icon="coin" title="No tips yet" action={<Button variant="secondary" onClick={onGoToDevices}>Get your QR card</Button>}>
             Tips will show up here as soon as you get your first one.

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { DisclosureChevron } from '../ui'
 import { platformMixApi, type PlatformMix } from '../../services/platformMixApi'
 import { PlatformMixView } from './PlatformMixView'
+import { SectionLoader } from '../ui/SectionLoader'
 
 /**
  * The phones and ways of paying for one show, closed until the admin opens it. Nothing is asked of the server while it is closed, so the show
@@ -54,7 +55,7 @@ export function ShowPlatformMix({ profileId, showId }: { profileId: string; show
       {open && (
         <div id={`show-phones-${showId}`} className="px-4 pb-4">
           {!known ? (
-            <div className="h-24 animate-pulse rounded-xl bg-slate-100" aria-busy="true" />
+            <SectionLoader label="Loading…" className="h-24 rounded-xl bg-slate-100" />
           ) : mix === null ? (
             <p className="text-sm text-ink-700">The numbers could not be loaded. Close this and open it again to retry.</p>
           ) : mix.tippers === 0 ? (
