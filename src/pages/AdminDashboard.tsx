@@ -16,6 +16,7 @@ import ClearFailedTestTips from '../components/ClearFailedTestTips';
 import MarkDemoTips from '../components/MarkDemoTips';
 import PerformerInsights from '../components/PerformerInsights';
 import { AdminPerformerPanel } from '../components/shows/AdminPerformerPanel';
+import { FitToTable } from '../components/FitToTable';
 import { accountTerms } from '../utils/accountTerms';
 import { AdminVenues } from '../components/venue/AdminVenues';
 import { AdminFeedback } from '../components/feedback/AdminFeedback';
@@ -1656,7 +1657,11 @@ const AdminDashboard: React.FC = () => {
             dataSource={performers}
             rowKey="id"
             expandable={{
-              expandedRowRender: (record: PerformerSummary) => <AdminPerformerPanel key={refreshTick} profileId={record.id} collectingFor={record.collectingFor} />,
+              expandedRowRender: (record: PerformerSummary) => (
+                <FitToTable>
+                  <AdminPerformerPanel key={refreshTick} profileId={record.id} collectingFor={record.collectingFor} />
+                </FitToTable>
+              ),
               rowExpandable: () => true,
             }}
             pagination={{
