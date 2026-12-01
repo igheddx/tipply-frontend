@@ -589,6 +589,8 @@ function PaymentForm({
           <div className="border-2 border-slate-200 rounded-lg p-4 bg-white hover:border-slate-300 focus-within:border-brand-600 transition-colors">
             <CardElement 
               options={{ 
+                // No "Save with Link" button: it is Stripe's own sign-up, and next to a tip it reads as the card being kept somewhere extra
+                disableLink: true,
                 style: { 
                   base: { 
                     fontSize: '16px',
