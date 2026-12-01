@@ -38,23 +38,23 @@ describe('PaymentSetupModal: the first thing a new tipper sees', () => {
 
   it('says up front that nothing is charged now and what happens next', async () => {
     open()
-    expect(await screen.findByText(/Add a card once\. Saving it doesn't charge it\./)).toBeInTheDocument()
+    expect(await screen.findByText(/Add your card once\. Adding it doesn't charge it\./)).toBeInTheDocument()
     expect(screen.getByText(/one tap on an amount sends your tip, charged to this card\./i)).toBeInTheDocument()
   })
 
   it('when a tip was tapped, says that exact tip is sent as soon as the card is saved', async () => {
     open({ tipAmount: 5 })
-    expect(await screen.findByText("Your $5 tip is sent as soon as it's saved, and charged to this card.")).toBeInTheDocument()
+    expect(await screen.findByText("Your $5 tip is sent as soon as it's added, and charged to this card.")).toBeInTheDocument()
     expect(screen.queryByText(/one tap on an amount sends your tip/i)).toBeNull()
   })
 
   it('the wallet sheet says what saving is for, shows $0 because nothing is charged, and never the old dash wording', async () => {
     stripeMock.paymentRequest.mockClear()
     open({ tipAmount: 5 })
-    await screen.findByText(/Add a card once/)
+    await screen.findByText(/Add your card once/)
     await waitFor(() => expect(stripeMock.paymentRequest).toHaveBeenCalled())
     const config = stripeMock.paymentRequest.mock.calls[0][0] as { total: { label: string; amount: number } }
-    expect(config.total.label).toBe('Save your card to send a $5 tip')
+    expect(config.total.label).toBe('Add your card to send a $5 tip')
     expect(config.total.amount).toBe(0)
   })
 
@@ -63,7 +63,7 @@ describe('PaymentSetupModal: the first thing a new tipper sees', () => {
     open()
     await waitFor(() => expect(stripeMock.paymentRequest).toHaveBeenCalled())
     const config = stripeMock.paymentRequest.mock.calls[0][0] as { total: { label: string } }
-    expect(config.total.label).toBe('Save your card to tip Dave Lovette')
+    expect(config.total.label).toBe('Add your card to tip Dave Lovette')
   })
 
   it('uses friendly words: the card option is not called paying, and leaving is "Not now"', async () => {
@@ -76,8 +76,20 @@ describe('PaymentSetupModal: the first thing a new tipper sees', () => {
 
   it('explains why it is safe, in plain words and above the fold of small print', async () => {
     open()
-    expect(await screen.findByText('Your card goes straight to Stripe')).toBeInTheDocument()
+    expect(await screen.findByText('Tipwave doesn\'t store your card')).toBeInTheDocument()
     expect(screen.getByText(/Tipwave never sees your card number/)).toBeInTheDocument()
+  })
+
+  it('never suggests that Tipwave keeps the card', async () => {
+    const { container } = open()
+    await screen.findByText(/Tipwave never sees your card number/)
+    expect(container.textContent).not.toMatch(/sav(e|ed|ing)/i)
+  })
+
+  it.each(['service', 'team'])('does not talk about a stage for a %s account', async collectingFor => {
+    open({ collectingFor })
+    expect(await screen.findByText("You're about to light up their day")).toBeInTheDocument()
+    expect(screen.queryByText(/stage/i)).toBeNull()
   })
 
   it('falls back to the performer’s initial when the photo cannot load', async () => {
@@ -101,7 +113,7 @@ describe('PaymentSetupModal: the first thing a new tipper sees', () => {
     answer({ ok: false, status: 500, text: 'System.NullReferenceException at Tipply.Api internal stack' })
     open()
     fireEvent.click(await screen.findByRole('button', { name: 'Use a card' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Save my card' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Add my card' }))
     const alert = await screen.findByText(/Nothing was charged/)
     expect(alert.textContent).not.toMatch(/500|NullReference|Server error|stack/i)
   })
@@ -113,7 +125,7 @@ describe('PaymentSetupModal: the first thing a new tipper sees', () => {
     }) as unknown as typeof fetch
     open()
     fireEvent.click(await screen.findByRole('button', { name: 'Use a card' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Save my card' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Add my card' }))
     const alert = await screen.findByText(/Nothing was charged/)
     expect(alert.textContent).not.toMatch(/socket|hang up|Network error/i)
   })
@@ -151,7 +163,7 @@ describe('PaymentSetupModal: telling the server whether a wallet was available',
 
   const saveTypedCard = async () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Use a card' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Save my card' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Add my card' }))
     await waitFor(() => expect(savedBodies().length).toBeGreaterThan(0))
     return savedBodies()[0]
   }

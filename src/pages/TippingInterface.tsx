@@ -1116,6 +1116,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
       <PaymentSetupModal
         isOpen={showPaymentModal}
         tipAmount={pendingTip}
+        collectingFor={deviceInfo?.collectingFor}
         onClose={() => {
           setShowPaymentModal(false)
           pendingTipRef.current = null

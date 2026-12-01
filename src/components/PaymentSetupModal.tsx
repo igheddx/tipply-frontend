@@ -1,4 +1,5 @@
 import logger from "../utils/logger";
+import { accountTerms } from '../utils/accountTerms'
 import { photoSrc } from '../utils/photoUrl'
 import React, { useState, useEffect, useRef } from 'react'
 // The pure build adds Stripe's script only when loadStripe is called (a tipper with a saved card never loads it), not when this file is imported
@@ -18,7 +19,7 @@ import { TipwavePulse } from './ui/TipwavePulse'
 /** What a tipper reads when something goes wrong. Always calm, always says nothing was charged, never a server message. */
 const MSG_TRY_AGAIN = "We couldn't set up your card just now. Nothing was charged. Please try again in a moment."
 const MSG_CONNECTION = "We couldn't reach our payment partner. Please check your connection and try again. Nothing was charged."
-const MSG_NOT_SAVED = "We couldn't save your card. Nothing was charged. Please try again."
+const MSG_NOT_SAVED = "We couldn't add your card. Nothing was charged. Please try again."
 
 let stripePromiseCache: Promise<Stripe | null> | null = null
 
@@ -65,6 +66,8 @@ interface PaymentSetupModalProps {
   walletMode?: 'wallet' | 'card' | 'both'
   /** The amount the tipper tapped to get here. It is sent as soon as the card is saved. */
   tipAmount?: number | null
+  /** Who is tipped. Only a performer has a stage. */
+  collectingFor?: string
 }
 
 export default function PaymentSetupModal({ 
@@ -78,7 +81,8 @@ export default function PaymentSetupModal({
   performerLastName,
   performerPhotoUrl,
   walletMode = 'both',
-  tipAmount = null
+  tipAmount = null,
+  collectingFor
 }: PaymentSetupModalProps) {
   const [stripePromise, setStripePromise] = useState<Promise<Stripe | null> | null>(null)
   const [initError, setInitError] = useState<string | null>(null)
@@ -125,7 +129,9 @@ export default function PaymentSetupModal({
               <h1 className="text-2xl font-bold text-ink-900">
                 {performerStageName || `${performerFirstName} ${performerLastName}`}
               </h1>
-              <p className="text-base font-medium text-brand-800">You're about to light up their stage</p>
+              <p className="text-base font-medium text-brand-800">
+                {accountTerms(collectingFor).performer ? "You're about to light up their stage" : "You're about to light up their day"}
+              </p>
             </div>
           </div>
         </div>
@@ -134,10 +140,10 @@ export default function PaymentSetupModal({
         <div className="px-6 pb-6 pt-4">
           {/* The two things a first-time tipper wonders: will I be charged now, and what happens next */}
           <div className="mb-5 rounded-xl bg-brand-50 px-4 py-3 text-[15px] leading-snug text-ink-700">
-            <p className="font-semibold text-ink-900">Add a card once. Saving it doesn't charge it.</p>
+            <p className="font-semibold text-ink-900">Add your card once. Adding it doesn't charge it.</p>
             <p className="mt-0.5">
               {tipAmount
-                ? `Your ${tipText(tipAmount)} tip is sent as soon as it's saved, and charged to this card.`
+                ? `Your ${tipText(tipAmount)} tip is sent as soon as it's added, and charged to this card.`
                 : 'After that, one tap on an amount sends your tip, charged to this card.'}
             </p>
           </div>
@@ -254,7 +260,7 @@ function PaymentForm({
       setIsCheckingWalletAvailability(true)
       // Saving a card charges nothing, so the sheet shows $0 and says what saving it is for
       const totalAmount = 0
-      const sheetLabel = tipAmount ? `Save your card to send a ${tipText(tipAmount)} tip` : `Save your card to tip ${performerName || 'your performer'}`
+      const sheetLabel = tipAmount ? `Add your card to send a ${tipText(tipAmount)} tip` : `Add your card to tip ${performerName || 'them'}`
       const baseConfig = {
         country: 'US',
         currency: 'usd',
@@ -611,7 +617,7 @@ function PaymentForm({
                 <span>Processing...</span>
               </span>
             ) : (
-              'Save my card'
+              'Add my card'
             )}
           </button>
         </div>
@@ -671,9 +677,9 @@ function PaymentForm({
               d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
             />
           </svg>
-          <p className="text-sm font-semibold text-ink-700">Your card goes straight to Stripe</p>
+          <p className="text-sm font-semibold text-ink-700">Tipwave doesn't store your card</p>
         </div>
-        <p className="px-2 text-sm leading-relaxed text-ink-700">Stripe is the payment company that handles it. Tipwave never sees your card number.</p>
+        <p className="px-2 text-sm leading-relaxed text-ink-700">It goes straight to Stripe, the payment company, which keeps it safe. Tipwave never sees your card number.</p>
       </div>
     </form>
   )
