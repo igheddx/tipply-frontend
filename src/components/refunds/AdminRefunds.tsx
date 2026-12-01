@@ -13,6 +13,7 @@ import {
   loadPushConfig,
   notificationPermission
 } from '../../utils/pushAlerts'
+import { SectionLoader } from '../ui/SectionLoader'
 
 const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -181,7 +182,7 @@ export function AdminRefunds({ onChanged }: { onChanged?: () => void }) {
 
       <Card title="Waiting for you" subtitle="Oldest first" flush>
         {!loaded ? (
-          <div className="h-24 animate-pulse" aria-busy="true" />
+          <SectionLoader label="Loading refund requests…" className="h-24" />
         ) : waiting.length === 0 ? (
           <EmptyState icon="coin" title="Nothing is waiting">
             Refund requests from performers appear here, and you get an email and a phone alert.

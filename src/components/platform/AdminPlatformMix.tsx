@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Card } from '../ui'
 import { platformMixApi, type PlatformMix } from '../../services/platformMixApi'
 import { PlatformMixView } from './PlatformMixView'
+import { SectionLoader } from '../ui/SectionLoader'
 
 const WINDOWS: { days: number; label: string }[] = [
   { days: 7, label: '7 days' },
@@ -53,7 +54,7 @@ export function AdminPlatformMix({ refreshKey }: { refreshKey?: string | number 
   if (!loaded) {
     return (
       <Card title="Phones" subtitle={subtitle} actions={windows}>
-        <div className="h-32 animate-pulse rounded-xl bg-slate-100" aria-busy="true" />
+        <SectionLoader label="Loading…" className="h-32 rounded-xl bg-slate-100" />
       </Card>
     )
   }

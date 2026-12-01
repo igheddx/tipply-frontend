@@ -8,6 +8,7 @@ import { FeeBreakdown } from './FeeBreakdown'
 import { HeadcountModal } from './HeadcountModal'
 import { VenuePicker } from './VenuePicker'
 import { ShowTipsSheet } from './ShowTipsSheet'
+import { SectionLoader } from '../ui/SectionLoader'
 
 const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
@@ -43,7 +44,7 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
     return () => clearInterval(timer)
   }, [show?.isLive, load])
 
-  if (!loaded) return <div className="h-40 animate-pulse rounded-2xl bg-slate-100" aria-busy="true" />
+  if (!loaded) return <SectionLoader label="Loading…" className="h-40 rounded-2xl bg-slate-100" />
 
   const startNew = async () => {
     if (show?.isLive) {

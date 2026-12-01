@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Device } from '../types'
 import { FRONTEND_BASE_URL } from '../utils/config'
+import { TipwavePulse } from '../components/ui/TipwavePulse'
 
 const ManageDevices: React.FC = () => {
   const [devices, setDevices] = useState<Device[]>([])
@@ -54,8 +55,7 @@ const ManageDevices: React.FC = () => {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
-          <p className="mt-4 text-ink-500">Loading devices...</p>
+          <TipwavePulse size="lg" label="Loading devices..." showLabel />
         </div>
       </div>
     )

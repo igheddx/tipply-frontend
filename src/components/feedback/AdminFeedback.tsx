@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Button, Card, EmptyState } from '../ui'
 import { useFeedback } from '../ui/Feedback'
 import { feedbackApi } from '../../services/feedbackApi'
+import { SectionLoader } from '../ui/SectionLoader'
 
 interface Settings {
   mode: 'off' | 'normal' | 'frequent'
@@ -132,7 +133,7 @@ export function AdminFeedback() {
             </Button>
           </div>
         ) : (
-          <div className="h-24 animate-pulse rounded-xl bg-slate-100" aria-busy="true" />
+          <SectionLoader label="Loading feedback…" className="h-24 rounded-xl bg-slate-100" />
         )}
       </Card>
 
@@ -151,7 +152,7 @@ export function AdminFeedback() {
       </div>
 
       {loading ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-slate-100" aria-busy="true" />
+        <SectionLoader label="Loading feedback…" className="h-40 rounded-2xl bg-slate-100" />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">

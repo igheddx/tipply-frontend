@@ -3,6 +3,7 @@ import { Card } from '../ui'
 import { repeatApi, type RepeatStats } from '../../services/repeatApi'
 import { useAccountTerms } from '../../utils/accountTermsContext'
 import { cohortFor, cohortText, daysText, percent } from '../../utils/repeat'
+import { SectionLoader } from '../ui/SectionLoader'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
 
@@ -27,7 +28,7 @@ export function RepeatCard({ refreshKey }: { refreshKey?: string | number }) {
   }, [refreshKey])
 
   const t = useAccountTerms()
-  if (!loaded) return <div className="h-32 animate-pulse rounded-2xl bg-slate-100" aria-busy="true" />
+  if (!loaded) return <SectionLoader label="Loading your regulars…" className="h-32 rounded-2xl bg-slate-100" />
   if (!stats) return null
 
   const within30 = cohortText(cohortFor(stats.cohorts, 30))

@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { BrandIcon, type BrandIconName, type IconTone } from '../icons/BrandIcons'
+import { TipwavePulse } from './TipwavePulse'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerSolid'
 type Size = 'sm' | 'md' | 'lg'
@@ -9,6 +10,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size
   icon?: BrandIconName
   loading?: boolean
+  /** While loading, show the words next to the indicator. Use when they change to say what is happening ("Connecting…"). */
+  keepLabel?: boolean
   block?: boolean
   children?: ReactNode
 }
@@ -37,6 +40,7 @@ export function Button({
   size = 'md',
   icon,
   loading = false,
+  keepLabel = false,
   block = false,
   disabled,
   className = '',
@@ -45,29 +49,35 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const tone: IconTone = variant === 'primary' || variant === 'dangerSolid' ? 'inverse' : 'brand'
+  const iconNode = icon && (
+    <BrandIcon name={icon} size={SIZES[size].icon} tone={tone} color={variant === 'danger' ? '#DC2626' : undefined} />
+  )
+  const pulse = <TipwavePulse size="sm" decorative tone={tone === 'inverse' ? 'current' : 'brand'} />
+  // Normally the indicator sits on top of the hidden icon and words, which keep their place, so the button does not change size
+  const covered = loading && !keepLabel
+
   return (
     <button
       type={type}
       disabled={disabled || loading}
-      className={`${BASE} ${VARIANTS[variant]} ${SIZES[size].className} ${block ? 'w-full' : ''} ${className}`}
+      aria-busy={loading || undefined}
+      className={`${BASE} ${VARIANTS[variant]} ${SIZES[size].className} ${block ? 'w-full' : ''} ${covered ? 'relative' : ''} ${className}`}
       {...rest}
     >
-      {loading ? (
-        <span
-          className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-          aria-hidden
-        />
+      {covered ? (
+        <>
+          <span className="inline-flex items-center justify-center gap-2 opacity-0">
+            {iconNode}
+            {children}
+          </span>
+          <span className="absolute inset-0 flex items-center justify-center">{pulse}</span>
+        </>
       ) : (
-        icon && (
-          <BrandIcon
-            name={icon}
-            size={SIZES[size].icon}
-            tone={tone}
-            color={variant === 'danger' ? '#DC2626' : undefined}
-          />
-        )
+        <>
+          {loading ? pulse : iconNode}
+          {children}
+        </>
       )}
-      {children}
     </button>
   )
 }

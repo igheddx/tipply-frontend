@@ -35,6 +35,7 @@ import { payoutStateFromStatus, startStripeSetup, type PayoutState } from '../ut
 import { accountTerms } from '../utils/accountTerms'
 import { AccountTermsProvider } from '../utils/accountTermsContext'
 import AlertsPrompt from '../components/portal/AlertsPrompt'
+import { TipwavePulse } from '../components/ui/TipwavePulse'
 
 interface DashboardStats {
   /** The account's permanent tip page: it never changes when devices do */
@@ -1835,7 +1836,7 @@ const Dashboard: React.FC = () => {
                           />
                           <div className="absolute inset-y-0 right-3 flex items-center">
                             {isValidatingAddDevice && (
-                              <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
+                              <TipwavePulse size="sm" label="Checking the serial number…" />
                             )}
                             {!isValidatingAddDevice && addDeviceValidationComplete && !addDeviceErrors.serialNumber && addDeviceForm.serialNumber.trim() && (
                               <BrandIcon name="check-circle" size={22} color="#15803D" />

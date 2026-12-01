@@ -5,7 +5,6 @@ import { Row, Col, Table, Button, Input, InputNumber, Spin, Card, Select, DatePi
 import { 
   ReloadOutlined,
   PlayCircleOutlined,
-  SyncOutlined,
   DownloadOutlined,
   SearchOutlined
 } from '@ant-design/icons';
@@ -31,6 +30,7 @@ import dayjs from 'dayjs';
 import { PortalShell, type PortalNavItem } from '../components/portal/PortalShell';
 import { Tabs as SegmentTabs, Banner, Button as UiButton, Card as UiCard, Modal, PageHeader, PageLoader, RefreshControl, StatCard, StatusChip, Switch, useFeedback, type ChipKind } from '../components/ui';
 import { BrandIcon } from '../components/icons/BrandIcons';
+import { TipwavePulse } from '../components/ui/TipwavePulse';
 
 const { Search } = Input;
 const { RangePicker } = DatePicker;
@@ -1013,7 +1013,7 @@ const AdminDashboard: React.FC = () => {
     if (!batchStatus) return null;
     if (batchStatus.status === 'success') return <BrandIcon name="check-circle" size={20} color="#15803D" />;
     if (batchStatus.status === 'failed') return <BrandIcon name="error" size={20} color="#DC2626" />;
-    if (batchStatus.status === 'running') return <SyncOutlined spin />;
+    if (batchStatus.status === 'running') return <TipwavePulse size="sm" label="Batch running" />;
     return null;
   };
 

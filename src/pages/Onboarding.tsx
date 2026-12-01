@@ -6,6 +6,7 @@ import { venueApi } from '../services/venueApi'
 import { getEncryptDecryptNoUserName } from '../utils/encryption'
 import { BrandIcon, IconTile, type BrandIconName } from '../components/icons/BrandIcons'
 import { Banner, Button, Modal, PageLoader } from '../components/ui'
+import { TipwavePulse } from '../components/ui/TipwavePulse'
 
 const RESEND_SECONDS = 30
 
@@ -1098,7 +1099,7 @@ const Onboarding: React.FC = () => {
             />
             <div className="absolute inset-y-0 right-3 flex items-center">
               {isValidatingDevice && (
-                <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" />
+                <TipwavePulse size="sm" label="Checking the serial number…" />
               )}
               {!isValidatingDevice && deviceValidationComplete && !errors.serialNumber && formData.serialNumber.trim() && (
                 <BrandIcon name="check-circle" size={22} color="#15803D" />

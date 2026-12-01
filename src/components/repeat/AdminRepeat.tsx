@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { Card } from '../ui'
 import { repeatApi, type RepeatStats } from '../../services/repeatApi'
 import { cohortFor, cohortText, daysText, percent } from '../../utils/repeat'
+import { SectionLoader } from '../ui/SectionLoader'
 
 const weekLabel = (iso: string) => {
   const d = new Date(iso)
@@ -26,7 +27,7 @@ export function AdminRepeat({ refreshKey }: { refreshKey?: string | number }) {
     }
   }, [refreshKey])
 
-  if (!loaded) return <div className="h-48 animate-pulse rounded-2xl bg-slate-100" aria-busy="true" />
+  if (!loaded) return <SectionLoader label="Loading repeat tippers…" className="h-48 rounded-2xl bg-slate-100" />
   if (!stats) return null
 
   const back = daysText(stats.medianDaysToReturn)

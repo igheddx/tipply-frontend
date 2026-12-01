@@ -1,0 +1,29 @@
+/* Tipwave Pulse: one 2.4 second loop. Three dashes of different lengths share one centre, which gives the highlight soft ends.
+   The centre travels from before the start of the wave to past its end, so the loop has no visible join. */
+.tw-pulse--brand { --tw-pulse-light: #b8f8ff; --tw-pulse-arc: #ffa6c8; --tw-pulse-strength: 1; }
+.portal-dark .tw-pulse--brand { --tw-pulse-light: #d4fbff; --tw-pulse-arc: #ffb3d0; }
+.tw-pulse--current { --tw-pulse-light: currentColor; --tw-pulse-arc: currentColor; }
+.tw-pulse__base { opacity: 0.45; }
+
+.tw-pulse__glow { stroke: var(--tw-pulse-light); animation: 2.4s linear infinite; }
+.tw-pulse__glow--wide { stroke-dasharray: 30 300; stroke-opacity: 0.3; animation-name: tw-pulse-wide; }
+.tw-pulse__glow--mid { stroke-dasharray: 18 300; stroke-opacity: 0.45; animation-name: tw-pulse-mid; }
+.tw-pulse__glow--core { stroke-dasharray: 8 300; stroke-opacity: 0.8; animation-name: tw-pulse-core; }
+
+/* The arc brightens while the highlight is passing underneath it */
+.tw-pulse__arc { stroke: var(--tw-pulse-arc); opacity: 0; animation: tw-pulse-arc 2.4s ease-in-out infinite; }
+
+@keyframes tw-pulse-wide { from { stroke-dashoffset: 35; } to { stroke-dashoffset: -105; } }
+@keyframes tw-pulse-mid { from { stroke-dashoffset: 29; } to { stroke-dashoffset: -111; } }
+@keyframes tw-pulse-core { from { stroke-dashoffset: 24; } to { stroke-dashoffset: -116; } }
+@keyframes tw-pulse-arc {
+  0%, 44% { opacity: 0; }
+  67% { opacity: 0.75; }
+  92%, 100% { opacity: 0; }
+}
+
+/* Reduced motion: the still logo. The loading text is still there for screen readers (and on screen wherever it was shown). */
+@media (prefers-reduced-motion: reduce) {
+  .tw-pulse__motion { display: none; }
+  .tw-pulse--current .tw-pulse__base { opacity: 1; }
+}

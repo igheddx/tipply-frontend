@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import ProtectedRoute from './components/ProtectedRoute'
+import { PageLoader } from './components/ui/PageLoader'
 
 const Login = lazy(() => import('./pages/Login'))
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
@@ -20,11 +21,13 @@ const Onboarding = lazy(() => import('./pages/Onboarding'))
 const MonitorPage = lazy(() => import('./pages/MonitorPage'))
 const DeviceWifiSetup = lazy(() => import('./pages/DeviceWifiSetup'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+// Development only: the production build replaces this with null and leaves the page out
+const LoaderPreview = import.meta.env.DEV ? lazy(() => import('./pages/dev/LoaderPreview')) : null
 
 function App() {
   return (
     <div className="min-h-screen bg-gray-50">
-      <Suspense fallback={<div className="min-h-screen bg-gray-50" />}>
+      <Suspense fallback={<PageLoader themed={false} />}>
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
@@ -46,6 +49,7 @@ function App() {
           <Route path="/stripe-return" element={<StripeReturn />} />
           <Route path="/kyc-return" element={<KYCReturn />} />
           <Route path="/stripe-status" element={<StripeStatus />} />
+          {LoaderPreview && <Route path="/dev/loader" element={<LoaderPreview />} />}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

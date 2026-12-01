@@ -5,6 +5,7 @@ import { showApi, type ShowSummary } from '../../services/showApi'
 import { showTitle, showTimes } from '../../utils/showName'
 import { songRequestColumns, type SongRequestRow } from '../PerformerSongRequests'
 import { ShowPlatformMix } from '../platform/ShowPlatformMix'
+import { SectionLoader } from '../ui/SectionLoader'
 
 interface RequestPage {
   total: number
@@ -76,7 +77,7 @@ export function AdminPerformerShows({ profileId }: { profileId: string }) {
     return () => clearInterval(timer)
   }, [selected?.isLive, loadShows, loadRequests])
 
-  if (loading) return <div className="h-32 animate-pulse rounded-xl bg-slate-100" aria-busy="true" />
+  if (loading) return <SectionLoader label="Loading shows…" className="h-32 rounded-xl bg-slate-100" />
   if (failed) {
     return (
       <Banner tone="error" title="Could not load this performer's shows">

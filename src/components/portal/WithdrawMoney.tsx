@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Button, Modal } from '../ui'
 import { payoutApi, type WithdrawalPreview } from '../../services/payoutApi'
+import { SectionLoader } from '../ui/SectionLoader'
 
 const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const TRY_AGAIN = 'Your balance could not be read just now. Please try again in a moment.'
@@ -75,7 +76,7 @@ export function WithdrawMoney({ onWithdrawn }: { onWithdrawn?: () => void }) {
   let footer: ReactNode = null
 
   if (view.kind === 'loading') {
-    body = <div className="h-20 animate-pulse rounded-xl bg-slate-100" aria-busy="true" />
+    body = <SectionLoader label="Checking your balance…" className="h-20 rounded-xl bg-slate-100" />
   } else if (view.kind === 'preview' || view.kind === 'sending') {
     const p = view.preview
     if (p.status === 'ready') {
