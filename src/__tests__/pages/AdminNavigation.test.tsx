@@ -49,6 +49,21 @@ describe('admin navigation', () => {
     expect(screen.getByRole('tab', { name: 'Insights' })).toHaveAttribute('aria-selected', 'true')
   })
 
+  it('has one Money entry whose page holds Tips, Refunds and Charges, and no separate entries for them', async () => {
+    const nav = await open('root_admin')
+    expect(within(nav).queryByRole('button', { name: /^Refunds/ })).toBeNull()
+    expect(within(nav).queryByRole('button', { name: /^Charges/ })).toBeNull()
+    expect(within(nav).queryByRole('button', { name: /^Tools/ })).toBeNull()
+    fireEvent.click(within(nav).getByRole('button', { name: /Tips and refunds/ }))
+
+    const tabs = await screen.findAllByRole('tab')
+    expect(tabs.map(t => t.textContent)).toEqual(['Tips', 'Refunds', 'Charges'])
+    fireEvent.click(screen.getByRole('tab', { name: 'Charges' }))
+    expect(screen.getByRole('tab', { name: 'Charges' })).toHaveAttribute('aria-selected', 'true')
+    // The menu entry stays selected while its tabs change
+    expect(within(nav).getByRole('button', { name: /Tips and refunds/ })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('sends anyone who is not a root admin back to their own dashboard', async () => {
     api.getProfile.mockResolvedValue({ data: { role: 'user' } })
     render(<AdminDashboard />)

@@ -99,29 +99,6 @@ function InfoScreen({
   )
 }
 
-/** Copies this page's address, so it can be sent to a phone */
-function CopyPageLink() {
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2500)
-    } catch {
-      // Without clipboard access the address is still in the browser's address bar
-    }
-  }
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      className="h-11 rounded-xl border border-white/40 px-5 text-sm font-semibold text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-    >
-      {copied ? 'Link copied' : 'Copy link'}
-    </button>
-  )
-}
-
 // The height of the TEST strip (h-7), so the page below it starts underneath it and the performer's photo, name and bio stay visible
 const TEST_BANNER_HEIGHT = '1.75rem'
 
@@ -1238,13 +1215,8 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   // Block desktop usage and prompt user to open on mobile
   if (!isMobile && !testMode) {
     return (
-      <InfoScreen
-        feedback={userId ? { userId, deviceUuid: deviceInfo?.uuid } : undefined}
-        icon="qr"
-        title="Open this on your phone"
-        action={<CopyPageLink />}
-      >
-        The tipping page is made for phones. Scan the QR code with your phone's camera, or copy this link and send it to your phone.
+      <InfoScreen feedback={userId ? { userId, deviceUuid: deviceInfo?.uuid } : undefined} icon="qr" title="Open this on your phone">
+        The tipping page is made for phones. Scan the QR code again with your phone's camera.
       </InfoScreen>
     )
   }

@@ -1114,16 +1114,18 @@ const AdminDashboard: React.FC = () => {
   const isRootAdmin = userProfile?.role === 'root_admin';
   // One People > Performers page: the list, what each performer earns by time of day, and (root admin) their devices
   const PERFORMER_PAGES = ['performers', 'performer-insights', 'device-management'];
+  // One Money page: tips, refunds and what was charged to cards. One Settings page: Stripe mode and limits, and (test sites) the test tools.
+  const MONEY_PAGES = ['tips', 'refunds', 'aggregated-charges'];
+  const SETTINGS_PAGES = ['settings', 'device-tip-simulation'];
+  const pageGroupOf = (tab: string) =>
+    PERFORMER_PAGES.includes(tab) ? 'performers' : MONEY_PAGES.includes(tab) ? 'tips' : SETTINGS_PAGES.includes(tab) ? 'settings' : tab;
   const adminNav: PortalNavItem[] = [
     { id: 'overview', label: 'Overview', icon: 'home', pin: true },
     { id: 'performers', label: 'Performers', icon: 'users', group: 'People', pin: true },
     { id: 'feedback', label: 'Feedback', icon: 'sparkle', group: 'People' },
-    { id: 'tips', label: 'Tips', icon: 'coin', group: 'Money', pin: true },
-    { id: 'refunds', label: 'Refunds', icon: 'wallet', badge: pendingRefunds, group: 'Money', pin: true },
-    { id: 'aggregated-charges', label: 'Charges', icon: 'card', group: 'Money' },
+    { id: 'tips', label: 'Tips and refunds', icon: 'coin', badge: pendingRefunds, group: 'Money', pin: true },
     { id: 'venues', label: 'Venues', icon: 'bank', group: 'System' },
     { id: 'api-health', label: 'API health', icon: 'bars', group: 'System' },
-    ...(isSimulationVisible ? [{ id: 'device-tip-simulation', label: 'Tools', icon: 'bolt', group: 'System' } as PortalNavItem] : []),
     { id: 'settings', label: 'Settings', icon: 'sliders', group: 'System' },
     { id: 'performer-view', label: 'My portal', icon: 'mic', group: 'System' }
   ];
@@ -1158,7 +1160,7 @@ const AdminDashboard: React.FC = () => {
   return (
     <PortalShell
       items={adminNav}
-      active={PERFORMER_PAGES.includes(activeTab) ? 'performers' : activeTab}
+      active={pageGroupOf(activeTab)}
       onSelect={id => (id === 'performer-view' ? navigate('/dashboard') : setActiveTab(id))}
       userName={userProfile?.firstName ? `${userProfile.firstName} ${userProfile.lastName || ''}`.trim() : 'Admin'}
       userPhotoUrl={userProfile?.profilePhotoUrl || undefined}
@@ -1173,8 +1175,8 @@ const AdminDashboard: React.FC = () => {
       topNotice={activeTab === 'settings' ? undefined : modeNotice}
     >
       <PageHeader
-        title={ADMIN_TITLES[activeTab]?.title || 'Admin'}
-        subtitle={ADMIN_TITLES[activeTab]?.subtitle}
+        title={MONEY_PAGES.includes(activeTab) ? 'Money' : SETTINGS_PAGES.includes(activeTab) ? 'Settings' : ADMIN_TITLES[activeTab]?.title || 'Admin'}
+        subtitle={MONEY_PAGES.includes(activeTab) ? 'Tips, refunds and what was charged to cards.' : ADMIN_TITLES[activeTab]?.subtitle}
         actions={
           ['overview', 'performers', 'tips'].includes(activeTab) ? (
             <RefreshControl onRefresh={refreshCurrentTab} busy={refreshing} updatedAt={updatedAt} />
@@ -1190,6 +1192,29 @@ const AdminDashboard: React.FC = () => {
             { id: 'performers', label: 'All performers' },
             { id: 'performer-insights', label: 'Insights' },
             ...(isRootAdmin ? [{ id: 'device-management', label: 'Devices' }] : [])
+          ]}
+        />
+      )}
+      {MONEY_PAGES.includes(activeTab) && (
+        <SegmentTabs
+          className="mb-4"
+          active={activeTab}
+          onChange={setActiveTab}
+          items={[
+            { id: 'tips', label: 'Tips' },
+            { id: 'refunds', label: pendingRefunds > 0 ? `Refunds (${pendingRefunds})` : 'Refunds' },
+            { id: 'aggregated-charges', label: 'Charges' }
+          ]}
+        />
+      )}
+      {SETTINGS_PAGES.includes(activeTab) && isSimulationVisible && (
+        <SegmentTabs
+          className="mb-4"
+          active={activeTab}
+          onChange={setActiveTab}
+          items={[
+            { id: 'settings', label: 'Stripe and limits' },
+            { id: 'device-tip-simulation', label: 'Test tools' }
           ]}
         />
       )}
