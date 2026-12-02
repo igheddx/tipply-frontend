@@ -163,10 +163,10 @@ export function AdminTerms() {
                       {r.acceptedVersion ? (
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="font-medium text-ink-900">{r.acceptedVersion}</span>
-                          {!r.upToDate && <StatusChip kind="processing" label="Older" />}
+                          {!r.upToDate && <StatusChip kind="info" label="Older" />}
                         </span>
                       ) : (
-                        <StatusChip kind="offline" label="Not yet" />
+                        <StatusChip kind="processing" label="Not yet" />
                       )}
                     </td>
                     <td className="py-3 pr-3 text-ink-700">{when(r.acceptedAt)}</td>
