@@ -228,7 +228,11 @@ export function TipScreen({
               <span ref={bioLine} className="min-w-0 truncate">
                 {bio}
               </span>
-              {bioCut && <BrandIcon name="chevron-down" size={14} tone="inverse" />}
+              {bioCut && (
+                <span className="flex h-4 w-4 flex-none items-center justify-center" aria-hidden>
+                  <BrandIcon name="chevron-down" size={16} tone="inverse" />
+                </span>
+              )}
             </button>
           )}
         </div>
