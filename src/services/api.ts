@@ -370,6 +370,8 @@ class ApiService {
     password: string
     // Who the tips are collected for: a person (default) or a team
     collectingFor?: 'self' | 'service' | 'team'
+    // The version of the Terms of Service they agreed to on the sign-up page
+    acceptedTermsVersion?: string
     // Venue sign-up
     accountType?: 'venue'
     businessName?: string

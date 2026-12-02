@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { defaultShowName, showTitle, showTimes } from '@/utils/showName'
+import { defaultShowName, showTitle, showTimes, showWhen } from '@/utils/showName'
 import type { ShowSummary } from '@/services/showApi'
 
 const show = (over: Partial<ShowSummary> = {}): ShowSummary => ({
@@ -21,11 +21,19 @@ describe('show names', () => {
     expect(showTitle(show({ name: "Friday at Joe's" }))).toBe("Friday at Joe's")
   })
 
-  it('tells a later show on the same day apart by its time', () => {
+  it('numbers a later show on the same day, in the order they started', () => {
     const evening = show({ id: 'e', startedAt: '2026-11-07T21:00:00' })
     const daytime = show({ id: 'd', startedAt: '2026-11-07T14:00:00' })
-    expect(showTitle(daytime, [evening, daytime])).toBe('Sat Nov 7 show')
-    expect(showTitle(evening, [evening, daytime])).toBe('Sat Nov 7, 9 PM show')
+    const late = show({ id: 'l', startedAt: '2026-11-07T23:30:00' })
+    const all = [late, evening, daytime]
+    expect(showTitle(daytime, all)).toBe('Sat Nov 7 show')
+    expect(showTitle(evening, all)).toBe('Sat Nov 7 show 2')
+    expect(showTitle(late, all)).toBe('Sat Nov 7 show 3')
+  })
+
+  it('says the day beside the times only when the name does not already say it', () => {
+    expect(showWhen(show())).toBe('9 PM to 1:20 AM the next day')
+    expect(showWhen(show({ name: "Friday at Joe's" }))).toBe("Sat, Nov 7 · 9 PM to 1:20 AM the next day")
   })
 
   it('describes the times, noting the next day and a live show', () => {

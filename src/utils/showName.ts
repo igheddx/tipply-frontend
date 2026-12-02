@@ -9,14 +9,21 @@ const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.g
 export const defaultShowName = (show: Pick<ShowSummary, 'startedAt'>, unit = 'show') => `${dayLabel(new Date(show.startedAt))} ${unit}`
 
 /**
- * What to call a show. The performer's own name wins. Otherwise it is "Fri Nov 7 show"; when another show in the
- * same list started earlier the same day, this later one is told apart by its time: "Fri Nov 7, 2 pm show".
+ * What to call a show. The performer's own name wins. Otherwise it is "Fri Nov 7 show"; when other shows in the
+ * same list started earlier the same day, this later one is numbered: "Fri Nov 7 show 2".
  */
 export function showTitle(show: ShowSummary, all: ShowSummary[] = [], unit = 'show'): string {
   if (show.name) return show.name
   const start = new Date(show.startedAt)
-  const earlierSameDay = all.some(o => o.id !== show.id && !o.name && new Date(o.startedAt) < start && sameDay(new Date(o.startedAt), start))
-  return earlierSameDay ? `${dayLabel(start)}, ${timeLabel(start)} ${unit}` : defaultShowName(show, unit)
+  const earlierSameDay = all.filter(o => o.id !== show.id && !o.name && new Date(o.startedAt) < start && sameDay(new Date(o.startedAt), start)).length
+  return earlierSameDay > 0 ? `${defaultShowName(show, unit)} ${earlierSameDay + 1}` : defaultShowName(show, unit)
+}
+
+/** The line under a show's name. A default name already says the day, so only a name the performer chose needs the date beside the times. */
+export function showWhen(show: ShowSummary): string {
+  const date = new Date(show.startedAt)
+  const day = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  return show.name ? `${day} · ${showTimes(show)}` : showTimes(show)
 }
 
 /** "9 pm to 1:20 am", or "9 pm, still going" */

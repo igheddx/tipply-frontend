@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Table } from 'antd'
 import { Banner, StatusChip } from '../ui'
 import { showApi, type ShowSummary } from '../../services/showApi'
-import { showTitle, showTimes } from '../../utils/showName'
+import { showTitle, showWhen } from '../../utils/showName'
 import { songRequestColumns, type SongRequestRow } from '../PerformerSongRequests'
 import { ShowPlatformMix } from '../platform/ShowPlatformMix'
 import { SectionLoader } from '../ui/SectionLoader'
@@ -126,7 +126,7 @@ export function AdminPerformerShows({ profileId, collectingFor }: { profileId: s
               {selected.isLive && <StatusChip kind="active" label="Live" />}
             </div>
             <div className="mt-0.5 text-sm text-ink-500">
-              {dayText(selected.startedAt)} · {showTimes(selected)}
+              {showWhen(selected)}
               {selected.venueName ? ` · ${selected.venueName}` : ''}
             </div>
           </div>

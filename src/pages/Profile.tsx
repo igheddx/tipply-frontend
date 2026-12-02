@@ -9,6 +9,7 @@ import { Banner, Button, Card, PageLoader, StatusChip, Tabs, ThemeToggle } from 
 import { IconTile } from '../components/icons/BrandIcons'
 import { photoSrc } from '../utils/photoUrl'
 import { accountTerms, type CollectingFor } from '../utils/accountTerms'
+import { BIO_MAX } from '../utils/bio'
 
 interface ProfileData {
   firstName: string
@@ -609,7 +610,11 @@ const Profile: React.FC = () => {
                       value={editForm.bio}
                       onChange={e => handleProfileInputChange('bio', e.target.value)}
                       placeholder={terms.bioPlaceholder}
+                      maxLength={BIO_MAX}
                     />
+                    <p className={`mt-1 text-right text-xs ${(editForm.bio ?? '').length >= BIO_MAX ? 'font-semibold text-ink-900' : 'text-ink-500'}`} aria-live="polite">
+                      {(editForm.bio ?? '').length} / {BIO_MAX}
+                    </p>
                   </Field>
                   {editActions}
                 </div>

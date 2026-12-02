@@ -95,7 +95,7 @@ export function SongInsights({ data, onRetry, own = true }: Props) {
     )
   }
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <StatCard variant="inline" icon="music" label="Unique songs" value={<span data-testid="unique-songs">{data.uniqueSongs.toLocaleString()}</span>} caption="All time" />
         <StatCard variant="inline" icon="mic" label="Requests" value={<span data-testid="total-requests">{data.totalRequests.toLocaleString()}</span>} caption="All time" />

@@ -1,6 +1,7 @@
 import logger from "../utils/logger";
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { TermsGate } from './terms/TermsGate';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -17,9 +18,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole 
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // If no specific role is required, just check authentication
+  // If no specific role is required, just check authentication. These are the portal pages of performers, service pros, businesses and
+  // venues, so the current terms must have been agreed to first (the owner's admin pages are not behind this).
   if (!requiredRole) {
-    return <>{children}</>;
+    return <TermsGate>{children}</TermsGate>;
   }
 
   // Check if user has the required role

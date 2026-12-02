@@ -71,3 +71,29 @@ describe('HomeTab, where your money is', () => {
     expect(screen.getByRole('button', { name: 'Open Live' })).toBeInTheDocument()
   })
 })
+
+describe('HomeTab, less repeating', () => {
+  it('shows "Ready to pay out" once, in the money card', () => {
+    render(<HomeTab {...props()} />)
+    expect(screen.getAllByText('Ready to pay out')).toHaveLength(1)
+  })
+
+  it('shows the device row only when there is no device or one is paused', () => {
+    const { rerender } = render(<HomeTab {...props()} />)
+    expect(screen.queryByRole('button', { name: 'Manage devices' })).toBeNull()
+
+    rerender(<HomeTab {...props({ devices: { paused: 1, total: 2 } })} />)
+    expect(screen.getByRole('button', { name: 'Manage devices' })).toBeInTheDocument()
+    expect(screen.getByText('1 paused')).toBeInTheDocument()
+
+    rerender(<HomeTab {...props({ devices: { paused: 0, total: 0 } })} />)
+    expect(screen.getByRole('button', { name: 'Add a device' })).toBeInTheDocument()
+  })
+
+  it('puts the money card above the weekly chart', () => {
+    render(<HomeTab {...props()} />)
+    const money = screen.getByText('Where your money is')
+    const weekly = screen.getByText('Tips per week')
+    expect(money.compareDocumentPosition(weekly) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+})

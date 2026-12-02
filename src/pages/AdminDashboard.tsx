@@ -11,6 +11,7 @@ import {
 import { apiService } from '../services/api';
 import { isRefundEligible } from '../utils/refunds';
 import AggregatedChargesTable from '../components/AggregatedChargesTable';
+import { AdminTerms } from '../components/terms/AdminTerms';
 import RecoverChargedTips from '../components/RecoverChargedTips';
 import ClearFailedTestTips from '../components/ClearFailedTestTips';
 import MarkDemoTips from '../components/MarkDemoTips';
@@ -1021,7 +1022,7 @@ const AdminDashboard: React.FC = () => {
 
   const performerColumns = [
     {
-      title: 'Name',
+      title: 'Name and email',
       key: 'name',
       render: (record: PerformerSummary) => (
         <div>
@@ -1031,13 +1032,9 @@ const AdminDashboard: React.FC = () => {
           {record.stageName && (
             <div className="text-sm text-ink-500">@{record.stageName}</div>
           )}
+          <div className="break-all text-xs text-ink-500">{record.email}</div>
         </div>
       ),
-    },
-    {
-      title: 'Email',
-      dataIndex: 'email',
-      key: 'email',
     },
     {
       title: 'Repeat tippers',
@@ -1118,18 +1115,20 @@ const AdminDashboard: React.FC = () => {
   const isRootAdmin = userProfile?.role === 'root_admin';
   // One People > Performers page: the list, what each performer earns by time of day, and (root admin) their devices
   const PERFORMER_PAGES = ['performers', 'performer-insights', 'device-management'];
+  // One Money page: tips, refunds and what was charged to cards. One Settings page: Stripe mode and limits, and (test sites) the test tools.
+  const MONEY_PAGES = ['tips', 'refunds', 'aggregated-charges'];
+  const SETTINGS_PAGES = ['settings', 'admin-terms', 'device-tip-simulation'];
+  const pageGroupOf = (tab: string) =>
+    PERFORMER_PAGES.includes(tab) ? 'performers' : MONEY_PAGES.includes(tab) ? 'tips' : SETTINGS_PAGES.includes(tab) ? 'settings' : tab;
   const adminNav: PortalNavItem[] = [
     { id: 'overview', label: 'Overview', icon: 'home', pin: true },
     { id: 'performers', label: 'Performers', icon: 'users', group: 'People', pin: true },
     { id: 'feedback', label: 'Feedback', icon: 'sparkle', group: 'People' },
-    { id: 'tips', label: 'Tips', icon: 'coin', group: 'Money', pin: true },
-    { id: 'refunds', label: 'Refunds', icon: 'wallet', badge: pendingRefunds, group: 'Money', pin: true },
-    { id: 'aggregated-charges', label: 'Charges', icon: 'card', group: 'Money' },
+    { id: 'tips', label: 'Tips and refunds', icon: 'coin', badge: pendingRefunds, group: 'Money', pin: true },
     { id: 'venues', label: 'Venues', icon: 'bank', group: 'System' },
     { id: 'api-health', label: 'API health', icon: 'bars', group: 'System' },
-    ...(isSimulationVisible ? [{ id: 'device-tip-simulation', label: 'Tools', icon: 'bolt', group: 'System' } as PortalNavItem] : []),
     { id: 'settings', label: 'Settings', icon: 'sliders', group: 'System' },
-    { id: 'performer-view', label: 'Performer view', icon: 'mic', group: 'System' }
+    { id: 'performer-view', label: 'My portal', icon: 'mic', group: 'System' }
   ];
 
   const ADMIN_TITLES: Record<string, { title: string; subtitle?: string }> = {
@@ -1144,7 +1143,8 @@ const AdminDashboard: React.FC = () => {
     'device-management': { title: 'Devices', subtitle: 'Add or remove devices on a performer’s behalf.' },
     'performer-insights': { title: 'Insights', subtitle: 'Tips by time of day and performer.' },
     'device-tip-simulation': { title: 'Tools', subtitle: 'Send test tips to a device. Only on local and test sites.' },
-    settings: { title: 'Settings', subtitle: 'Stripe mode and payment security limits.' }
+    settings: { title: 'Settings', subtitle: 'Stripe mode and payment security limits.' },
+    'admin-terms': { title: 'Settings', subtitle: 'Who agreed to the Terms of Service, and when.' }
   };
 
   // Always visible in the corner of every page, so nobody mistakes the mode they are working in
@@ -1162,22 +1162,23 @@ const AdminDashboard: React.FC = () => {
   return (
     <PortalShell
       items={adminNav}
-      active={PERFORMER_PAGES.includes(activeTab) ? 'performers' : activeTab}
+      active={pageGroupOf(activeTab)}
       onSelect={id => (id === 'performer-view' ? navigate('/dashboard') : setActiveTab(id))}
       userName={userProfile?.firstName ? `${userProfile.firstName} ${userProfile.lastName || ''}`.trim() : 'Admin'}
       userPhotoUrl={userProfile?.profilePhotoUrl || undefined}
-      accountHint="Back to my portal"
+      accountHint="Admin"
       onOpenProfile={() => navigate('/dashboard')}
       onLogout={() => {
         localStorage.removeItem('token');
         localStorage.removeItem('refreshToken');
         navigate('/login');
       }}
-      topNotice={modeNotice}
+      // Settings already shows the mode in full, so the strip is not repeated above it
+      topNotice={activeTab === 'settings' ? undefined : modeNotice}
     >
       <PageHeader
-        title={ADMIN_TITLES[activeTab]?.title || 'Admin'}
-        subtitle={ADMIN_TITLES[activeTab]?.subtitle}
+        title={MONEY_PAGES.includes(activeTab) ? 'Money' : SETTINGS_PAGES.includes(activeTab) ? 'Settings' : ADMIN_TITLES[activeTab]?.title || 'Admin'}
+        subtitle={MONEY_PAGES.includes(activeTab) ? 'Tips, refunds and what was charged to cards.' : ADMIN_TITLES[activeTab]?.subtitle}
         actions={
           ['overview', 'performers', 'tips'].includes(activeTab) ? (
             <RefreshControl onRefresh={refreshCurrentTab} busy={refreshing} updatedAt={updatedAt} />
@@ -1193,6 +1194,30 @@ const AdminDashboard: React.FC = () => {
             { id: 'performers', label: 'All performers' },
             { id: 'performer-insights', label: 'Insights' },
             ...(isRootAdmin ? [{ id: 'device-management', label: 'Devices' }] : [])
+          ]}
+        />
+      )}
+      {MONEY_PAGES.includes(activeTab) && (
+        <SegmentTabs
+          className="mb-4"
+          active={activeTab}
+          onChange={setActiveTab}
+          items={[
+            { id: 'tips', label: 'Tips' },
+            { id: 'refunds', label: pendingRefunds > 0 ? `Refunds (${pendingRefunds})` : 'Refunds' },
+            { id: 'aggregated-charges', label: 'Charges' }
+          ]}
+        />
+      )}
+      {SETTINGS_PAGES.includes(activeTab) && (
+        <SegmentTabs
+          className="mb-4"
+          active={activeTab}
+          onChange={setActiveTab}
+          items={[
+            { id: 'settings', label: 'Stripe and limits' },
+            { id: 'admin-terms', label: 'Terms' },
+            ...(isSimulationVisible ? [{ id: 'device-tip-simulation', label: 'Test tools' }] : [])
           ]}
         />
       )}
@@ -1250,6 +1275,7 @@ const AdminDashboard: React.FC = () => {
         {activeTab === 'feedback' && <AdminFeedback />}
         {activeTab === 'api-health' && <AdminApiHealth />}
         {activeTab === 'refunds' && <AdminRefunds onChanged={refreshPendingRefunds} />}
+        {activeTab === 'admin-terms' && <AdminTerms />}
 
         {activeTab === 'settings' && (
           <div className="space-y-5">

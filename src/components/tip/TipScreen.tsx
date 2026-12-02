@@ -1,7 +1,7 @@
 import { BrandIcon } from '../icons/BrandIcons'
 import { photoSrc } from '../../utils/photoUrl'
 import type React from 'react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { APP_VERSION } from '../../utils/appVersion'
 import { tipPalette } from '../../utils/tipTheme'
 import { TestSiteStrip } from './TestSiteStrip'
@@ -110,6 +110,25 @@ export function TipScreen({
   const palette = useMemo(() => tipPalette(APP_VERSION), [])
   // A photo that cannot load falls back to the initials, never a broken-image icon
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
+  // A long bio is one line with "…" and opens in a card that floats over the page: nothing below it moves
+  const [bioOpen, setBioOpen] = useState(false)
+  const [bioCut, setBioCut] = useState(false)
+  const bioLine = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const measure = () => {
+      const el = bioLine.current
+      setBioCut(!!el && el.scrollWidth > el.clientWidth + 1)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [bio, performerName])
+  useEffect(() => {
+    if (!bioOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setBioOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [bioOpen])
   useEffect(() => {
     const root = document.documentElement
     const body = document.body
@@ -172,7 +191,7 @@ export function TipScreen({
       {/* The colour fills the screen; the tip page itself is always a phone-width column, centred, however wide the window is */}
       <div className="mx-auto flex h-full w-full max-w-[480px] flex-col gap-2.5 px-4">
       {palette.test && <TestSiteStrip />}
-      <header className="flex flex-none items-center gap-3">
+      <header className="relative flex flex-none items-center gap-3">
         {photoUrl && failedPhoto !== photoUrl ? (
           <img
             src={photoSrc(photoUrl)}
@@ -196,8 +215,39 @@ export function TipScreen({
             <div aria-hidden className="h-5 w-40 animate-pulse rounded bg-white/20" />
           )}
           {venueName && performerName && <p className="truncate text-sm font-semibold text-white/95">Performing at {venueName}</p>}
-          {bio && <p className="truncate text-sm text-white/90 [@media(max-height:640px)]:hidden">{bio}</p>}
+          {bio && (
+            <button
+              type="button"
+              onClick={() => bioCut && setBioOpen(o => !o)}
+              aria-expanded={bioCut ? bioOpen : undefined}
+              aria-haspopup={bioCut ? 'dialog' : undefined}
+              aria-label={bioCut ? 'Read the full bio' : undefined}
+              tabIndex={bioCut ? 0 : -1}
+              className={`flex max-w-full items-center gap-1 text-left text-sm text-white/90 [@media(max-height:640px)]:hidden ${bioCut ? '' : 'cursor-default'}`}
+            >
+              <span ref={bioLine} className="min-w-0 truncate">
+                {bio}
+              </span>
+              {bioCut && (
+                <span className="flex h-4 w-4 flex-none items-center justify-center" aria-hidden>
+                  <BrandIcon name="chevron-down" size={16} tone="inverse" />
+                </span>
+              )}
+            </button>
+          )}
         </div>
+        {bioOpen && bio && (
+          <>
+            <button type="button" className="fixed inset-0 z-40 cursor-default" aria-label="Close" onClick={() => setBioOpen(false)} />
+            <div
+              role="dialog"
+              aria-label={performerName ? `About ${performerName}` : 'About'}
+              className="absolute inset-x-0 top-full z-50 mt-2 max-h-[40dvh] overflow-y-auto whitespace-pre-line break-words rounded-2xl border border-white/25 bg-[#0f3447]/95 p-4 text-sm leading-relaxed text-white shadow-2xl backdrop-blur"
+            >
+              {bio}
+            </div>
+          </>
+        )}
       </header>
 
       {/* The song request lives right under the performer, so it reads top to bottom: song first, then an amount */}

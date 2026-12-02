@@ -118,7 +118,7 @@ const data: HomeData = {
 }
 
 describe('Home order', () => {
-  it('shows what needs action before the live button, the numbers and the device status', () => {
+  it('shows what needs action before the live button, the numbers and the money', () => {
     render(
       <HomeTab data={data} formatCurrency={n => `$${n}`} onGoToDevices={() => {}} onGoToTips={() => {}} onGoToLive={() => {}}
         requestsSlot={<div>REFUND-REQUESTS</div>} showSlot={<div>SHOW-CARD</div>} />
@@ -131,7 +131,9 @@ describe('Home order', () => {
     expect(at('Finish setting up')).toBeLessThan(at('Open Live'))
     expect(at('Open Live')).toBeLessThan(at('SHOW-CARD'))
     expect(at('SHOW-CARD')).toBeLessThan(at('Tips this month'))
-    expect(at('Tips this month')).toBeLessThan(at('1 device'))
+    expect(at('Tips this month')).toBeLessThan(at('Where your money is'))
+    // A device that is working is not announced on Home; Devices is in the menu
+    expect(at('1 device')).toBe(-1)
   })
 
   it('puts optional setup steps (songs, photo) lower, and lists only what is left', () => {
