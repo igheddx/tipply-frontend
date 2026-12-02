@@ -8,6 +8,7 @@ import { getEncryptDecryptNoUserName } from '../utils/encryption'
 import { BrandIcon, IconTile, type BrandIconName } from '../components/icons/BrandIcons'
 import { Banner, Button, Modal, PageLoader } from '../components/ui'
 import { TipwavePulse } from '../components/ui/TipwavePulse'
+import { BIO_MAX } from '../utils/bio'
 
 const RESEND_SECONDS = 30
 
@@ -998,7 +999,11 @@ const Onboarding: React.FC = () => {
                 className={`${inputClass(false)} h-auto py-3`}
                 value={formData.bio}
                 onChange={handleInputChange}
+                maxLength={BIO_MAX}
               />
+              <p className="mt-1 text-right text-xs text-ink-500" aria-live="polite">
+                {formData.bio.length} / {BIO_MAX}
+              </p>
             </Field>
           </div>
         </details>

@@ -232,4 +232,45 @@ describe('formatting', () => {
     render(<TipScreen {...base} footerLink={<button>Give feedback</button>} />)
     expect(screen.getByRole('button', { name: 'Give feedback' })).toBeInTheDocument()
   })
+
+  describe('a long bio', () => {
+    const longBio = 'I play every Friday at the pier and take requests from anyone who asks nicely. '.repeat(3).trim()
+    // jsdom has no layout, so say the line is wider than the space it has
+    const cut = (isCut: boolean) => {
+      Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get: () => (isCut ? 500 : 100) })
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 200 })
+    }
+
+    it('is one line, and opens in a card that floats over the page', () => {
+      cut(true)
+      render(<TipScreen {...base} bio={longBio} />)
+      expect(screen.queryByRole('dialog')).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Read the full bio' }))
+      const card = screen.getByRole('dialog', { name: 'About DJ Prototype' })
+      expect(card).toHaveTextContent(longBio)
+      // It is laid over the page (absolute, within the header), so the amount buttons do not move
+      expect(card.className).toContain('absolute')
+      expect(card.className).toContain('overflow-y-auto')
+    })
+
+    it('closes on a tap outside it and on Escape', () => {
+      cut(true)
+      render(<TipScreen {...base} bio={longBio} />)
+      fireEvent.click(screen.getByRole('button', { name: 'Read the full bio' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Read the full bio' }))
+      fireEvent.keyDown(window, { key: 'Escape' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('a bio that fits on the line is plain text with nothing to open', () => {
+      cut(false)
+      render(<TipScreen {...base} />)
+      expect(screen.getByText('Live loops & love songs')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Read the full bio' })).toBeNull()
+    })
+  })
 })
