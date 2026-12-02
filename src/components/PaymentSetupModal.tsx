@@ -13,6 +13,7 @@ import { AppleFilled } from '@ant-design/icons'
 import googlePayButton from '../assets/plain-button-google-pay.png'
 import { tipText } from '../utils/firstTip'
 import { TipwavePulse } from './ui/TipwavePulse'
+import { TIPPER_TERMS_VERSION, markTipperTermsSeen, tipperPrivacyUrl, tipperTermsUrl } from '../utils/tipperTerms'
 
 // Stripe will be initialized dynamically with the publishable key from backend
 
@@ -230,7 +231,9 @@ function PaymentForm({
         deviceUuid,
         platform: platform || detectPlatform(),
         isPayWallet: payWallet,
-        walletAvailable: walletAvailableRef.current
+        walletAvailable: walletAvailableRef.current,
+        // The Tipper Terms sentence is on this screen, beside the buttons that got us here
+        acceptedTermsVersion: TIPPER_TERMS_VERSION
       }
       logger.log('📤 [storePaymentInfo] Request body:', requestBody)
       
@@ -245,6 +248,7 @@ function PaymentForm({
       
       if (response.ok) {
         logger.log('✅ [storePaymentInfo] Payment info stored successfully')
+        markTipperTermsSeen()
         return true
       }
       logger.error('❌ [storePaymentInfo] Backend returned error:', response.status, response.statusText, 'Body:', responseText)
@@ -631,6 +635,14 @@ function PaymentForm({
           {error}
         </div>
       )}
+
+      {/* The agreement sits right under the buttons that add a card or pay with a wallet, and says when each kind of tip is charged */}
+      <p className="pb-4 pt-3 text-center text-xs leading-relaxed text-ink-700" data-testid="tipper-terms-sentence">
+        By adding a card or paying with Apple Pay or Google Pay, you agree to the Tipwave{' '}
+        <a href={tipperTermsUrl()} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink-900 underline underline-offset-2">Tipper Terms</a> and{' '}
+        <a href={tipperPrivacyUrl()} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink-900 underline underline-offset-2">Privacy Notice</a>, and allow Tipwave to charge your tips to it.
+        Apple Pay and Google Pay tips are charged right away. Tips paid with a card you typed in are charged within about an hour.
+      </p>
 
       {/* ========== SECTION 3: ACTION BUTTONS ========== */}
       <div className="pb-6 border-b border-slate-200 space-y-3">

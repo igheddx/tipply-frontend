@@ -191,3 +191,49 @@ describe('PaymentSetupModal: telling the server whether a wallet was available',
     expect('walletAvailable' in body).toBe(false)
   })
 })
+
+describe('PaymentSetupModal: the Tipper Terms sentence', () => {
+  const savedBodies = () =>
+    (global.fetch as unknown as { mock: { calls: [string, RequestInit?][] } }).mock.calls
+      .filter(([url]) => String(url).includes('store-payment-info'))
+      .map(([, init]) => JSON.parse(String(init?.body)))
+
+  beforeEach(() => {
+    localStorage.setItem = vi.fn()
+    stripeMock.confirmCardSetup.mockReset()
+    stripeMock.confirmCardSetup.mockResolvedValue({ setupIntent: { payment_method: 'pm_test_1' } })
+    global.fetch = vi.fn(async (url: string) => {
+      if (String(url).includes('publishable-key')) return { ok: true, json: async () => ({ publishableKey: 'pk_test_x' }) } as Response
+      return { ok: true, status: 200, text: async () => '{"success":true}', json: async () => ({ clientSecret: 'cs_x', customerId: 'cus_x' }) } as Response
+    }) as unknown as typeof fetch
+  })
+
+  it('sits on the sheet in plain words, with links, and says when each kind of tip is charged', async () => {
+    open()
+    const sentence = await screen.findByTestId('tipper-terms-sentence')
+    expect(sentence).toHaveTextContent('By adding a card or paying with Apple Pay or Google Pay, you agree to the Tipwave Tipper Terms and Privacy Notice')
+    expect(sentence).toHaveTextContent('allow Tipwave to charge your tips to it')
+    expect(sentence).toHaveTextContent('Apple Pay and Google Pay tips are charged right away')
+    expect(sentence).toHaveTextContent('Tips paid with a card you typed in are charged within about an hour')
+    const links = Array.from(sentence.querySelectorAll('a')).map(a => [a.textContent, a.getAttribute('href'), a.getAttribute('target')])
+    expect(links).toEqual([
+      ['Tipper Terms', expect.stringMatching(/\/tipper-terms\.html$/), '_blank'],
+      ['Privacy Notice', expect.stringMatching(/\/tipper-privacy\.html$/), '_blank']
+    ])
+  })
+
+  it('is not a box to tick: nothing stands between the person and the button', async () => {
+    open()
+    await screen.findByTestId('tipper-terms-sentence')
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
+  it('sends the version with the saved card, and remembers on this phone that it was shown', async () => {
+    open()
+    fireEvent.click(await screen.findByRole('button', { name: 'Use a card' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Add my card' }))
+    await waitFor(() => expect(savedBodies().length).toBeGreaterThan(0))
+    expect(savedBodies()[0].acceptedTermsVersion).toBe('1.0')
+    await waitFor(() => expect(localStorage.setItem).toHaveBeenCalledWith('tipper_terms_seen', '1.0'))
+  })
+})
