@@ -1021,7 +1021,7 @@ const AdminDashboard: React.FC = () => {
 
   const performerColumns = [
     {
-      title: 'Name',
+      title: 'Name and email',
       key: 'name',
       render: (record: PerformerSummary) => (
         <div>
@@ -1031,13 +1031,9 @@ const AdminDashboard: React.FC = () => {
           {record.stageName && (
             <div className="text-sm text-ink-500">@{record.stageName}</div>
           )}
+          <div className="break-all text-xs text-ink-500">{record.email}</div>
         </div>
       ),
-    },
-    {
-      title: 'Email',
-      dataIndex: 'email',
-      key: 'email',
     },
     {
       title: 'Repeat tippers',
@@ -1129,7 +1125,7 @@ const AdminDashboard: React.FC = () => {
     { id: 'api-health', label: 'API health', icon: 'bars', group: 'System' },
     ...(isSimulationVisible ? [{ id: 'device-tip-simulation', label: 'Tools', icon: 'bolt', group: 'System' } as PortalNavItem] : []),
     { id: 'settings', label: 'Settings', icon: 'sliders', group: 'System' },
-    { id: 'performer-view', label: 'Performer view', icon: 'mic', group: 'System' }
+    { id: 'performer-view', label: 'My portal', icon: 'mic', group: 'System' }
   ];
 
   const ADMIN_TITLES: Record<string, { title: string; subtitle?: string }> = {
@@ -1166,14 +1162,15 @@ const AdminDashboard: React.FC = () => {
       onSelect={id => (id === 'performer-view' ? navigate('/dashboard') : setActiveTab(id))}
       userName={userProfile?.firstName ? `${userProfile.firstName} ${userProfile.lastName || ''}`.trim() : 'Admin'}
       userPhotoUrl={userProfile?.profilePhotoUrl || undefined}
-      accountHint="Back to my portal"
+      accountHint="Admin"
       onOpenProfile={() => navigate('/dashboard')}
       onLogout={() => {
         localStorage.removeItem('token');
         localStorage.removeItem('refreshToken');
         navigate('/login');
       }}
-      topNotice={modeNotice}
+      // Settings already shows the mode in full, so the strip is not repeated above it
+      topNotice={activeTab === 'settings' ? undefined : modeNotice}
     >
       <PageHeader
         title={ADMIN_TITLES[activeTab]?.title || 'Admin'}

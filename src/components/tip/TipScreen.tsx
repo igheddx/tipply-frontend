@@ -110,6 +110,7 @@ export function TipScreen({
   const palette = useMemo(() => tipPalette(APP_VERSION), [])
   // A photo that cannot load falls back to the initials, never a broken-image icon
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
+  const [bioOpen, setBioOpen] = useState(false)
   useEffect(() => {
     const root = document.documentElement
     const body = document.body
@@ -196,7 +197,17 @@ export function TipScreen({
             <div aria-hidden className="h-5 w-40 animate-pulse rounded bg-white/20" />
           )}
           {venueName && performerName && <p className="truncate text-sm font-semibold text-white/95">Performing at {venueName}</p>}
-          {bio && <p className="truncate text-sm text-white/90 [@media(max-height:640px)]:hidden">{bio}</p>}
+          {bio && (
+            // One line, cut with "…"; a tap shows all of it, so a bio is never lost mid-sentence
+            <button
+              type="button"
+              onClick={() => setBioOpen(o => !o)}
+              aria-expanded={bioOpen}
+              className={`block max-w-full text-left text-sm text-white/90 [@media(max-height:640px)]:hidden ${bioOpen ? 'max-h-24 overflow-y-auto' : 'truncate'}`}
+            >
+              {bio}
+            </button>
+          )}
         </div>
       </header>
 

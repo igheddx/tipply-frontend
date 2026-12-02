@@ -98,8 +98,7 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
       value: formatCurrency(data.month.amount),
       caption: [`${plural(data.month.count, 'tip')}, before fees`, trend].filter(Boolean).join(' · '),
       icon: 'calendar' as BrandIconName
-    },
-    { label: 'Ready to pay out', value: money(data.available), caption: 'Available in Stripe now', icon: 'wallet' as BrandIconName }
+    }
   ]
   // With shows on, "This show" takes the place of the calendar-day tile
   const stats = showSlot ? allStats.slice(1) : allStats
@@ -186,7 +185,7 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
       {showSlot}
 
       {/* Big numbers: tiles on larger screens, one compact list on phones */}
-      <div className={`hidden gap-4 sm:grid ${showSlot ? 'grid-cols-2' : 'grid-cols-3'}`}>
+      <div className={`hidden gap-4 sm:grid ${showSlot ? 'grid-cols-1' : 'grid-cols-2'}`}>
         {stats.map(s => (
           <StatCard key={s.label} {...s} />
         ))}
@@ -199,7 +198,39 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
         </div>
       </Card>
 
-      {/* Device status */}
+      {/* Where the money is */}
+      <Card title="Where your money is" subtitle={data.balancesLoading ? 'Updating from Stripe…' : undefined} flush>
+        <ul className="divide-y divide-slate-100 px-5 pb-2">
+          {moneyPath.map(r => (
+            <MoneyRow key={r.label} row={r} />
+          ))}
+        </ul>
+        <div className="space-y-3 border-t border-slate-100 px-5 py-3">
+          <WithdrawMoney onWithdrawn={onWithdrawn} />
+          <ManagePayouts />
+        </div>
+        <div className="border-t border-slate-100 px-5 py-2">
+          <button
+            type="button"
+            onClick={() => setShowMore(v => !v)}
+            aria-expanded={showMore}
+            className="flex h-10 items-center gap-1.5 text-sm font-semibold text-ink-500 hover:text-ink-700"
+          >
+            <DisclosureChevron open={showMore} />
+            {showMore ? 'Fewer details' : 'More details'}
+          </button>
+          {showMore && (
+            <ul className="divide-y divide-slate-100" aria-label="More details">
+              {moreDetails.map(r => (
+                <MoneyRow key={r.label} row={r} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </Card>
+
+      {/* Device status: only when it needs a look. Devices is in the menu the rest of the time. */}
+      {(data.devices.total === 0 || data.devices.paused > 0) && (
       <Card className="!shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -213,6 +244,7 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
           </Button>
         </div>
       </Card>
+      )}
 
       {!setupBlocking && setupCard}
 
@@ -255,36 +287,6 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
         )}
       </Card>
 
-      {/* Where the money is */}
-      <Card title="Where your money is" subtitle={data.balancesLoading ? 'Updating from Stripe…' : undefined} flush>
-        <ul className="divide-y divide-slate-100 px-5 pb-2">
-          {moneyPath.map(r => (
-            <MoneyRow key={r.label} row={r} />
-          ))}
-        </ul>
-        <div className="space-y-3 border-t border-slate-100 px-5 py-3">
-          <WithdrawMoney onWithdrawn={onWithdrawn} />
-          <ManagePayouts />
-        </div>
-        <div className="border-t border-slate-100 px-5 py-2">
-          <button
-            type="button"
-            onClick={() => setShowMore(v => !v)}
-            aria-expanded={showMore}
-            className="flex h-10 items-center gap-1.5 text-sm font-semibold text-ink-500 hover:text-ink-700"
-          >
-            <DisclosureChevron open={showMore} />
-            {showMore ? 'Fewer details' : 'More details'}
-          </button>
-          {showMore && (
-            <ul className="divide-y divide-slate-100" aria-label="More details">
-              {moreDetails.map(r => (
-                <MoneyRow key={r.label} row={r} />
-              ))}
-            </ul>
-          )}
-        </div>
-      </Card>
     </div>
   )
 }

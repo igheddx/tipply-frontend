@@ -623,7 +623,7 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
           role="status"
         >
           <span className={`h-2 w-2 rounded-full ${loadFailed ? 'bg-amber-400' : 'animate-pulse bg-emerald-500'}`} />
-          {loadFailed ? 'Reconnecting…' : loading && songRequests.length === 0 ? 'Loading…' : 'Live'}
+          {loadFailed ? 'Reconnecting…' : loading && songRequests.length === 0 ? 'Loading…' : 'Connected'}
         </span>
 
         <span
@@ -634,6 +634,7 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
           title={`${pendingTotal} waiting`}
         >
           {pendingTotal}
+          <span className="ml-1 hidden text-xs font-semibold sm:inline">waiting</span>
         </span>
 
         <button
@@ -779,7 +780,7 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
                 disabled={loadingMoreShows}
                 className="rounded-lg px-2 py-1.5 text-sm font-semibold text-brand-700 hover:bg-slate-100 disabled:opacity-50"
               >
-                {loadingMoreShows ? 'Loading…' : `Older ${terms.sessions}`}
+                {loadingMoreShows ? 'Loading…' : `Load older ${terms.sessions}`}
               </button>
             )}
           </div>

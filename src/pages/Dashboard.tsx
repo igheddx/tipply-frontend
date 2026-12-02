@@ -1323,7 +1323,7 @@ const Dashboard: React.FC = () => {
   const PAGE_TITLES: Record<string, { title: string; subtitle?: string }> = {
     devices: { title: 'Devices', subtitle: 'Your Tipwave devices, tip amounts and QR codes.' },
     tips: { title: 'Tips', subtitle: 'Every tip, before and after fees.' },
-    songs: { title: 'Song catalog', subtitle: `The songs your ${terms.audience} can pick from.` },
+    songs: { title: 'Songs', subtitle: `What your ${terms.audience} ask for, and the songs they can pick from.` },
     monitor: { title: 'Live', subtitle: 'Tips and song requests as they come in.' }
   }
 

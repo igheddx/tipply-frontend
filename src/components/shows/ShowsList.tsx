@@ -3,7 +3,7 @@ import { Button, Card, EmptyState, RowMenu, StatusChip } from '../ui'
 import { Modal } from '../ui/Modal'
 import { useFeedback } from '../ui/Feedback'
 import { showApi, type ShowSummary } from '../../services/showApi'
-import { defaultShowName, showTitle, showTimes } from '../../utils/showName'
+import { defaultShowName, showTitle, showWhen } from '../../utils/showName'
 import { useAccountTerms } from '../../utils/accountTermsContext'
 import { HeadcountModal } from './HeadcountModal'
 import { VenuePicker } from './VenuePicker'
@@ -12,7 +12,6 @@ import { ShowTipsSheet } from './ShowTipsSheet'
 
 const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
-const dayText = (iso: string) => new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 const PAGE_SIZE = 20
 
 /** Every show, newest first, each with its own total. Rename, set the place, join to the show before, or end it. */
@@ -140,7 +139,7 @@ export function ShowsList({ refreshKey }: { refreshKey?: string | number }) {
                       {show.isLive && <StatusChip kind="active" label="Live" />}
                     </span>
                     <span className="mt-0.5 block text-xs text-ink-500">
-                      {dayText(show.startedAt)} · {showTimes(show)}
+                      {showWhen(show)}
                       {show.venueName ? ` · ${show.venueName}` : ''}
                     </span>
                   </span>

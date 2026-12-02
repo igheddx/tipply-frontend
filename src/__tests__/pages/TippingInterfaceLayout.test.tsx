@@ -78,5 +78,7 @@ describe('the tip page layout', () => {
 
     expect(await screen.findByText('Open this on your phone')).toBeInTheDocument()
     expect(screen.queryByText('Portrait mode only')).toBeNull()
+    // The way forward is on the screen: the link can be copied and sent to a phone
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument()
   })
 })
