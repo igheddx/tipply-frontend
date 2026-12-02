@@ -4,6 +4,8 @@ import { HomeTab, type HomeData } from '../components/portal/HomeTab'
 import { DemoBanner } from '../components/portal/DemoBanner'
 import { QrCardDialog } from '../components/QrCardDialog'
 import { TipsTimeline } from '../components/charts/TipsTimeline'
+import { SongsSection } from '../components/insights/SongsSection'
+import { TopSongCard } from '../components/insights/TopSongCard'
 import { Banner, Button, Card, DisclosureChevron, EmptyState, Modal, PageHeader, PageLoader, RefreshControl, RowMenu, StatusChip, Tabs, useFeedback } from '../components/ui'
 import { BrandIcon, IconTile } from '../components/icons/BrandIcons'
 import { Switch } from '../components/ui/Switch'
@@ -1499,7 +1501,12 @@ const Dashboard: React.FC = () => {
                     />
                   ) : undefined
                 }
-                regularsSlot={<RepeatCard refreshKey={updatedAt?.getTime() ?? 0} />}
+                regularsSlot={
+                  <>
+                    {terms.performer && <TopSongCard refreshKey={updatedAt?.getTime() ?? 0} onSeeInsights={() => setActiveTab('songs')} />}
+                    <RepeatCard refreshKey={updatedAt?.getTime() ?? 0} />
+                  </>
+                }
                 requestsSlot={<RefundRequestsBanner refreshKey={updatedAt?.getTime() ?? 0} />}
                 headerAction={<RefreshControl onRefresh={refreshPage} busy={refreshing} updatedAt={updatedAt} />}
                 onWithdrawn={() => void refreshPage()}
@@ -1928,7 +1935,9 @@ const Dashboard: React.FC = () => {
 
             {activeTab === 'songs' && terms.performer && (
               <div id="songs-section" className="space-y-6">
-                <SongManagement profileId={userProfile?.id} />
+                <SongsSection refreshKey={updatedAt?.getTime() ?? 0}>
+                  <SongManagement profileId={userProfile?.id} />
+                </SongsSection>
               </div>
             )}
 

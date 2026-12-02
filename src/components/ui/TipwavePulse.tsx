@@ -1,10 +1,10 @@
 import { useId } from 'react'
 import './TipwavePulse.css'
 
-export type PulseSize = 'sm' | 'md' | 'lg'
+export type PulseSize = 'sm' | 'button' | 'md' | 'lg'
 
 interface TipwavePulseProps {
-  /** sm: inline and buttons. md: a section or card. lg: a whole page. */
+  /** sm: inline in text. button: inside a button. md: a section or card. lg: a whole page. */
   size?: PulseSize
   /** What is being waited for. Read by screen readers; shown on screen with showLabel. */
   label?: string
@@ -30,6 +30,7 @@ const ARC = 'M286 40 C304 25 324 19 346 19 C386 20 418 40 439 74'
 
 const SIZES: Record<PulseSize, { height: number; label: string }> = {
   sm: { height: 14, label: 'text-sm' },
+  button: { height: 22, label: 'text-sm' },
   md: { height: 36, label: 'text-sm' },
   lg: { height: 48, label: 'text-sm' }
 }
@@ -49,7 +50,7 @@ export function TipwavePulse({
   const maskId = `tw-pulse-${useId().replace(/:/g, '')}`
   const { height, label: labelClass } = SIZES[size]
   const width = Math.round((height * WIDTH) / HEIGHT)
-  const layout = size === 'sm' ? 'flex-row gap-2' : 'flex-col gap-3'
+  const layout = size === 'sm' || size === 'button' ? 'flex-row gap-2' : 'flex-col gap-3'
 
   return (
     <span

@@ -20,6 +20,8 @@ const BASE =
   'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors ' +
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ' +
   'disabled:opacity-50 disabled:cursor-not-allowed'
+// A busy button is not switched off: keep it at full strength so the loading indicator is easy to see
+const BUSY = 'disabled:!opacity-100 disabled:!cursor-wait'
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800',
@@ -52,7 +54,7 @@ export function Button({
   const iconNode = icon && (
     <BrandIcon name={icon} size={SIZES[size].icon} tone={tone} color={variant === 'danger' ? '#DC2626' : undefined} />
   )
-  const pulse = <TipwavePulse size="sm" decorative tone={tone === 'inverse' ? 'current' : 'brand'} />
+  const pulse = <TipwavePulse size="button" decorative tone={tone === 'inverse' ? 'current' : 'brand'} />
   // Normally the indicator sits on top of the hidden icon and words, which keep their place, so the button does not change size
   const covered = loading && !keepLabel
 
@@ -61,7 +63,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`${BASE} ${VARIANTS[variant]} ${SIZES[size].className} ${block ? 'w-full' : ''} ${covered ? 'relative' : ''} ${className}`}
+      className={`${BASE} ${VARIANTS[variant]} ${SIZES[size].className} ${block ? 'w-full' : ''} ${loading ? BUSY : ''} ${covered ? 'relative' : ''} ${className}`}
       {...rest}
     >
       {covered ? (
