@@ -9,6 +9,8 @@ import { BrandIcon, IconTile, type BrandIconName } from '../components/icons/Bra
 import { Banner, Button, Modal, PageLoader } from '../components/ui'
 import { TipwavePulse } from '../components/ui/TipwavePulse'
 import { BIO_MAX } from '../utils/bio'
+import { termsApi, type TermsVersion } from '../services/termsApi'
+import { TermsText, formatEffective } from '../components/terms/TermsText'
 
 const RESEND_SECONDS = 30
 
@@ -91,6 +93,10 @@ const Onboarding: React.FC = () => {
   // A performer is tipped as a person, or as a team (a food truck, café or crew). Only the words and the amounts change.
   const [collectingFor, setCollectingFor] = useState<CollectingFor>('self')
   const [venuesEnabled, setVenuesEnabled] = useState(false)
+  // The Terms of Service: shown at the end of step 1 and agreed to with a tick. When none are published the step has no tick.
+  const [terms, setTerms] = useState<TermsVersion | null>(null)
+  const [agreedTerms, setAgreedTerms] = useState(false)
+  const [termsOpen, setTermsOpen] = useState(false)
   const [invitedBy, setInvitedBy] = useState<string | null>(null)
 
   const [errors, setErrors] = useState<{[key: string]: string}>({})
@@ -305,6 +311,16 @@ const Onboarding: React.FC = () => {
     }
   }
 
+  useEffect(() => {
+    let live = true
+    try {
+      termsApi.current().then(r => { if (live && r.data) setTerms(r.data as TermsVersion) }).catch(() => {})
+    } catch {
+      // Without the terms the sign-up page simply has no tick box
+    }
+    return () => { live = false }
+  }, [])
+
   // Step 1 holds the name, email and password together; the account is created when it is submitted.
   const validateAccount = () => {
     const newErrors: {[key: string]: string} = {}
@@ -321,6 +337,7 @@ const Onboarding: React.FC = () => {
       if (!formData.postalCode.trim()) newErrors.postalCode = 'Enter the zip code'
       if (!formData.acceptTerms) newErrors.acceptTerms = 'Please accept the venue terms'
     }
+    if (terms && !agreedTerms) newErrors.terms = 'Please agree to the Terms of Service to continue'
     if (!formData.email.trim()) {
       newErrors.email = 'Enter your email'
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
@@ -403,6 +420,7 @@ const Onboarding: React.FC = () => {
         phone: formData.phone,
         password: formData.password,
         collectingFor: isVenue ? undefined : collectingFor,
+        acceptedTermsVersion: terms && agreedTerms ? terms.version : undefined,
         ...(isVenue
           ? {
               accountType: 'venue',
@@ -1008,6 +1026,29 @@ const Onboarding: React.FC = () => {
           </div>
         </details>
         )}
+        {terms && (
+          <div>
+            <label className="flex items-start gap-3 text-sm text-ink-700">
+              <input
+                type="checkbox"
+                checked={agreedTerms}
+                onChange={e => {
+                  setAgreedTerms(e.target.checked)
+                  setErrors(prev => ({ ...prev, terms: '' }))
+                }}
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-brand-700"
+              />
+              <span>
+                I agree to the Tipwave{' '}
+                <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-brand-700 underline underline-offset-2">
+                  Terms of Service
+                </button>{' '}
+                (version {terms.version}).
+              </span>
+            </label>
+            {errors.terms && <p className="mt-1.5 text-sm text-red-600">{errors.terms}</p>}
+          </div>
+        )}
         {isVenue && (
           <div>
             <label className="flex items-start gap-3 text-sm text-ink-700">
@@ -1348,6 +1389,33 @@ const Onboarding: React.FC = () => {
           </main>
         </div>
       </div>
+
+      <Modal
+        open={termsOpen && !!terms}
+        title="Terms of Service"
+        wide
+        onClose={() => setTermsOpen(false)}
+        footer={
+          <Button
+            onClick={() => {
+              setAgreedTerms(true)
+              setErrors(prev => ({ ...prev, terms: '' }))
+              setTermsOpen(false)
+            }}
+          >
+            I agree
+          </Button>
+        }
+      >
+        {terms && (
+          <>
+            <p className="mb-3 text-sm text-ink-500">
+              Version {terms.version} · effective {formatEffective(terms.effectiveDate)}
+            </p>
+            <TermsText body={terms.body} />
+          </>
+        )}
+      </Modal>
 
       <Modal
         open={!!onboardingUrl}

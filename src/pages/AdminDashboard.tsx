@@ -11,6 +11,7 @@ import {
 import { apiService } from '../services/api';
 import { isRefundEligible } from '../utils/refunds';
 import AggregatedChargesTable from '../components/AggregatedChargesTable';
+import { AdminTerms } from '../components/terms/AdminTerms';
 import RecoverChargedTips from '../components/RecoverChargedTips';
 import ClearFailedTestTips from '../components/ClearFailedTestTips';
 import MarkDemoTips from '../components/MarkDemoTips';
@@ -1116,7 +1117,7 @@ const AdminDashboard: React.FC = () => {
   const PERFORMER_PAGES = ['performers', 'performer-insights', 'device-management'];
   // One Money page: tips, refunds and what was charged to cards. One Settings page: Stripe mode and limits, and (test sites) the test tools.
   const MONEY_PAGES = ['tips', 'refunds', 'aggregated-charges'];
-  const SETTINGS_PAGES = ['settings', 'device-tip-simulation'];
+  const SETTINGS_PAGES = ['settings', 'admin-terms', 'device-tip-simulation'];
   const pageGroupOf = (tab: string) =>
     PERFORMER_PAGES.includes(tab) ? 'performers' : MONEY_PAGES.includes(tab) ? 'tips' : SETTINGS_PAGES.includes(tab) ? 'settings' : tab;
   const adminNav: PortalNavItem[] = [
@@ -1142,7 +1143,8 @@ const AdminDashboard: React.FC = () => {
     'device-management': { title: 'Devices', subtitle: 'Add or remove devices on a performer’s behalf.' },
     'performer-insights': { title: 'Insights', subtitle: 'Tips by time of day and performer.' },
     'device-tip-simulation': { title: 'Tools', subtitle: 'Send test tips to a device. Only on local and test sites.' },
-    settings: { title: 'Settings', subtitle: 'Stripe mode and payment security limits.' }
+    settings: { title: 'Settings', subtitle: 'Stripe mode and payment security limits.' },
+    'admin-terms': { title: 'Settings', subtitle: 'Who agreed to the Terms of Service, and when.' }
   };
 
   // Always visible in the corner of every page, so nobody mistakes the mode they are working in
@@ -1207,14 +1209,15 @@ const AdminDashboard: React.FC = () => {
           ]}
         />
       )}
-      {SETTINGS_PAGES.includes(activeTab) && isSimulationVisible && (
+      {SETTINGS_PAGES.includes(activeTab) && (
         <SegmentTabs
           className="mb-4"
           active={activeTab}
           onChange={setActiveTab}
           items={[
             { id: 'settings', label: 'Stripe and limits' },
-            { id: 'device-tip-simulation', label: 'Test tools' }
+            { id: 'admin-terms', label: 'Terms' },
+            ...(isSimulationVisible ? [{ id: 'device-tip-simulation', label: 'Test tools' }] : [])
           ]}
         />
       )}
@@ -1272,6 +1275,7 @@ const AdminDashboard: React.FC = () => {
         {activeTab === 'feedback' && <AdminFeedback />}
         {activeTab === 'api-health' && <AdminApiHealth />}
         {activeTab === 'refunds' && <AdminRefunds onChanged={refreshPendingRefunds} />}
+        {activeTab === 'admin-terms' && <AdminTerms />}
 
         {activeTab === 'settings' && (
           <div className="space-y-5">
