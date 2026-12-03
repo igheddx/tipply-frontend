@@ -6,6 +6,7 @@ import { QrCardDialog } from '../components/QrCardDialog'
 import { TipsTimeline } from '../components/charts/TipsTimeline'
 import { SongsSection } from '../components/insights/SongsSection'
 import { TopSongCard } from '../components/insights/TopSongCard'
+import { FlashDeviceDialog, type FlashTarget } from '../components/devices/FlashDeviceDialog'
 import { Banner, Button, Card, DisclosureChevron, EmptyState, Modal, PageHeader, PageLoader, RefreshControl, RowMenu, StatusChip, Tabs, useFeedback } from '../components/ui'
 import { BrandIcon, IconTile } from '../components/icons/BrandIcons'
 import { Switch } from '../components/ui/Switch'
@@ -218,6 +219,8 @@ const Dashboard: React.FC = () => {
   })
   const [addDeviceErrors, setAddDeviceErrors] = useState<{[key: string]: string}>({})
   const [isAddingDevice, setIsAddingDevice] = useState(false)
+  // The "Test the light" dialog: opens right after a device is added, and from each device's menu
+  const [flashTarget, setFlashTarget] = useState<FlashTarget | null>(null)
   const [isValidatingAddDevice, setIsValidatingAddDevice] = useState(false)
   const [addDeviceValidationComplete, setAddDeviceValidationComplete] = useState(false)
   const [validatedDeviceUuid, setValidatedDeviceUuid] = useState<string>('')
@@ -944,6 +947,8 @@ const Dashboard: React.FC = () => {
 
       // Success! Device added and ready (either inherited Stripe or no Stripe needed)
       logger.log('✅ Device added successfully:', response.data)
+      const addedName = addDeviceForm.nickname.trim() || 'your new device'
+      const addedId = (response.data as { deviceId?: string } | undefined)?.deviceId
       
       // Clear form first
       setShowAddDeviceForm(false)
@@ -960,6 +965,8 @@ const Dashboard: React.FC = () => {
       
       // Switch to devices tab to show the newly added device
       setActiveTab('devices')
+      // Flash it right away: a wrong serial number shows up now, not when the first tip goes nowhere
+      if (addedId) setFlashTarget({ id: addedId, name: addedName })
       
       logger.log('✅ Refresh complete. Device should now be visible.')
       
@@ -1566,6 +1573,7 @@ const Dashboard: React.FC = () => {
                                     )
                                   }
                                 },
+                                { key: 'flash', label: 'Test the light', onSelect: () => setFlashTarget({ id: device.id, name: device.nickname || 'your device' }) },
                                 { key: 'remove', label: isDeletingDevice === device.id ? 'Removing…' : 'Remove device', tone: 'danger', disabled: isDeletingDevice === device.id, onSelect: () => handleSoftDeleteDevice(device) }
                               ]}
                             />
@@ -1945,6 +1953,8 @@ const Dashboard: React.FC = () => {
       </PortalShell>
 
       {/* Remove device confirmation */}
+      <FlashDeviceDialog target={flashTarget} onClose={() => setFlashTarget(null)} />
+
       <Modal
         open={showDeleteModal && !!deviceToDelete}
         onClose={cancelDeleteDevice}
