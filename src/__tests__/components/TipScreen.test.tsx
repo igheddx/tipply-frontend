@@ -273,4 +273,16 @@ describe('formatting', () => {
       expect(screen.queryByRole('button', { name: 'Read the full bio' })).toBeNull()
     })
   })
+
+  it('always has Terms and Privacy links in the footer, opening in a new tab', () => {
+    render(<TipScreen {...base} />)
+    const terms = screen.getByRole('link', { name: 'Terms' })
+    const privacy = screen.getByRole('link', { name: 'Privacy' })
+    expect(terms.getAttribute('href')).toMatch(/\/tipper-terms\.html$/)
+    expect(privacy.getAttribute('href')).toMatch(/\/tipper-privacy\.html$/)
+    for (const link of [terms, privacy]) {
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link.getAttribute('rel')).toContain('noopener')
+    }
+  })
 })

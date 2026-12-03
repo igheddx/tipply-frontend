@@ -1,4 +1,5 @@
 import { BrandIcon } from '../icons/BrandIcons'
+import { tipperPrivacyUrl, tipperTermsUrl } from '../../utils/tipperTerms'
 import { photoSrc } from '../../utils/photoUrl'
 import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -383,6 +384,15 @@ export function TipScreen({
       </div>
 
       <footer className="relative flex h-6 flex-none items-center justify-center">
+        <span className="absolute left-0 top-1/2 flex -translate-y-1/2 items-center text-xs text-white/90">
+          <a href={tipperTermsUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[36px] items-center pr-1.5 underline underline-offset-2">
+            Terms
+          </a>
+          <span aria-hidden>·</span>
+          <a href={tipperPrivacyUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[36px] items-center pl-1.5 underline underline-offset-2">
+            Privacy
+          </a>
+        </span>
         <img src="/images/logo/tipwave-logo-v2-light.png" alt="Tipwave" className="h-[22px] opacity-90" />
         {footerLink && <span className="absolute right-0 top-1/2 -translate-y-1/2">{footerLink}</span>}
       </footer>
