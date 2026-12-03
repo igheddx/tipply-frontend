@@ -1033,6 +1033,7 @@ const AdminDashboard: React.FC = () => {
             <div className="text-sm text-ink-500">@{record.stageName}</div>
           )}
           <div className="break-all text-xs text-ink-500">{record.email}</div>
+          {record.role === 'root_admin' && <div className="text-xs font-semibold text-brand-700">Admin</div>}
         </div>
       ),
     },
@@ -1058,17 +1059,22 @@ const AdminDashboard: React.FC = () => {
           <div className="font-medium text-brand-700">{record.platformFeePercentage}%</div>
           {record.collectingFor === 'team' && <div className="text-xs text-ink-500">Business</div>}
           {record.collectingFor === 'service' && <div className="text-xs text-ink-500">Service pro</div>}
-          <Button 
-            type="link" 
-            size="small"
-            onClick={() => {
-              setSelectedPerformer(record);
-              setNewFeePercentage(record.platformFeePercentage);
-              setUpdateFeeModal(true);
-            }}
-          >
-            Update
-          </Button>
+          {record.role === 'root_admin' ? (
+            // An admin account's fee is not changed from this list (the server refuses it), so no button is offered
+            <div className="text-xs text-ink-500">Admin account</div>
+          ) : (
+            <Button 
+              type="link" 
+              size="small"
+              onClick={() => {
+                setSelectedPerformer(record);
+                setNewFeePercentage(record.platformFeePercentage);
+                setUpdateFeeModal(true);
+              }}
+            >
+              Update
+            </Button>
+          )}
         </div>
       ),
     },
