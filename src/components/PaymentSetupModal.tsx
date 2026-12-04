@@ -587,7 +587,7 @@ function PaymentForm({
             className={`w-full min-h-[52px] rounded-xl px-4 py-3 transition-all text-base ${
               cardIsMain
                 ? 'bg-brand-700 text-white font-semibold hover:bg-brand-800 active:bg-brand-900'
-                : 'border-[1.5px] border-brand-600 text-brand-700 bg-white font-semibold hover:bg-brand-50 active:bg-brand-100'
+                : 'border border-brand-600 text-brand-700 bg-white font-semibold hover:bg-brand-50 active:bg-brand-100'
             }`}
           >
             Use a card
