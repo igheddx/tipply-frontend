@@ -25,7 +25,8 @@ const BUSY = 'disabled:!opacity-100 disabled:!cursor-wait'
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800',
-  secondary: 'bg-white text-ink-700 border border-slate-300 hover:bg-slate-50',
+  // Outlined in the brand color with brand text: the outline is what says "button", so it must be clearly visible (3:1 against white, WCAG 1.4.11)
+  secondary: 'bg-white text-brand-700 border-[1.5px] border-brand-600 hover:bg-brand-50',
   ghost: 'text-ink-700 hover:bg-slate-100',
   danger: 'bg-white text-red-700 border border-red-200 hover:bg-red-50',
   dangerSolid: 'bg-red-600 text-white hover:bg-red-700'

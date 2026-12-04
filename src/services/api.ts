@@ -467,8 +467,13 @@ class ApiService {
   }
 
   // Dashboard metrics endpoints
-  async getDashboardMetrics(profileId: string, options?: { skipStripe?: boolean }): Promise<ApiResponse<any>> {
-    const qs = (options?.skipStripe ? `?skipStripe=true` : '') + demoQuery(options?.skipStripe ? '&' : '?')
+  /**
+   * skipStripe: leave Stripe out (fast). skipLifetime: ask Stripe only for the balances (about a second), not the lifetime total, which reads
+   * every charge ever made and can take 10 to 20 seconds.
+   */
+  async getDashboardMetrics(profileId: string, options?: { skipStripe?: boolean; skipLifetime?: boolean }): Promise<ApiResponse<any>> {
+    const flags = [options?.skipStripe ? 'skipStripe=true' : '', options?.skipLifetime ? 'skipLifetime=true' : ''].filter(Boolean)
+    const qs = (flags.length ? `?${flags.join('&')}` : '') + demoQuery(flags.length ? '&' : '?')
     return this.request(`/api/tips/dashboard-metrics/${profileId}${qs}`)
   }
 
