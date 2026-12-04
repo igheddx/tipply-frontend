@@ -62,7 +62,7 @@ describe('HomeTab, where your money is', () => {
 
     expect(rows[0]).toContain('…')
     expect(rows[0]).not.toContain('$487.22')
-    expect(screen.getByText('Updating from Stripe…')).toBeInTheDocument()
+    expect(screen.getByText('Getting the latest from Stripe. This can take a few seconds.')).toBeInTheDocument()
   })
 
   it('offers an alerts slot on Home when one is given, and the Live button for everyone', () => {

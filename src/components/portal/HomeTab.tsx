@@ -199,7 +199,7 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
       </Card>
 
       {/* Where the money is */}
-      <Card title="Where your money is" subtitle={data.balancesLoading ? 'Updating from Stripe…' : undefined} flush>
+      <Card title="Where your money is" subtitle={data.balancesLoading ? 'Getting the latest from Stripe. This can take a few seconds.' : undefined} flush>
         <ul className="divide-y divide-slate-100 px-5 pb-2">
           {moneyPath.map(r => (
             <MoneyRow key={r.label} row={r} />

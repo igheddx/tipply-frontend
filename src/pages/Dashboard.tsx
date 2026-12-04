@@ -1292,6 +1292,7 @@ const Dashboard: React.FC = () => {
       stripePending={payoutState === 'pending'}
       opening={openingStripe}
       hasDevice={stats.devices.length > 0}
+      quietPrint={terms.performer}
       onDownload={() => setQrCardOpen(true)}
       onCopy={() => {
         void navigator.clipboard?.writeText(stats.tipLinkUrl ?? '').then(

@@ -1072,7 +1072,7 @@ const AdminDashboard: React.FC = () => {
                 setUpdateFeeModal(true);
               }}
             >
-              Update
+              Change fee
             </Button>
           )}
         </div>
