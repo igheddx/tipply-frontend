@@ -1028,7 +1028,7 @@ const Onboarding: React.FC = () => {
         )}
         {terms && (
           <div>
-            <label className="flex items-start gap-3 text-sm text-ink-700">
+            <label className="flex min-h-[44px] items-start gap-3 py-2 text-sm text-ink-700">
               <input
                 type="checkbox"
                 checked={agreedTerms}
@@ -1040,7 +1040,7 @@ const Onboarding: React.FC = () => {
               />
               <span>
                 I agree to the Tipwave{' '}
-                <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-brand-700 underline underline-offset-2">
+                <button type="button" onClick={() => setTermsOpen(true)} className="-my-2 py-2 font-semibold text-brand-700 underline underline-offset-2">
                   Terms of Service
                 </button>{' '}
                 (version {terms.version}).
@@ -1316,7 +1316,7 @@ const Onboarding: React.FC = () => {
       <div className="mx-auto max-w-4xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
         <header className="mb-6 flex items-center justify-between">
           <img src="/images/logo/tipwave-logo-v2.png" alt="Tipwave" className="h-10 w-auto" />
-          <button onClick={() => navigate('/login')} className="text-sm font-semibold text-brand-700">
+          <button onClick={() => navigate('/login')} className="-mr-3 min-h-[44px] px-3 text-sm font-semibold text-brand-700">
             Sign in
           </button>
         </header>
