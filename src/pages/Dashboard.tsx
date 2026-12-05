@@ -1499,7 +1499,7 @@ const Dashboard: React.FC = () => {
                 regularsSlot={
                   <>
                     {terms.performer && <TopSongCard refreshKey={updatedAt?.getTime() ?? 0} onSeeInsights={() => setActiveTab('songs')} />}
-                    <RepeatCard refreshKey={updatedAt?.getTime() ?? 0} />
+                    <RepeatCard refreshKey={updatedAt?.getTime() ?? 0} hideWhenEmpty />
                   </>
                 }
                 requestsSlot={<RefundRequestsBanner refreshKey={updatedAt?.getTime() ?? 0} />}

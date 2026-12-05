@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { BrandIcon, IconTile, type BrandIconName } from '../icons/BrandIcons'
-import { Banner, Button, Card, DisclosureChevron, EmptyState, StatCard, StatusChip } from '../ui'
+import { Banner, Button, Card, DisclosureChevron, StatCard, StatusChip } from '../ui'
 import { ChartTooltip } from '../charts/ChartTooltip'
 import { ManagePayouts } from './ManagePayouts'
 import { WithdrawMoney } from './WithdrawMoney'
@@ -230,7 +230,8 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
       </Card>
 
       {/* Device status: only when it needs a look. Devices is in the menu the rest of the time. */}
-      {(data.devices.total === 0 || data.devices.paused > 0) && (
+      {/* With no device the "Finish setting up" list already offers "Add device", so this card would repeat it */}
+      {((data.devices.total === 0 && !openSteps.some(st => st.id === 'device')) || data.devices.paused > 0) && (
       <Card className="!shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -251,13 +252,11 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
       {regularsSlot}
 
       {/* Weekly chart, always from zero */}
+      {/* Nothing to chart before the first tip: the tip link and QR code at the top are the next step */}
+      {(data.weeksLoading || !data.weeks.every(w => w.total === 0)) && (
       <Card title="Tips per week" subtitle="Last 8 weeks, before fees">
         {data.weeksLoading ? (
           <SectionLoader label="Loading your weekly tips…" className="h-[220px] rounded-2xl bg-slate-100" />
-        ) : data.weeks.every(w => w.total === 0) ? (
-          <EmptyState icon="coin" title="No tips yet" action={<Button variant="secondary" onClick={onGoToDevices}>Get your QR card</Button>}>
-            Tips will show up here as soon as you get your first one.
-          </EmptyState>
         ) : (
           <div style={{ width: '100%', height: 220 }}>
             <ResponsiveContainer>
@@ -286,6 +285,7 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
           </div>
         )}
       </Card>
+      )}
 
     </div>
   )

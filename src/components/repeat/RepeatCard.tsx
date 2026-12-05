@@ -11,7 +11,7 @@ const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
  * On the performer's home screen: how many of the people who tip them come back. Counts only; tippers stay anonymous.
  * People are counted by the browser they tip from, so the real number is at least what is shown here.
  */
-export function RepeatCard({ refreshKey }: { refreshKey?: string | number }) {
+export function RepeatCard({ refreshKey, hideWhenEmpty = false }: { refreshKey?: string | number; hideWhenEmpty?: boolean }) {
   const [stats, setStats] = useState<RepeatStats | null>(null)
   const [loaded, setLoaded] = useState(false)
 
@@ -30,6 +30,8 @@ export function RepeatCard({ refreshKey }: { refreshKey?: string | number }) {
   const t = useAccountTerms()
   if (!loaded) return <SectionLoader label="Loading your regulars…" className="h-32 rounded-2xl bg-slate-100" />
   if (!stats) return null
+  // On a brand-new Home the card has nothing to say yet: it comes back with the first tipper
+  if (hideWhenEmpty && stats.tippers === 0) return null
 
   const within30 = cohortText(cohortFor(stats.cohorts, 30))
   const within7 = cohortText(cohortFor(stats.cohorts, 7))

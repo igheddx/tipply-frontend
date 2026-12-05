@@ -41,6 +41,14 @@ describe('RepeatCard (performer home screen)', () => {
     expect(screen.queryByTestId('repeat-rate')).toBeNull()
   })
 
+  it('can leave itself out until the first tipper, on a new performer Home', async () => {
+    api.mine.mockResolvedValue({ data: stats({ tippers: 0, returningTippers: 0, cohorts: [] }) })
+    const { container } = render(<RepeatCard hideWhenEmpty />)
+    await waitFor(() => expect(api.mine).toHaveBeenCalled())
+    await new Promise(r => setTimeout(r, 20))
+    expect(container).toBeEmptyDOMElement()
+  })
+
   it('does not blame the performer when nobody has come back yet', async () => {
     api.mine.mockResolvedValue({ data: stats({ tippers: 3, returningTippers: 0, regulars: 0, multiTipTippers: 0, totalTipAmount: 30, returningTipAmount: 0, medianDaysToReturn: null, cohorts: [] }) })
     render(<RepeatCard />)

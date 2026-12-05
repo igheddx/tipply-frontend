@@ -91,9 +91,23 @@ describe('HomeTab, less repeating', () => {
   })
 
   it('puts the money card above the weekly chart', () => {
-    render(<HomeTab {...props()} />)
+    render(<HomeTab {...props({ weeks: [{ week: 'Nov 24', total: 40 }] as any })} />)
     const money = screen.getByText('Where your money is')
     const weekly = screen.getByText('Tips per week')
     expect(money.compareDocumentPosition(weekly) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('does not repeat "Add a device" when the setup list already offers it', () => {
+    const step = { id: 'device', icon: 'device', title: 'Add a Tipwave device (optional)', detail: 'x', actionLabel: 'Add device', onAction: () => {}, done: false } as any
+    render(<HomeTab {...props({ devices: { paused: 0, total: 0 }, nextSteps: [step] })} />)
+    expect(screen.queryByText('No devices yet')).toBeNull()
+    expect(screen.getAllByRole('button', { name: /Add (a )?device/ })).toHaveLength(1)
+  })
+
+  it('leaves out the empty weekly chart before the first tip, and shows it once there is one', () => {
+    const { rerender } = render(<HomeTab {...props({ weeks: [{ week: 'Nov 24', total: 0 }] as any })} />)
+    expect(screen.queryByText('Tips per week')).toBeNull()
+    rerender(<HomeTab {...props({ weeks: [{ week: 'Nov 24', total: 5 }] as any })} />)
+    expect(screen.getByText('Tips per week')).toBeInTheDocument()
   })
 })
