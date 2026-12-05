@@ -191,7 +191,7 @@ export function TipScreen({
     >
       {/* The colour fills the screen; the tip page itself is always a phone-width column, centred, however wide the window is */}
       <div className="mx-auto flex h-full w-full max-w-[480px] flex-col gap-2.5 px-4">
-      {palette.test && <TestSiteStrip />}
+      {palette.test && <TestSiteStrip className="self-end" />}
       <header className="relative flex flex-none items-center gap-3">
         {photoUrl && failedPhoto !== photoUrl ? (
           <img

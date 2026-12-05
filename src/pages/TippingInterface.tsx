@@ -81,7 +81,7 @@ function InfoScreen({
       className="fixed inset-0 flex items-center justify-center p-6 text-white"
       style={{ height: '100dvh', background: tipGradient(palette) }}
     >
-      {palette.test && <TestSiteStrip className="absolute inset-x-6 top-4" />}
+      {palette.test && <TestSiteStrip className="absolute right-4 top-4" />}
       <div className="w-full max-w-sm rounded-3xl border border-white/20 bg-white/10 p-8 text-center backdrop-blur-md">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/15">
           <BrandIcon name={icon} size={30} tone="inverse" />
