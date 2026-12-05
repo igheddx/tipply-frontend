@@ -86,7 +86,7 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
     return (
       <Card title={`Your ${t.sessions}`} subtitle={t.performer ? `Every show you play gets its own total, even when it runs past midnight.` : `Every ${t.session} gets its own total, even when it runs past midnight.`}>
         <p className="text-sm text-ink-700">Your first tip starts your first {t.session}. Or start one now to begin counting from $0.</p>
-        <Button className="mt-4" icon="play" loading={busy} onClick={startNew}>
+        <Button className="mt-4" variant="secondary" icon="play" loading={busy} onClick={startNew}>
           Start a {t.session}
         </Button>
       </Card>
