@@ -11,10 +11,10 @@ const base: TipScreenProps = {
 }
 
 describe('TipScreen on the test site', () => {
-  it('is plum, with a plain "Test site" strip, and puts the colors back when closed', () => {
+  it('is plum, with a small amber "Test" badge, and puts the colors back when closed', () => {
     document.head.insertAdjacentHTML('beforeend', '<meta name="theme-color" content="#0E7490">')
     const { unmount } = render(<TipScreen {...base} />)
-    expect(screen.getByText(/Test site/)).toBeInTheDocument()
+    expect(screen.getByRole('note', { name: /Test site/ })).toHaveTextContent('Test')
     expect(document.documentElement.style.backgroundImage).toContain('#26091f')
     expect(document.documentElement.style.backgroundImage).not.toContain('#0a2533')
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#26091f')

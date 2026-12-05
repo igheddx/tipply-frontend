@@ -16,13 +16,15 @@ interface TipLinkCardProps {
   opening?: boolean
   /** An extra line under the link (a venue explains who is tipped through it) */
   note?: string
+  /** True where "Open Live" is the main action on the same page: printing is then a quieter button, so only one thing is filled */
+  quietPrint?: boolean
 }
 
 /**
  * The one tip link and QR code for the account. It does not change when the owner changes devices, so printed codes stay good.
  * Until the account can take payments the link is NOT shown (so nobody prints or shares a page that cannot take a tip).
  */
-export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, onCopy, onFinishSetup, stripePending = false, opening = false, note }: TipLinkCardProps) {
+export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, onCopy, onFinishSetup, stripePending = false, opening = false, note, quietPrint = false }: TipLinkCardProps) {
   if (!url) {
     return (
       <Card title="Your tip link" subtitle="Your link and QR code appear here as soon as your payout set-up is finished.">
@@ -49,7 +51,7 @@ export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, o
       {note && <p className="mt-2 text-xs text-ink-500">{note}</p>}
       {!hasDevice && <p className="mt-2 text-xs text-ink-500">This link takes tips without a device. Add a Tipwave device if you want lights and sound.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button icon="download" loading={downloading} onClick={onDownload}>
+        <Button variant={quietPrint ? 'secondary' : 'primary'} icon="download" loading={downloading} onClick={onDownload}>
           Print QR code
         </Button>
         <Button variant="secondary" icon="qr" onClick={() => window.open(url, '_blank', 'noopener')}>

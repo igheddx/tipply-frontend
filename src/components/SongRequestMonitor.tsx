@@ -757,13 +757,13 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
         onPointerCancel={holdEnd}
       >
         {!readOnly && shows.length > 1 && (
-          <div className="mx-auto mb-3 flex max-w-6xl items-center gap-2 text-sm text-ink-500">
+          <div className="mx-auto mb-3 flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-500">
             <label htmlFor="monitor-show">{terms.Session}</label>
             <select
               id="monitor-show"
               value={pickedShowId ?? ''}
               onChange={e => setPickedShowId(e.target.value || null)}
-              className="max-w-[16rem] rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-ink-900"
+              className="min-h-[44px] min-w-0 max-w-[16rem] flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-ink-900 sm:flex-none"
             >
               {shows.map((sh, i) => (
                 <option key={sh.id} value={i === 0 ? '' : sh.id}>
@@ -778,7 +778,7 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
                 type="button"
                 onClick={() => void loadMoreShows()}
                 disabled={loadingMoreShows}
-                className="rounded-lg px-2 py-1.5 text-sm font-semibold text-brand-700 hover:bg-slate-100 disabled:opacity-50"
+                className="min-h-[44px] whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-semibold text-brand-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 {loadingMoreShows ? 'Loading…' : `Load older ${terms.sessions}`}
               </button>

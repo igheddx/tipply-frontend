@@ -1072,7 +1072,7 @@ const AdminDashboard: React.FC = () => {
                 setUpdateFeeModal(true);
               }}
             >
-              Update
+              Change fee
             </Button>
           )}
         </div>
@@ -1173,6 +1173,7 @@ const AdminDashboard: React.FC = () => {
       userName={userProfile?.firstName ? `${userProfile.firstName} ${userProfile.lastName || ''}`.trim() : 'Admin'}
       userPhotoUrl={userProfile?.profilePhotoUrl || undefined}
       accountHint="Admin"
+      wide
       onOpenProfile={() => navigate('/dashboard')}
       onLogout={() => {
         localStorage.removeItem('token');
@@ -1483,14 +1484,14 @@ const AdminDashboard: React.FC = () => {
                     type="number"
                     value={minAmount}
                     onChange={(e) => setMinAmount(e.target.value ? Number(e.target.value) : undefined)}
-                    style={{ width: '100px' }}
+                    style={{ width: '120px' }}
                   />
                   <Input 
                     placeholder="Max Amount" 
                     type="number"
                     value={maxAmount}
                     onChange={(e) => setMaxAmount(e.target.value ? Number(e.target.value) : undefined)}
-                    style={{ width: '100px' }}
+                    style={{ width: '120px' }}
                   />
                   <Button 
                     icon={<DownloadOutlined />}

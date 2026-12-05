@@ -31,6 +31,8 @@ interface PortalShellProps {
   accountHint?: string
   /** Shown above the page on every screen, e.g. a payout warning */
   topNotice?: ReactNode
+  /** Wider page for screens with wide tables (admin) */
+  wide?: boolean
   children: ReactNode
 }
 
@@ -78,6 +80,7 @@ export function PortalShell({
   profileActive = false,
   accountHint = 'Profile and payouts',
   topNotice,
+  wide = false,
   children
 }: PortalShellProps) {
   const { className: themeClass, dark } = usePortalTheme()
@@ -173,7 +176,7 @@ export function PortalShell({
       </header>
 
       <main className="lg:pl-60">
-        <div className="mx-auto max-w-5xl px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
+        <div className={`mx-auto ${wide ? 'max-w-7xl' : 'max-w-5xl'} px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8`}>
           <UpdateBanner />
           {topNotice && <div className="mb-5 empty:hidden">{topNotice}</div>}
           {children}

@@ -963,13 +963,16 @@ Hotel California|Eagles|Hotel California|Rock`}</pre>
               <ul className="divide-y divide-slate-100 px-5 pb-2">
                 {myCatalog.map(song => (
                   <li key={song.id} className="flex items-center gap-4 py-3">
-                    <input
-                      type="checkbox"
-                      checked={selectedCatalogSongs.has(song.id)}
-                      onChange={() => toggleCatalogSongSelection(song.id)}
-                      aria-label={`Select ${song.songTitle}`}
-                      className="h-5 w-5 shrink-0 rounded border-slate-300 accent-brand-700"
-                    />
+                    {/* The label makes the tap area 44px while the box stays 20px and the row does not grow */}
+                    <label className="-m-3 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+                      <input
+                        type="checkbox"
+                        checked={selectedCatalogSongs.has(song.id)}
+                        onChange={() => toggleCatalogSongSelection(song.id)}
+                        aria-label={`Select ${song.songTitle}`}
+                        className="h-5 w-5 shrink-0 rounded border-slate-300 accent-brand-700"
+                      />
+                    </label>
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold text-ink-900">{song.songTitle}</div>
                       <div className="truncate text-sm text-ink-500">{[song.artist, meta(song)].filter(Boolean).join(' · ')}</div>

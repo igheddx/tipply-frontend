@@ -512,6 +512,18 @@ function PaymentForm({
 
   const isWalletOnly = walletMode === 'wallet'
   const [showCardFields, setShowCardFields] = useState(false)
+  // With no Apple Pay or Google Pay on this phone, "Use a card" is the one thing to do, so it looks like it. While the phone is still being
+  // checked it stays quiet, so the button does not change color under a thumb.
+  const cardIsMain = walletMode === 'card' || (!isCheckingWalletAvailability && !paymentRequest)
+
+  // Escape closes the sheet, like "Not now" (and does nothing while a card is being saved)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loading) onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [loading, onClose])
 
   return (
     <form onSubmit={isWalletOnly || !showCardFields ? undefined : handleCardSubmit} className="space-y-0">
@@ -572,7 +584,11 @@ function PaymentForm({
           <button
             type="button"
             onClick={() => setShowCardFields(true)}
-            className="w-full min-h-[44px] border border-slate-300 text-ink-700 bg-white rounded-xl px-4 py-3 hover:bg-surface active:bg-slate-100 transition-all font-medium text-base"
+            className={`w-full min-h-[52px] rounded-xl px-4 py-3 transition-all text-base ${
+              cardIsMain
+                ? 'bg-brand-700 text-white font-semibold hover:bg-brand-800 active:bg-brand-900'
+                : 'border border-brand-600 text-brand-700 bg-white font-semibold hover:bg-brand-50 active:bg-brand-100'
+            }`}
           >
             Use a card
           </button>

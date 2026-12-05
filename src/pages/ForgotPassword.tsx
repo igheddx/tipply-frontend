@@ -471,7 +471,7 @@ const ForgotPassword: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="w-full text-gray-600 hover:text-gray-700 font-medium transition-colors duration-200 text-sm"
+              className="w-full min-h-[44px] text-gray-600 hover:text-gray-700 font-medium transition-colors duration-200 text-sm"
             >
               ← Back to Login
             </button>

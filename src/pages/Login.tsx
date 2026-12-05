@@ -201,7 +201,7 @@ const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/forgot-password')}
-                  className="text-sm font-semibold text-brand-700 hover:text-brand-800"
+                  className="-my-3 py-3 pl-3 text-sm font-semibold text-brand-700 hover:text-brand-800"
                 >
                   Forgot password?
                 </button>

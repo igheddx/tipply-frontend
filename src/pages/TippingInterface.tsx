@@ -4,7 +4,6 @@ import { tipHaptic, prepareHaptics } from '../utils/haptics'
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { TIPPER_TERMS_VERSION, markTipperTermsSeen, seenTipperTermsVersion, tipperTermsUrl } from '../utils/tipperTerms'
 import apiService from '../services/api'
 import { getApiBaseUrl } from '../utils/config'
 import { TipperRefundNotice } from '../components/tip/TipperRefundNotice'
@@ -82,7 +81,7 @@ function InfoScreen({
       className="fixed inset-0 flex items-center justify-center p-6 text-white"
       style={{ height: '100dvh', background: tipGradient(palette) }}
     >
-      {palette.test && <TestSiteStrip className="absolute inset-x-6 top-4" />}
+      {palette.test && <TestSiteStrip className="absolute right-4 top-4" />}
       <div className="w-full max-w-sm rounded-3xl border border-white/20 bg-white/10 p-8 text-center backdrop-blur-md">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/15">
           <BrandIcon name={icon} size={30} tone="inverse" />
@@ -120,18 +119,6 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   // Set when a tip is refused at payment (a declined card): a message the tipper has to dismiss, not a toast
   const [paymentFailure, setPaymentFailure] = useState<string | null>(null)
   const [isPaymentSetup, setIsPaymentSetup] = useState(false)
-  // Someone who saved a card before the Tipper Terms existed (or when they changed) is told once, in passing. Nothing is blocked: the tip
-  // still goes through in one tap.
-  useEffect(() => {
-    if (testMode || !isPaymentSetup) return
-    if (seenTipperTermsVersion() === TIPPER_TERMS_VERSION) return
-    markTipperTermsSeen()
-    toast.message('Tipper Terms', {
-      description: 'By tipping you agree to the Tipwave Tipper Terms and Privacy Notice.',
-      duration: 9000,
-      action: { label: 'Read', onClick: () => window.open(tipperTermsUrl(), '_blank', 'noopener') }
-    })
-  }, [isPaymentSetup, testMode])
   // The amount a first-time tipper tapped. Held only while the card sheet is open, and sent the moment the card is saved.
   const [pendingTip, setPendingTip] = useState<number | null>(null)
   // The same amount, for sending: taken exactly once, so a repeated "saved" message can never send the tip twice

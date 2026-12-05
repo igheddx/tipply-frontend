@@ -11,6 +11,16 @@ describe('TipLinkCard', () => {
     expect(screen.getByRole('button', { name: 'Open tip page' })).toBeInTheDocument()
   })
 
+  it('Print QR code is the filled main button by default (venue home), and quieter where Open Live is the main action', () => {
+    const { rerender } = render(<TipLinkCard url="https://x/tip/abc" hasDevice onDownload={() => {}} onCopy={() => {}} />)
+    const filled = screen.getByRole('button', { name: /Print QR code/ }).className
+    rerender(<TipLinkCard url="https://x/tip/abc" hasDevice quietPrint onDownload={() => {}} onCopy={() => {}} />)
+    const quiet = screen.getByRole('button', { name: /Print QR code/ }).className
+    expect(filled).not.toBe(quiet)
+    expect(filled).toContain('bg-brand')
+    expect(quiet).not.toContain('bg-brand-700')
+  })
+
   it('shows nothing to share while locked: no link, no QR, no copy', () => {
     const onFinish = vi.fn()
     render(<TipLinkCard url={null} hasDevice onDownload={() => {}} onCopy={() => {}} onFinishSetup={onFinish} />)

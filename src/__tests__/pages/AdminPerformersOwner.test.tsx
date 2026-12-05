@@ -33,7 +33,7 @@ describe('admin performers list: the owner who also performs', () => {
     api.post.mockResolvedValue({ data: null })
   })
 
-  it('shows the owner with an Admin label and no fee Update button, while ordinary performers keep theirs', async () => {
+  it('shows the owner with an Admin label and no Change fee button, while ordinary performers keep theirs', async () => {
     render(<AdminDashboard />)
     const nav = (await screen.findAllByRole('navigation', { name: 'Main' }))[0]
     fireEvent.click(within(nav).getByRole('button', { name: /Performers/ }))
@@ -41,10 +41,10 @@ describe('admin performers list: the owner who also performs', () => {
     const owner = (await screen.findByText('owner@x.test')).closest('tr')!
     expect(within(owner).getByText('Admin')).toBeInTheDocument()
     expect(within(owner).getByText('Admin account')).toBeInTheDocument()
-    expect(within(owner).queryByRole('button', { name: 'Update' })).toBeNull()
+    expect(within(owner).queryByRole('button', { name: 'Change fee' })).toBeNull()
 
     const pat = screen.getByText('pat@x.test').closest('tr')!
-    expect(within(pat).getByRole('button', { name: 'Update' })).toBeInTheDocument()
+    expect(within(pat).getByRole('button', { name: 'Change fee' })).toBeInTheDocument()
     expect(within(pat).queryByText('Admin')).toBeNull()
   })
 })

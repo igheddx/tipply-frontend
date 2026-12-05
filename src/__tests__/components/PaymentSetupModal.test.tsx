@@ -13,7 +13,7 @@ vi.mock('@stripe/stripe-js', () => ({ loadStripe: async () => ({ ...stripeMock }
 vi.mock('@stripe/react-stripe-js', () => ({
   Elements: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   CardElement: () => <div data-testid="card-element" />,
-  useStripe: () => ({ ...stripeMock }),
+  useStripe: () => stripeMock,
   useElements: () => ({ getElement: () => ({}) })
 }))
 
@@ -107,6 +107,25 @@ describe('PaymentSetupModal: the first thing a new tipper sees', () => {
     open({ onClose })
     fireEvent.click(await screen.findByRole('button', { name: 'Not now' }))
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('Escape closes it, like "Not now"', async () => {
+    const onClose = vi.fn()
+    open({ onClose })
+    await screen.findByRole('button', { name: 'Not now' })
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('on a phone with no wallet, "Use a card" is the filled main button', async () => {
+    open()
+    const button = await screen.findByRole('button', { name: 'Use a card' })
+    await waitFor(() => expect(button.className).toContain('bg-brand-700'))
+  })
+
+  it('when the sheet is card-only, "Use a card" is the filled main button right away', async () => {
+    open({ walletMode: 'card' })
+    expect((await screen.findByRole('button', { name: 'Use a card' })).className).toContain('bg-brand-700')
   })
 
   it('when the server fails, shows a calm message that nothing was charged, never the server text', async () => {

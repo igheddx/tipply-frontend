@@ -34,6 +34,7 @@ import TipButtonsCard from '../components/TipButtonsCard'
 import DeviceSongPromptSwitch from '../components/DeviceSongPromptSwitch'
 import { readyToPayOut } from '../utils/payouts'
 import { TipLinkCard } from '../components/TipLinkCard'
+import { loadStripeFigures } from '../utils/stripeFigures'
 import { payoutStateFromStatus, startStripeSetup, type PayoutState } from '../utils/stripeSetup'
 import { accountTerms } from '../utils/accountTerms'
 import { AccountTermsProvider } from '../utils/accountTermsContext'
@@ -407,33 +408,8 @@ const Dashboard: React.FC = () => {
         setLoading(false)
         logger.log(`🎉 [PERF] Dashboard init complete in ${(performance.now() - startTime).toFixed(0)}ms`)
 
-        // Background fetch: load Stripe balances and merge them in when ready. This is slow, so the charts below do not wait for it.
-        void (async () => {
-          try {
-            const stripeStart = performance.now()
-            setStripeMetricsLoading(true)
-            const fullMetrics = await apiService.getDashboardMetrics(profileId, { skipStripe: false })
-            if (fullMetrics.data) {
-              setMetrics(prev => prev ? {
-                ...prev,
-                stripeAvailableBalance: fullMetrics.data.stripeAvailableBalance ?? prev.stripeAvailableBalance,
-                stripeReadyToPayOut: fullMetrics.data.stripeReadyToPayOut ?? prev.stripeReadyToPayOut,
-                stripeFuturePayouts: fullMetrics.data.stripeFuturePayouts ?? prev.stripeFuturePayouts,
-                stripeInTransit: fullMetrics.data.stripeInTransit ?? prev.stripeInTransit,
-                stripeLifetimeVolume: fullMetrics.data.stripeLifetimeVolume ?? prev.stripeLifetimeVolume,
-                totalEarnings: fullMetrics.data.totalEarnings ?? prev.totalEarnings,
-                pendingPayouts: fullMetrics.data.pendingPayouts ?? prev.pendingPayouts,
-                uniqueTippersAllTime: fullMetrics.data.uniqueTippersAllTime ?? prev.uniqueTippersAllTime,
-                mostTippedDenomination: fullMetrics.data.mostTippedDenomination ?? prev.mostTippedDenomination,
-              } : fullMetrics.data)
-              logger.log(`⏱️ [PERF] Background Stripe metrics loaded in ${(performance.now() - stripeStart).toFixed(0)}ms`)
-            }
-          } catch (e) {
-            logger.warn('Skipping Stripe metrics due to error:', e)
-          } finally {
-            setStripeMetricsLoading(false)
-          }
-        })()
+        // Background fetch: the Stripe amounts. Nothing else on the page waits for them.
+        void loadStripeFigures(profileId, setMetrics, setStripeMetricsLoading)
 
         // Background fetch: load insights data for charts
         try {
@@ -591,7 +567,6 @@ const Dashboard: React.FC = () => {
   const refreshDashboard = async () => {
     try {
       if (!quietRefreshRef.current) setLoading(true)
-      setStripeMetricsLoading(true)
       
       // Only fetch what actually changed - don't re-fetch profile
       // Just refresh the volatile data: stats, metrics, tips, deleted devices, devices
@@ -607,7 +582,7 @@ const Dashboard: React.FC = () => {
       // Parallelize all refreshes at once
       const [statsResp, metricsResp, tipsResp, deletedResp, devicesResp, insightsResp, timelineResp] = await Promise.all([
         apiService.getDashboardStats(),
-        apiService.getDashboardMetrics(profileId),
+        apiService.getDashboardMetrics(profileId, { skipStripe: true }),
         apiService.getRecentTips(profileId),
         apiService.getDeletedDevices(),
         apiService.getDevices(),
@@ -634,7 +609,17 @@ const Dashboard: React.FC = () => {
       }
 
       if (metricsResp.data) {
-        setMetrics(metricsResp.data)
+        // This answer leaves Stripe out, so keep the Stripe amounts already on screen until the new ones arrive
+        setMetrics(prev => prev ? {
+          ...metricsResp.data,
+          stripeAvailableBalance: prev.stripeAvailableBalance,
+          stripeReadyToPayOut: prev.stripeReadyToPayOut,
+          stripeFuturePayouts: prev.stripeFuturePayouts,
+          stripeInTransit: prev.stripeInTransit,
+          stripeLifetimeVolume: prev.stripeLifetimeVolume,
+          totalEarnings: prev.totalEarnings,
+          pendingPayouts: prev.pendingPayouts,
+        } : metricsResp.data)
       }
 
       if (tipsResp.data) {
@@ -687,12 +672,14 @@ const Dashboard: React.FC = () => {
         }
       }
 
+      // The Stripe amounts follow in the background; the refresh does not wait for them
+      void loadStripeFigures(profileId, setMetrics, setStripeMetricsLoading)
+
       logger.log('✅ Dashboard refresh complete')
     } catch (error) {
       logger.error('Error refreshing dashboard:', error)
     } finally {
       setLoading(false)
-      setStripeMetricsLoading(false)
     }
   }
 
@@ -1292,6 +1279,7 @@ const Dashboard: React.FC = () => {
       stripePending={payoutState === 'pending'}
       opening={openingStripe}
       hasDevice={stats.devices.length > 0}
+      quietPrint={terms.performer}
       onDownload={() => setQrCardOpen(true)}
       onCopy={() => {
         void navigator.clipboard?.writeText(stats.tipLinkUrl ?? '').then(
@@ -1511,7 +1499,7 @@ const Dashboard: React.FC = () => {
                 regularsSlot={
                   <>
                     {terms.performer && <TopSongCard refreshKey={updatedAt?.getTime() ?? 0} onSeeInsights={() => setActiveTab('songs')} />}
-                    <RepeatCard refreshKey={updatedAt?.getTime() ?? 0} />
+                    <RepeatCard refreshKey={updatedAt?.getTime() ?? 0} hideWhenEmpty />
                   </>
                 }
                 requestsSlot={<RefundRequestsBanner refreshKey={updatedAt?.getTime() ?? 0} />}
