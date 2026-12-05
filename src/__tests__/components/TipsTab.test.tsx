@@ -99,6 +99,12 @@ describe('TipsTab', () => {
     expect(go).toHaveBeenCalled()
   })
 
+  it('with no device on the account, names the tip source "Tip link", not "Tipwave device"', async () => {
+    renderTab({ devices: [] })
+    expect((await screen.findAllByText(/Tip link ·/)).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/Tipwave device ·/)).not.toBeInTheDocument()
+  })
+
   it('shows the plain reason on a tip that was not charged', async () => {
     api.getTipHistory.mockResolvedValue({ data: { items: [tip('f', { status: 'failed', fees: 0, youKeep: 0, reason: "The tipper's bank declined the card. No money was taken." })], total: 1, summary } })
     renderTab()

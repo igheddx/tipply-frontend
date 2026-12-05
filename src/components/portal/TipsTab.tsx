@@ -99,7 +99,8 @@ export default function TipsTab({ profileId, devices, refreshKey, onGoToDevices 
 
   const range = useMemo(() => rangeFor(preset, new Date(), customFrom, customTo), [preset, customFrom, customTo, refreshKey])
   const deviceName = useCallback(
-    (id: string) => devices.find(d => d.id === id || d.uuid === id)?.nickname || 'Tipwave device',
+    // With no device on the account, tips came in through the tip link, so do not call that a device
+    (id: string) => devices.find(d => d.id === id || d.uuid === id)?.nickname || (devices.length === 0 ? 'Tip link' : 'Tipwave device'),
     [devices]
   )
 
