@@ -48,25 +48,26 @@ const open = () =>
   )
 
 // The banner is only on the loaded page (the loading screen has none), so waiting for it means the device has loaded
-const loaded = () => screen.findByText(/TEST · nothing is charged or saved/)
+const loaded = () => screen.findByRole('note', { name: /nothing is charged or saved/ })
 
 const testCalls = () => calls.filter(c => c.url.includes('/api/admin/test-tip'))
 
 describe('the admin test of a performer\'s tip page', () => {
-  it('shows the performer\'s own amounts under a TEST banner', async () => {
+  it('shows the performer\'s own amounts with a small amber Test badge', async () => {
     open()
     const banner = await loaded()
-    expect(banner).toHaveTextContent(/TEST/)
+    expect(banner).toHaveTextContent('Test')
+    expect(banner).toHaveAccessibleName(/lights and sound only/)
     expect(screen.getByRole('button', { name: 'Tip $15' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tip $100' })).toBeInTheDocument()
   })
 
-  it('leaves room under the TEST strip, so the performer\'s photo, name and bio are not covered', async () => {
+  it('leaves room at the top for the Test badge, so the performer\'s photo, name and bio are not covered', async () => {
     const { container } = open()
     const banner = await loaded()
 
-    // The strip has a fixed height and the page starts below it by exactly that much
-    expect(banner.className).toMatch(/\bh-7\b/)
+    // The badge sits in the top-right corner and the page starts below it
+    expect(banner).toBeInTheDocument()
     expect(container.querySelector('[data-top-offset="1.75rem"]')).not.toBeNull()
     expect(screen.getByText('Tip Dave')).toBeInTheDocument()
   })

@@ -1224,11 +1224,8 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   return (
     <>
       {testMode && (
-        <div
-          role="status"
-          className="fixed inset-x-0 top-0 z-[60] flex h-7 items-center justify-center overflow-hidden whitespace-nowrap bg-amber-400 px-3 text-xs font-bold text-black shadow"
-        >
-          TEST · nothing is charged or saved · lights and sound only
+        <div className="fixed right-3 top-2 z-[60]">
+          <TestSiteStrip meaning="Test: nothing is charged or saved, lights and sound only" />
         </div>
       )}
       <TipScreen
