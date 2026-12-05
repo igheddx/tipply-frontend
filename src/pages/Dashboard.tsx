@@ -65,9 +65,12 @@ interface DashboardMetrics {
   pendingPayouts: number
   pendingTips: number
   todaysTips: number
+  /** Counted the same way as the amounts (charged and waiting tips), so an amount never shows beside "0 tips" */
+  todaysTipsCount?: number
   thisWeekTips: number
   thisWeekTipsCount: number
   thisMonthTips: number
+  thisMonthTipsCount?: number
   failedTips?: number
   failedTipsCount?: number
   lastMonthTips: number
@@ -1329,10 +1332,10 @@ const Dashboard: React.FC = () => {
   })
   const homeData: HomeData = {
     firstName: userProfile?.firstName || userProfile?.stageName || '',
-    today: { amount: metrics ? metrics.todaysTips : stats.todayTipsReceived, count: stats.todayTipsCount },
+    today: { amount: metrics ? metrics.todaysTips : stats.todayTipsReceived, count: metrics?.todaysTipsCount ?? stats.todayTipsCount },
     month: {
       amount: metrics ? metrics.thisMonthTips : stats.thisMonthTipsReceived,
-      count: stats.thisMonthTipsCount,
+      count: metrics?.thisMonthTipsCount ?? stats.thisMonthTipsCount,
       trendPercent: metrics?.trendPercentage ?? 0,
       trendDirection: metrics?.trendDirection ?? 'up'
     },

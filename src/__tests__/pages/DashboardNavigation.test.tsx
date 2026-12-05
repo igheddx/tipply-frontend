@@ -68,6 +68,16 @@ beforeEach(() => {
 })
 
 describe('the performer dashboard, Live', () => {
+  it('counts this month\'s tips the same way as the amount, so a waiting tip never shows as $5.00 beside "0 tips"', async () => {
+    // The stats call counts charged tips only; the metrics call counts charged and waiting tips, like the amount does
+    api.getDashboardMetrics.mockResolvedValue({ data: { totalEarnings: 0, pendingPayouts: 0, pendingTips: 5, todaysTips: 5, todaysTipsCount: 1, thisMonthTips: 5, thisMonthTipsCount: 1, stripeAvailableBalance: 0, stripeFuturePayouts: 0, stripeInTransit: 0, stripeLifetimeVolume: 0, stripeReadyToPayOut: 0 } })
+    render(<Dashboard />)
+
+    expect((await screen.findAllByText('$5.00', {}, { timeout: 20000 })).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(/1 tip, before fees/)).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/^0 tips, before fees/)).toBeNull()
+  })
+
   it('has a Live tab for a performer who does not take song requests, since Live shows every tip', async () => {
     api.getDashboardStats.mockResolvedValue({ data: stats([device({ isAllowSongRequest: false })]) })
     render(<Dashboard />)
