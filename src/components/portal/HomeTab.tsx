@@ -43,6 +43,8 @@ interface HomeTabProps {
   onGoToTips: () => void
   /** Shown when a device takes song requests: a one-tap way into the live requests screen */
   onGoToLive?: () => void
+  /** A compact shortcut to the "Introduce Tipwave" words to say to the audience */
+  onGoToIntroduce?: () => void
   /** The "This show" card. When given it sits above the numbers and replaces the "Tips today" tile. */
   showSlot?: ReactNode
   /** The "Your regulars" card, shown under the numbers */
@@ -82,7 +84,7 @@ function MoneyRow({ row }: { row: { label: string; hint: string; value: string; 
   )
 }
 
-export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot, regularsSlot, requestsSlot, alertsSlot, tipLinkSlot, headerAction, onWithdrawn, formatCurrency }: HomeTabProps) {
+export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, onGoToIntroduce, showSlot, regularsSlot, requestsSlot, alertsSlot, tipLinkSlot, headerAction, onWithdrawn, formatCurrency }: HomeTabProps) {
   const openSteps = data.nextSteps.filter(s => !s.done)
   const [showMore, setShowMore] = useState(false)
   const money = (n: number) => (data.balancesLoading ? '…' : formatCurrency(n))
@@ -248,6 +250,21 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, showSlot,
       )}
 
       {!setupBlocking && setupCard}
+
+      {onGoToIntroduce && (
+        <button
+          type="button"
+          onClick={onGoToIntroduce}
+          className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-2 text-left shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        >
+          <IconTile name="bulb" state="current" size={36} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-ink-900">Introduce Tipwave</span>
+            <span className="block text-xs text-ink-500">Words to say to your audience, and tips for using them</span>
+          </span>
+          <BrandIcon name="chevron-right" size={18} tone="muted" />
+        </button>
+      )}
 
       {regularsSlot}
 

@@ -1,6 +1,7 @@
 import logger from "../utils/logger";
 import { PortalShell, type PortalNavItem } from '../components/portal/PortalShell'
 import { HomeTab, type HomeData } from '../components/portal/HomeTab'
+import { IntroduceTipwave } from '../components/introduce/IntroduceTipwave'
 import { DemoBanner } from '../components/portal/DemoBanner'
 import { QrCardDialog } from '../components/QrCardDialog'
 import { TipsTimeline } from '../components/charts/TipsTimeline'
@@ -170,7 +171,7 @@ const Dashboard: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState(() => {
     const t = new URLSearchParams(window.location.search).get('tab')
-    return t && ['devices', 'tips', 'songs'].includes(t) ? t : 'overview'
+    return t && ['devices', 'tips', 'songs', 'introduce'].includes(t) ? t : 'overview'
   })
   // Shows (earnings per stretch of playing) appear only where the switch is on
   const [showsEnabled, setShowsEnabled] = useState(false)
@@ -1301,6 +1302,8 @@ const Dashboard: React.FC = () => {
     // A business takes tips only: no Live screen and no songs
     ...(!terms.performer ? [] : [{ id: 'monitor', label: 'Live', icon: 'mic', pin: true } as PortalNavItem, { id: 'songs', label: 'Songs', icon: 'music', pin: true } as PortalNavItem]),
     { id: 'devices', label: 'Devices', icon: 'device' },
+    // Words to say about Tipwave: always under More on a phone (Home, then More, then this), in the sidebar on a desktop
+    ...(terms.performer ? [{ id: 'introduce', label: 'Introduce Tipwave', icon: 'bulb' } as PortalNavItem] : []),
     ...(userProfile?.role === 'root_admin' ? [{ id: 'admin', label: 'Admin', icon: 'shield' } as PortalNavItem] : [])
   ]
 
@@ -1315,6 +1318,9 @@ const Dashboard: React.FC = () => {
     }
     setShowAddDeviceForm(false)
     setActiveTab(id)
+    // A bookmarkable address for this screen; leaving it clears the address again
+    if (id === 'introduce') window.history.replaceState(null, '', '/dashboard?tab=introduce')
+    else if (new URLSearchParams(window.location.search).get('tab') === 'introduce') window.history.replaceState(null, '', '/dashboard')
     window.scrollTo({ top: 0 })
   }
 
@@ -1322,7 +1328,8 @@ const Dashboard: React.FC = () => {
     devices: { title: 'Devices', subtitle: 'Your Tipwave devices, tip amounts and QR codes.' },
     tips: { title: 'Tips', subtitle: 'Every tip, before and after fees.' },
     songs: { title: 'Songs', subtitle: `What your ${terms.audience} ask for, and the songs they can pick from.` },
-    monitor: { title: 'Live', subtitle: 'Tips and song requests as they come in.' }
+    monitor: { title: 'Live', subtitle: 'Tips and song requests as they come in.' },
+    introduce: { title: 'Introduce Tipwave', subtitle: 'A few words to help your audience tip, request songs, and join the moment.' }
   }
 
   const deviceList = stats.devices ?? []
@@ -1466,6 +1473,7 @@ const Dashboard: React.FC = () => {
       >
         <DemoBanner demoMode={demoMode} showDemo={showDemo} onToggle={handleShowDemoChange} />
         {activeTab !== 'overview' && activeTab !== 'addDevice' && (
+          <div className="print:hidden">
           <PageHeader
             title={PAGE_TITLES[activeTab]?.title || ''}
             subtitle={PAGE_TITLES[activeTab]?.subtitle}
@@ -1475,6 +1483,7 @@ const Dashboard: React.FC = () => {
               ) : undefined
             }
           />
+          </div>
         )}
         <div>
             {activeTab === 'overview' && <VenueInvites />}
@@ -1486,6 +1495,7 @@ const Dashboard: React.FC = () => {
                 onGoToDevices={() => (stats.totalDevices === 0 ? handleAddDeviceClick() : setActiveTab('devices'))}
                 onGoToTips={() => setActiveTab('tips')}
                 onGoToLive={terms.performer ? () => setShowMonitorFullscreen(true) : undefined}
+                onGoToIntroduce={terms.performer ? () => handleNavSelect('introduce') : undefined}
                 alertsSlot={<AlertsPrompt />}
                 tipLinkSlot={tipLinkCard}
                 showSlot={
@@ -1931,6 +1941,8 @@ const Dashboard: React.FC = () => {
                 )}
               </div>
             )}
+
+            {activeTab === 'introduce' && terms.performer && <IntroduceTipwave hasDevice={stats.totalDevices > 0} />}
 
             {activeTab === 'songs' && terms.performer && (
               <div id="songs-section" className="space-y-6">

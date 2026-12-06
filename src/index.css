@@ -227,3 +227,20 @@ html.theme-dark, html.theme-dark body { background-color: #0a1c27; color-scheme:
 @media (prefers-reduced-motion: no-preference) {
   .tile-hint { animation: tile-hint 1.4s ease-out 3; }
 }
+
+/* Printing: the page on plain white with black text, so a saved PDF is readable in black and white. Only screens that
+   hide their portal frame with print:hidden (Introduce Tipwave) are meant to be printed. */
+@media print {
+  html, body, #root, .bg-surface { background: #FFFFFF !important; }
+  .print-guide { color: #000000; font-size: 12pt; line-height: 1.5; }
+  .print-guide h1 { font-size: 22pt; font-weight: 700; margin: 0 0 4pt; }
+  .print-guide h2 { font-size: 16pt; font-weight: 700; margin: 18pt 0 6pt; border-bottom: 1px solid #000000; padding-bottom: 2pt; break-after: avoid; }
+  .print-guide h3 { font-size: 13pt; font-weight: 700; margin: 12pt 0 2pt; break-after: avoid; }
+  .print-guide p { margin: 0 0 6pt; }
+  .print-guide .when { font-style: italic; }
+  .print-guide section { break-inside: avoid; }
+  .print-guide ul, .print-guide ol { margin: 4pt 0 0 18pt; padding: 0; }
+  .print-guide ul { list-style: disc; }
+  .print-guide ol { list-style: decimal; }
+  .print-guide li { margin-bottom: 5pt; break-inside: avoid; }
+}
