@@ -15,11 +15,12 @@ export async function celebrate(): Promise<void> {
   try {
     if (!loader) loader = (await import('canvas-confetti')).default
     const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff']
-    loader({ particleCount: 220, spread: 90, startVelocity: 45, origin: { y: 0.6 }, colors, ticks: 160, gravity: 1, decay: 0.92, scalar: 1.2, zIndex: 100 })
-    for (let i = 0; i < 3; i++) {
+    // Bigger and about a second longer than the tip page's biggest tier: a burst from the middle, then a slow fall from the top in four waves
+    loader({ particleCount: 340, spread: 95, startVelocity: 47, origin: { y: 0.6 }, colors, ticks: 220, gravity: 1, decay: 0.92, scalar: 1.2, zIndex: 100 })
+    for (let i = 0; i < 4; i++) {
       setTimeout(() => {
-        loader({ particleCount: 60, angle: 90, spread: 160, startVelocity: 18, origin: { x: 0.5, y: -0.1 }, colors, ticks: 120, gravity: 0.7, decay: 0.95, drift: 0, scalar: 1.1, zIndex: 100 })
-      }, 250 + i * 250)
+        loader({ particleCount: 80, angle: 90, spread: 160, startVelocity: 18, origin: { x: 0.5, y: -0.1 }, colors, ticks: 180, gravity: 0.7, decay: 0.95, drift: 0, scalar: 1.1, zIndex: 100 })
+      }, 250 + i * 300)
     }
   } catch (error) {
     logger.log('Confetti could not load:', error)
