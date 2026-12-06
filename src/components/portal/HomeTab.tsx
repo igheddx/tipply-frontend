@@ -55,6 +55,8 @@ interface HomeTabProps {
   alertsSlot?: ReactNode
   /** The account's permanent tip link and QR code, near the top so it is easy to find and share */
   tipLinkSlot?: ReactNode
+  /** A quiet badge under the greeting: the current best show */
+  bestShowSlot?: ReactNode
   /** Top right of the greeting, e.g. the Refresh button */
   headerAction?: ReactNode
   /** Called after a withdrawal is sent, so the balances can be read again */
@@ -84,7 +86,7 @@ function MoneyRow({ row }: { row: { label: string; hint: string; value: string; 
   )
 }
 
-export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, onGoToIntroduce, showSlot, regularsSlot, requestsSlot, alertsSlot, tipLinkSlot, headerAction, onWithdrawn, formatCurrency }: HomeTabProps) {
+export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, onGoToIntroduce, showSlot, regularsSlot, requestsSlot, alertsSlot, tipLinkSlot, bestShowSlot, headerAction, onWithdrawn, formatCurrency }: HomeTabProps) {
   const openSteps = data.nextSteps.filter(s => !s.done)
   const [showMore, setShowMore] = useState(false)
   const money = (n: number) => (data.balancesLoading ? '…' : formatCurrency(n))
@@ -154,6 +156,8 @@ export function HomeTab({ data, onGoToDevices, onGoToTips, onGoToLive, onGoToInt
         </div>
         {headerAction && <div className="shrink-0">{headerAction}</div>}
       </div>
+
+      {bestShowSlot}
 
       {/* Anything that needs an action comes first, so it is the first thing seen */}
       {data.failedTipsCount > 0 && (

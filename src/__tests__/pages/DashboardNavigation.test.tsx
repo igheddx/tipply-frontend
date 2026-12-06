@@ -28,7 +28,7 @@ const { navigate, api } = vi.hoisted(() => {
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }))
 vi.mock('@/services/api', () => ({ apiService: api, default: api }))
-vi.mock('@/services/showApi', () => ({ showApi: { enabled: async () => false, list: async () => ({ data: { shows: [], total: 0 } }), current: async () => ({ data: null }) } }))
+vi.mock('@/services/showApi', () => ({ showApi: { enabled: async () => false, list: async () => ({ data: { shows: [], total: 0 } }), current: async () => ({ data: null }), best: async () => ({ data: { best: null, previousBest: null, celebrate: false } }), bestCelebrated: async () => ({ data: { ok: true } }) } }))
 vi.mock('@/services/venueApi', () => ({ venueApi: { features: async () => ({ data: { venues: false } }), invitations: async () => ({ data: [] }), performerVenues: async () => ({ data: [] }), invites: async () => ({ data: [] }), currentSession: async () => ({ data: null }), myVenues: async () => ({ data: [] }) } }))
 // The Live screen has its own tests; here it only has to be found
 vi.mock('@/components/SongRequestMonitor', () => ({
