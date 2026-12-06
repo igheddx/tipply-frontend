@@ -135,7 +135,7 @@ export function DisplayQrCode({ kind, name, tipLinkId, tipLinkUrl, hasDevice, on
                 </div>
                 {note && <p className="mt-2 text-sm text-ink-500">{note}</p>}
                 <p className="mt-3 text-xs text-ink-500">
-                  Print at actual size (100%, not “fit to page”) and keep the white border around the code. This is the same code as on your Home screen, and it never changes.
+                  “Print sign” prints this card 5 inches wide. For a larger sign use “Download card” and print the Letter size at 100%. This is the same code as on your Home screen, and it never changes.
                 </p>
               </Card>
             )}
