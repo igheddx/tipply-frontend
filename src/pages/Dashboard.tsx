@@ -2,6 +2,7 @@ import logger from "../utils/logger";
 import { PortalShell, type PortalNavItem } from '../components/portal/PortalShell'
 import { HomeTab, type HomeData } from '../components/portal/HomeTab'
 import { IntroduceTipwave } from '../components/introduce/IntroduceTipwave'
+import { DisplayQrCode } from '../components/introduce/DisplayQrCode'
 import { DemoBanner } from '../components/portal/DemoBanner'
 import { QrCardDialog } from '../components/QrCardDialog'
 import { TipsTimeline } from '../components/charts/TipsTimeline'
@@ -1284,6 +1285,7 @@ const Dashboard: React.FC = () => {
       opening={openingStripe}
       hasDevice={stats.devices.length > 0}
       quietPrint={terms.performer}
+      onShowGuide={!terms.performer ? () => handleNavSelect('introduce') : undefined}
       onDownload={() => setQrCardOpen(true)}
       onCopy={() => {
         void navigator.clipboard?.writeText(stats.tipLinkUrl ?? '').then(
@@ -1303,7 +1305,7 @@ const Dashboard: React.FC = () => {
     ...(!terms.performer ? [] : [{ id: 'monitor', label: 'Live', icon: 'mic', pin: true } as PortalNavItem, { id: 'songs', label: 'Songs', icon: 'music', pin: true } as PortalNavItem]),
     { id: 'devices', label: 'Devices', icon: 'device' },
     // Words to say about Tipwave: always under More on a phone (Home, then More, then this), in the sidebar on a desktop
-    ...(terms.performer ? [{ id: 'introduce', label: 'Introduce Tipwave', icon: 'bulb' } as PortalNavItem] : []),
+    { id: 'introduce', label: terms.performer ? 'Introduce Tipwave' : 'Display QR code', icon: terms.performer ? 'bulb' : 'qr' } as PortalNavItem,
     ...(userProfile?.role === 'root_admin' ? [{ id: 'admin', label: 'Admin', icon: 'shield' } as PortalNavItem] : [])
   ]
 
@@ -1329,7 +1331,9 @@ const Dashboard: React.FC = () => {
     tips: { title: 'Tips', subtitle: 'Every tip, before and after fees.' },
     songs: { title: 'Songs', subtitle: `What your ${terms.audience} ask for, and the songs they can pick from.` },
     monitor: { title: 'Live', subtitle: 'Tips and song requests as they come in.' },
-    introduce: { title: 'Introduce Tipwave', subtitle: 'A few words to help your audience tip, request songs, and join the moment.' }
+    introduce: terms.performer
+      ? { title: 'Introduce Tipwave', subtitle: 'A few words to help your audience tip, request songs, and join the moment.' }
+      : { title: 'Display your Tipwave QR code', subtitle: 'Make it easy for customers to show their appreciation.' }
   }
 
   const deviceList = stats.devices ?? []
@@ -1943,6 +1947,17 @@ const Dashboard: React.FC = () => {
             )}
 
             {activeTab === 'introduce' && terms.performer && <IntroduceTipwave hasDevice={stats.totalDevices > 0} />}
+            {activeTab === 'introduce' && !terms.performer && (
+              <DisplayQrCode
+                kind={terms.kind === 'team' ? 'team' : 'service'}
+                name={displayName}
+                tipLinkId={tipLinkId}
+                tipLinkUrl={stats.tipLinkUrl ?? null}
+                hasDevice={stats.devices.length > 0}
+                onOpenCard={() => setQrCardOpen(true)}
+                onFinishSetup={() => void goToStripeSetup()}
+              />
+            )}
 
             {activeTab === 'songs' && terms.performer && (
               <div id="songs-section" className="space-y-6">

@@ -243,4 +243,11 @@ html.theme-dark, html.theme-dark body { background-color: #0a1c27; color-scheme:
   .print-guide ul { list-style: disc; }
   .print-guide ol { list-style: decimal; }
   .print-guide li { margin-bottom: 5pt; break-inside: avoid; }
+  /* The QR sign: large, centred, black on white. The code keeps its own white border and is never scaled by the page. */
+  .print-sign { color: #000000; text-align: center; padding-top: 0.6in; }
+  .print-sign .sign-headline { font-size: 34pt; font-weight: 800; margin: 0 0 6pt; }
+  .print-sign .sign-line { font-size: 20pt; font-weight: 600; margin: 0 0 18pt; }
+  .print-sign .sign-qr { display: block; margin: 0 auto 18pt; width: 4.5in; height: 4.5in; image-rendering: pixelated; background: #FFFFFF; }
+  .print-sign .sign-name { font-size: 26pt; font-weight: 800; margin: 0 0 8pt; }
+  .print-sign .sign-thanks { font-size: 18pt; margin: 0; }
 }
