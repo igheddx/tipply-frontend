@@ -360,7 +360,7 @@ export function TipScreen({
         {bottomBarOverride ?? (
           <>
           <button type="button" onClick={onChangeCard} className="flex min-w-0 items-center gap-2 whitespace-nowrap text-sm text-indigo-100">
-            <BrandIcon name="card" size={18} tone="brand" />
+            <BrandIcon name="card" size={18} tone="brand" className="shrink-0" />
             <span>
               {hasCard ? (
                 <>
