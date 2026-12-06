@@ -45,13 +45,16 @@ export function BestShowBadge({ enabled, session, format }: { enabled: boolean; 
   if (!data?.best) return null
   return (
     <div
-      className="inline-flex max-w-full items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3 py-1.5 text-sm text-ink-900"
+      className="inline-flex max-w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-card"
       data-testid="best-show-badge"
       title={`${format(data.best.gross)} on ${day(data.best.startedAt)}`}
     >
-      <BrandIcon name="sparkle" size={16} tone="brand" />
-      <span className="min-w-0 truncate">
-        <span className="font-bold">Best {session}</span> {format(data.best.gross)} <span className="text-ink-700">· {day(data.best.startedAt)}</span>
+      <BrandIcon name="trophy" size={24} />
+      <span className="min-w-0 leading-tight">
+        <span className="block text-xs font-semibold uppercase tracking-wider text-ink-500">Best {session}</span>
+        <span className="block truncate text-base font-bold text-ink-900">
+          {format(data.best.gross)} <span className="text-sm font-medium text-ink-500">· {day(data.best.startedAt)}</span>
+        </span>
       </span>
     </div>
   )
@@ -89,7 +92,7 @@ export function BestShowCelebration({ enabled, session, format }: { enabled: boo
       <div className="absolute inset-0 bg-ink-900/50" onClick={() => setOpen(false)} aria-hidden />
       <div className="relative w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-lift">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-50">
-          <BrandIcon name="sparkle" size={32} tone="brand" />
+          <BrandIcon name="trophy" size={34} />
         </span>
         <h2 className="mt-4 text-2xl font-bold text-ink-900">New best {session}!</h2>
         <p className="mt-2 text-4xl font-black text-ink-900" data-testid="best-show-amount">
