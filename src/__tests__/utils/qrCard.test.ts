@@ -115,7 +115,7 @@ describe('the cut-out sheet', () => {
 })
 
 describe('the card title follows who is tipped', () => {
-  const titles = async (audience?: 'self' | 'team') => {
+  const titles = async (audience?: 'self' | 'service' | 'team') => {
     const texts: string[] = []
     const icons: string[] = []
     const ctx: any = new Proxy({}, {
@@ -139,9 +139,24 @@ describe('the card title follows who is tipped', () => {
     expect((await titles()).texts).toContain('Tip the performer')
   })
 
-  it('says "Tip our team" for a business, never "performer"', async () => {
+  it('says "Thank our team" for a business, never "performer"', async () => {
     const { texts } = await titles('team')
-    expect(texts).toContain('Tip our team')
+    expect(texts).toContain('Thank our team')
     expect(texts.join(' ')).not.toMatch(/performer/i)
+  })
+
+  it('says "Say thanks" for an individual, with the thank-you lines', async () => {
+    const { texts } = await titles('service')
+    expect(texts).toContain('Say thanks')
+    expect(texts).toContain('Thank you for your support!')
+    expect(texts).toContain('Scan to leave a tip. Always appreciated.')
+    expect(texts.join(' ')).not.toMatch(/performer/i)
+  })
+
+  it('leaves a performer\'s card exactly as it was', async () => {
+    const { texts } = await titles()
+    expect(texts).toContain('Tip the performer')
+    expect(texts).toContain('Scan. Choose how to pay. Tap to tip.')
+    expect(texts).not.toContain('Thank you for your support!')
   })
 })

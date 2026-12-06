@@ -94,7 +94,7 @@ export async function renderQrCard(
   ctx.fillRect(0, headerH - 10, w, 10)
 
   // Only a performer is called one: a business gets a people icon and a service pro a coin, instead of the music note
-  const title = audience === 'team' ? 'Tip our team' : audience === 'service' ? 'Tip me' : 'Tip the performer'
+  const title = audience === 'team' ? 'Thank our team' : audience === 'service' ? 'Say thanks' : 'Tip the performer'
   const tile = 150
   const gap = 40
   const titlePx = fitFont(ctx, title, 800, 112, w - 140 - tile - gap)
