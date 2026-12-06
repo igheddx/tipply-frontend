@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Banner, Button, Card, Tabs } from '../ui'
-import { PRACTICES, REMINDERS, SCRIPTS, INTRO_NOTE, DEVICE_NOTE } from './introduceContent'
+import { PRACTICES, REMINDERS, SCRIPTS, INTRO_NOTE, DEVICE_NOTE, STRIPE_LINE, SECURE_SCOPE, scriptText } from './introduceContent'
 
 /** Copies text. Falls back to a hidden text box where the clipboard API is missing (older browsers, some in-app browsers). */
 export async function copyText(text: string): Promise<boolean> {
@@ -56,6 +56,9 @@ export function IntroduceTipwave({ hasDevice }: IntroduceTipwaveProps) {
   const [section, setSection] = useState<'say' | 'practices'>('say')
   const [state, setState] = useState<CopyState>(null)
   const [announce, setAnnounce] = useState('')
+  // The optional Stripe sentence is in each script unless the performer unticks it; copies and the printed guide follow the choice
+  const [leaveOut, setLeaveOut] = useState<Record<string, boolean>>({})
+  const withStripe = (id: string) => !leaveOut[id]
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -110,9 +113,25 @@ export function IntroduceTipwave({ hasDevice }: IntroduceTipwaveProps) {
             {SCRIPTS.map(s => (
               <Card key={s.id} title={s.title} subtitle={s.when}>
                 {s.note && <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink-500">{s.note}</p>}
-                <p className="whitespace-pre-line text-base leading-relaxed text-ink-900">{s.text}</p>
-                <div className="mt-4">
-                  <CopyButton id={s.id} text={s.text} label={`Copy script: ${s.title}`} state={state} onCopy={onCopy} />
+                <p className="whitespace-pre-line text-base leading-relaxed text-ink-900">
+                  {s.lead}{' '}
+                  {withStripe(s.id) && <span className="rounded bg-brand-50 px-1 text-ink-900">{STRIPE_LINE}</span>}
+                  {withStripe(s.id) && ' '}
+                  {s.rest}
+                </p>
+                <label className="mt-3 flex min-h-[44px] cursor-pointer items-start gap-3 py-1 text-sm text-ink-700">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600"
+                    checked={withStripe(s.id)}
+                    onChange={e => setLeaveOut(prev => ({ ...prev, [s.id]: !e.target.checked }))}
+                  />
+                  <span>
+                    <span className="font-semibold">Optional:</span> include “{STRIPE_LINE}”
+                  </span>
+                </label>
+                <div className="mt-2">
+                  <CopyButton id={s.id} text={scriptText(s, withStripe(s.id))} label={`Copy script: ${s.title}`} state={state} onCopy={onCopy} />
                 </div>
               </Card>
             ))}
@@ -124,6 +143,7 @@ export function IntroduceTipwave({ hasDevice }: IntroduceTipwaveProps) {
                     <div className="min-w-0 flex-1 basis-56">
                       <p className="text-xs font-bold uppercase tracking-wide text-ink-500">{r.when}</p>
                       <p className="mt-1 text-base leading-relaxed text-ink-900">{r.text}</p>
+                      {r.id === 'secure' && <p className="mt-1 text-sm text-ink-700">{SECURE_SCOPE}</p>}
                     </div>
                     <CopyButton id={`r-${r.id}`} text={r.text} label={`Copy line: ${r.when}`} state={state} onCopy={onCopy} />
                   </li>
@@ -163,7 +183,8 @@ export function IntroduceTipwave({ hasDevice }: IntroduceTipwaveProps) {
           <section key={s.id}>
             <h3>{s.title}</h3>
             <p className="when">{s.note ?? s.when}</p>
-            <p>{s.text}</p>
+            <p>{scriptText(s, withStripe(s.id))}</p>
+            {withStripe(s.id) && <p className="when">The sentence “{STRIPE_LINE}” is optional.</p>}
           </section>
         ))}
         <h3>Between songs</h3>
@@ -171,6 +192,7 @@ export function IntroduceTipwave({ hasDevice }: IntroduceTipwaveProps) {
           {REMINDERS.map(r => (
             <li key={r.id}>
               <strong>{r.when}:</strong> {r.text}
+              {r.id === 'secure' ? ` ${SECURE_SCOPE}` : ''}
             </li>
           ))}
         </ul>

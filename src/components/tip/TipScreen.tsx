@@ -74,6 +74,8 @@ export interface TipScreenProps {
   bottomBarOverride?: React.ReactNode
   /** A quiet link in the footer, e.g. "Give feedback" */
   footerLink?: React.ReactNode
+  /** Opens the tipper's own list of tips. When given, the "Tipped today" total is a button for it. */
+  onShowTips?: () => void
   /** Space to leave above the page for a banner drawn over the top (the admin TEST strip), e.g. "1.75rem" */
   topOffset?: string
 }
@@ -103,6 +105,7 @@ export function TipScreen({
   total,
   bottomBarOverride,
   footerLink,
+  onShowTips,
   topOffset
 }: TipScreenProps) {
   // Phones paint the area behind their status bar and address bar from the page background and the theme color.
@@ -346,7 +349,7 @@ export function TipScreen({
       </div>
 
       <div
-        className="flex flex-none items-center justify-between rounded-[14px] border border-white/10 px-3.5"
+        className="flex flex-none items-center justify-between gap-3 rounded-[14px] border border-white/10 px-3.5"
         style={{
           height: 'max(2.5rem, 5.2dvh)',
           // While a question is showing, the bar takes a soft brand-teal tint so it is noticed, then returns to normal
@@ -356,8 +359,8 @@ export function TipScreen({
       >
         {bottomBarOverride ?? (
           <>
-          <button type="button" onClick={onChangeCard} className="flex items-center gap-2 whitespace-nowrap text-sm text-indigo-100">
-            <BrandIcon name="card" size={18} tone="brand" />
+          <button type="button" onClick={onChangeCard} className="flex min-w-0 items-center gap-2 whitespace-nowrap text-sm text-indigo-100">
+            <BrandIcon name="card" size={18} tone="brand" className="shrink-0" />
             <span>
               {hasCard ? (
                 <>
@@ -371,12 +374,28 @@ export function TipScreen({
             </span>
           </button>
           {/* Nothing is shown until there is something to show: a $0 total only reads as a reminder to tip */}
-          <span className="flex items-baseline gap-2 whitespace-nowrap" aria-live="polite">
+          <span className="flex shrink-0 items-baseline gap-2 whitespace-nowrap" aria-live="polite">
+            {total === 0 && onShowTips && (
+              <button type="button" onClick={onShowTips} className="flex min-h-[32px] items-center gap-1 text-xs uppercase tracking-wider text-white/90 underline-offset-2 hover:underline">
+                Your tips
+                <BrandIcon name="chevron-right" size={14} tone="inverse" />
+              </button>
+            )}
             {total > 0 && (
-              <>
-                <span className="text-xs uppercase tracking-wider text-white/90">Tipped today</span>
-                <b className="text-[19px] font-black">{formatMoney(total)}</b>
-              </>
+              onShowTips ? (
+                <button type="button" onClick={onShowTips} aria-label={`Tipped today ${formatMoney(total)}. See your tips`} className="flex items-baseline gap-2 underline-offset-2 hover:underline">
+                  <span className="text-xs uppercase tracking-wider text-white/90 max-[389px]:hidden">Tipped today</span>
+                  <span aria-hidden="true" className="text-xs uppercase tracking-wider text-white/90 min-[390px]:hidden">Today</span>
+                  <b className="text-[19px] font-black">{formatMoney(total)}</b>
+                  <BrandIcon name="chevron-right" size={14} tone="inverse" />
+                </button>
+              ) : (
+                <>
+                  <span className="text-xs uppercase tracking-wider text-white/90 max-[389px]:hidden">Tipped today</span>
+                  <span aria-hidden="true" className="text-xs uppercase tracking-wider text-white/90 min-[390px]:hidden">Today</span>
+                  <b className="text-[19px] font-black">{formatMoney(total)}</b>
+                </>
+              )
             )}
           </span>
           </>

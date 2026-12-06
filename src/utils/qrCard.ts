@@ -20,7 +20,7 @@ const QR_Y = 360
 const QR_BORDER = 42
 
 /** The two lines on a business's or individual's card, where a performer's card says how it works */
-export const SERVICE_CARD_LINES = { thanks: 'Thank you for your support!', ask: 'Scan to leave a tip. Always appreciated.' }
+export const SERVICE_CARD_LINES = { thanks: 'Thank you for your support!', ask: 'Scan to leave a tip. Always appreciated.', stripe: 'Payments securely processed by Stripe.' }
 
 const TEAL = '#0E7490'
 const PINK = '#E5548C'
@@ -158,7 +158,8 @@ export async function renderQrCard(
   const trustShift = thanking ? 26 : 0
 
   // Trust line with the brand padlock
-  const trust = 'Secure payments powered by Stripe'
+  // A business's or individual's card says plainly who processes the payment; the performer's card keeps its own line
+  const trust = thanking ? SERVICE_CARD_LINES.stripe : 'Secure payments powered by Stripe'
   ctx.font = `500 32px ${FONT}`
   const trustW = ctx.measureText(trust).width
   const lock = 38

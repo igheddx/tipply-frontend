@@ -9,6 +9,7 @@ import { getApiBaseUrl } from '../utils/config'
 import { TipperRefundNotice } from '../components/tip/TipperRefundNotice'
 import { FeedbackBar } from '../components/tip/FeedbackBar'
 import { FeedbackFormModal } from '../components/tip/FeedbackFormModal'
+import { YourTipsSheet } from '../components/tip/YourTipsSheet'
 import { GiveFeedbackLink } from '../components/tip/GiveFeedbackLink'
 import { useFeedbackPrompt } from '../hooks/useFeedbackPrompt'
 import { DEFAULT_TIP_AMOUNTS, TIP_AMOUNT_COUNT } from '../utils/deviceConfig'
@@ -125,6 +126,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   const pendingTipRef = useRef<number | null>(null)
   
   const [userId, setUserId] = useState<string>('')
+  const [showYourTips, setShowYourTips] = useState(false)
   const [checkingPaymentMethods, setCheckingPaymentMethods] = useState(true)
   // The page shows who is being tipped as soon as the performer arrives; the saved-card check runs behind it, and the amounts wait for it
   const [paymentCheckPending, setPaymentCheckPending] = useState(false)
@@ -1260,8 +1262,10 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
             <FeedbackBar prompt={feedback.prompt} phase={feedback.phase} onRate={feedback.rate} onChoose={feedback.choose} onDismiss={feedback.dismissNow} />
           ) : undefined
         }
+        onShowTips={testMode || !userId ? undefined : () => setShowYourTips(true)}
         footerLink={testMode ? undefined : <GiveFeedbackLink userId={userId} deviceUuid={deviceInfo?.uuid} />}
       />
+      <YourTipsSheet open={showYourTips} userId={userId} onClose={() => setShowYourTips(false)} />
 
       {feedback.prompt && (
         <FeedbackFormModal

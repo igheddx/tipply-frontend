@@ -72,5 +72,7 @@ export const DEVICE_CHECK = 'With a device, confirm it is connected and lights u
 
 export const ASK = {
   device: 'That’s Tipwave. You can scan the code if you’d like to leave a tip, and the device lights up when it comes through.',
-  appOnly: 'That’s our Tipwave QR code. You can scan it if you’d like to leave a tip.'
+  appOnly: 'That’s our Tipwave QR code. You can scan it if you’d like to leave a tip.',
+  secure: 'Payments through Tipwave are securely processed by Stripe.',
+  secureScope: 'This describes payments made through Tipwave, not separate payments through Venmo or Cash App.'
 }

@@ -164,7 +164,17 @@ export function DisplayQrCode({ kind, name, tipLinkId, tipLinkUrl, hasDevice, on
               </ol>
             </Card>
             <Card title="If a customer asks" subtitle="An optional answer in your own words. It is not a script you need to use.">
-              <p className="text-base leading-relaxed text-ink-900">{hasDevice ? ASK.device : ASK.appOnly}</p>
+              <div className="space-y-4">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink-500">What is this?</p>
+                  <p className="mt-1 text-base leading-relaxed text-ink-900">{hasDevice ? ASK.device : ASK.appOnly}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink-500">Is it secure?</p>
+                  <p className="mt-1 text-base leading-relaxed text-ink-900">{ASK.secure}</p>
+                  <p className="mt-1 text-sm text-ink-700">{ASK.secureScope}</p>
+                </div>
+              </div>
             </Card>
           </div>
         )}

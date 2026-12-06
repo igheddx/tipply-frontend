@@ -6,8 +6,18 @@ export interface Script {
   when: string
   /** A label shown above the script when it only fits some shows */
   note?: string
-  text: string
+  /** The script up to the place where the optional Stripe sentence goes */
+  lead: string
+  /** The rest of the script */
+  rest: string
 }
+
+/** The optional reassurance. The exact words: it says who processes the payment, and nothing more. */
+export const STRIPE_LINE = 'Payments are securely processed by Stripe.'
+
+/** The full script, with or without the optional Stripe sentence */
+export const scriptText = (s: Pick<Script, 'lead' | 'rest'>, withStripe: boolean) =>
+  withStripe ? `${s.lead} ${STRIPE_LINE} ${s.rest}` : `${s.lead} ${s.rest}`
 
 export const INTRO_NOTE = 'Make these words your own. Mention only the tipping options and features you offer.'
 
@@ -16,20 +26,23 @@ export const SCRIPTS: Script[] = [
     id: 'simple',
     title: 'Simple introduction',
     when: 'A natural break after your first few songs.',
-    text: 'Thanks for spending your evening with me! If you’re enjoying the music and would like to leave a tip, I appreciate it. You can use cash, Venmo, Cash App, or try Tipwave—just scan the Tipwave QR code, choose your amount, and watch this device light up when your tip comes through. Whichever way you choose, thank you for supporting live music!'
+    lead: 'Thanks for spending your evening with me! If you’re enjoying the music and would like to leave a tip, I appreciate it. You can use cash, Venmo, Cash App, or try Tipwave—just scan the Tipwave QR code, choose your amount, and watch this device light up when your tip comes through.',
+    rest: 'Whichever way you choose, thank you for supporting live music!'
   },
   {
     id: 'moment',
     title: 'Make it an audience moment',
     when: 'When you want to show the audience how the device works.',
-    text: 'See this little light up here? You get to make that happen! It’s called Tipwave. Scan its QR code, send a tip, and you’ll light it up right here onstage. That’s how I know you’re showing some love! Cash, Venmo, and Cash App are welcome too—you’ll find the different QR codes on the table.'
+    lead: 'See this little light up here? You get to make that happen! It’s called Tipwave. Scan its QR code, send a tip, and you’ll light it up right here onstage.',
+    rest: 'That’s how I know you’re showing some love! Cash, Venmo, and Cash App are welcome too—you’ll find the different QR codes on the table.'
   },
   {
     id: 'requests',
     title: 'Invite song requests',
     when: 'When song requests are enabled.',
     note: 'For shows with song requests enabled.',
-    text: 'What do you want to hear tonight? Scan the Tipwave QR code to browse my song list, send a request, and leave a tip. When your tip comes through, this device lights up! You can also send a tip without requesting a song. And if cash, Venmo, or Cash App is your preference, those options are here too. I’ll get to as many requests as I can!'
+    lead: 'What do you want to hear tonight? Scan the Tipwave QR code to browse my song list, send a request, and leave a tip.',
+    rest: 'When your tip comes through, this device lights up! You can also send a tip without requesting a song. And if cash, Venmo, or Cash App is your preference, those options are here too. I’ll get to as many requests as I can!'
   }
 ]
 
@@ -43,6 +56,7 @@ export const REMINDERS: Reminder[] = [
   { id: 'lights', when: 'When the device lights up', text: 'There it is! Thank you for the love!' },
   { id: 'short', when: 'A short reminder', text: 'If you’d like to leave a tip, the QR codes are on your table. Thank you for supporting the music!' },
   { id: 'request', when: 'A song-request reminder', text: 'Got a song in mind? Requests are open through Tipwave—the QR code is on your table!' },
+  { id: 'secure', when: 'If someone asks “Is it secure?”', text: 'Payments through Tipwave are securely processed by Stripe.' },
   { id: 'end', when: 'At the end of the show', text: 'To everyone who tipped, requested a song, sang along, or spent the evening with us—thank you!' }
 ]
 
@@ -57,6 +71,10 @@ export const PRACTICES: Practice[] = [
   {
     title: 'Keep every tipping option welcome',
     text: 'Mention the methods you actually accept. If you display multiple QR codes, label each separately: Tipwave, Venmo, and Cash App. Each code opens its own service.'
+  },
+  {
+    title: 'Reassure customers when helpful',
+    text: 'You can mention that payments are securely processed by Stripe during your first introduction or when someone asks. There’s no need to repeat it throughout the show.'
   },
   {
     title: 'Acknowledge the moment',
@@ -79,3 +97,6 @@ export const PRACTICES: Practice[] = [
 
 export const DEVICE_NOTE =
   'The scripts that mention a light apply when you use a Tipwave device. Cash, Venmo and Cash App do not light the device.'
+
+/** Said under the "Is it secure?" answer: it covers Tipwave payments only */
+export const SECURE_SCOPE = 'This describes payments made through Tipwave, not separate payments through Venmo or Cash App.'

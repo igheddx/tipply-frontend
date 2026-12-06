@@ -52,13 +52,14 @@ function SongRow({ song, onChoose, showMarker }: { song: Song; onChoose: (song: 
     <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">{playedLabel(song.playedMinutesAgo)}</span>
   )
   if (song.isFavorite) {
+    // Favorites stand out by where they sit (their own section on top), the star, and a light tint: no stripe, outline or arrow on every row
     return (
-      <li className="py-1.5">
+      <li>
         <button
           type="button"
           onClick={() => onChoose(song)}
           data-favorite="true"
-          className="flex w-full items-center gap-3 rounded-2xl border border-brand-100 border-l-4 border-l-brand-500 bg-brand-50/70 px-3 py-3 text-left active:scale-[0.99]"
+          className="flex w-full items-center gap-3 border-b border-brand-100 bg-brand-50/70 px-3 py-3 text-left active:bg-brand-100/70"
         >
           <FavoriteStar filled size={18} className="flex-none text-brand-600" />
           <span className="min-w-0 flex-1">
@@ -69,7 +70,6 @@ function SongRow({ song, onChoose, showMarker }: { song: Song; onChoose: (song: 
               {played}
             </span>
           </span>
-          <BrandIcon name="chevron-right" size={18} tone="brand" />
         </button>
       </li>
     )
