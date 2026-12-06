@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Banner, Button, Card } from '../ui'
 import { fetchQrPng } from '../../utils/qrImage'
-import { ASK, DEVICE_CHECK, DEVICE_SIGN_LINE, DISPLAY_PRACTICES, SIGN, recipientLine, type DisplayKind } from './displayContent'
+import { cardToPng, renderQrCard } from '../../utils/qrCard'
+import { ASK, DEVICE_CHECK, DISPLAY_PRACTICES, recipientLine, type DisplayKind } from './displayContent'
 import { copyText } from './IntroduceTipwave'
 
 interface DisplayQrCodeProps {
@@ -18,27 +19,6 @@ interface DisplayQrCodeProps {
   onFinishSetup?: () => void
 }
 
-/** The printed sign: wording, name and the account's own QR code, large, on plain white so it works in black and white */
-function SignFace({ kind, name, qr, hasDevice, print = false }: { kind: DisplayKind; name: string; qr: string; hasDevice: boolean; print?: boolean }) {
-  const w = SIGN[kind]
-  const cls = print ? '' : 'text-ink-900'
-  return (
-    <div className={`text-center ${cls}`} data-testid={print ? 'sign-print' : 'sign-preview'}>
-      <p className={print ? 'sign-headline' : 'text-2xl font-bold'}>{w.headline}</p>
-      <p className={print ? 'sign-line' : 'mt-1 text-lg font-semibold'}>{w.line}</p>
-      <img
-        src={qr}
-        alt={`Tipwave QR code for ${name}`}
-        className={print ? 'sign-qr' : 'mx-auto mt-4 h-auto w-full max-w-[18rem] rounded-xl border border-slate-200 bg-white p-3'}
-        style={{ imageRendering: 'pixelated' }}
-      />
-      <p className={print ? 'sign-name' : 'mt-3 text-base font-bold'}>{name}</p>
-      {hasDevice && <p className={print ? 'sign-line' : 'mt-1 text-sm font-semibold text-brand-700'}>{DEVICE_SIGN_LINE}</p>}
-      {w.thanks && <p className={print ? 'sign-thanks' : 'mt-1 text-sm text-ink-700'}>{w.thanks}</p>}
-    </div>
-  )
-}
-
 export function DisplayQrCode({ kind, name, tipLinkId, tipLinkUrl, hasDevice, onOpenCard, onFinishSetup }: DisplayQrCodeProps) {
   const [section, setSection] = useState<'qr' | 'tips'>('qr')
   const [qr, setQr] = useState<string | null>(null)
@@ -51,7 +31,11 @@ export function DisplayQrCode({ kind, name, tipLinkId, tipLinkUrl, hasDevice, on
     let url: string | null = null
     setQr(null)
     setQrFailed(false)
+    // The existing Tipwave card (the same one "Download card" saves), made from the account's own QR code
     fetchQrPng(tipLinkId)
+      .then(createImageBitmap)
+      .then(bitmap => renderQrCard(bitmap, name, 'card', kind))
+      .then(cardToPng)
       .then(blob => {
         if (cancelled) return
         url = URL.createObjectURL(blob)
@@ -62,7 +46,7 @@ export function DisplayQrCode({ kind, name, tipLinkId, tipLinkUrl, hasDevice, on
       cancelled = true
       if (url) URL.revokeObjectURL(url)
     }
-  }, [tipLinkId])
+  }, [tipLinkId, name, kind])
 
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function' && !!tipLinkUrl
   const copyLink = async () => {
@@ -119,7 +103,12 @@ export function DisplayQrCode({ kind, name, tipLinkId, tipLinkUrl, hasDevice, on
             ) : (
               <Card title={name} subtitle={recipientLine(kind, name)}>
                 {qr ? (
-                  <SignFace kind={kind} name={name} qr={qr} hasDevice={hasDevice} />
+                  <img
+                    src={qr}
+                    alt={`Tipwave QR card for ${name}`}
+                    data-testid="sign-preview"
+                    className="mx-auto h-auto w-full max-w-[22rem] rounded-xl border border-slate-200 shadow-card"
+                  />
                 ) : qrFailed ? (
                   <p className="py-10 text-center text-sm text-red-700">The QR code could not be loaded. Refresh the page and try again.</p>
                 ) : (
@@ -181,10 +170,10 @@ export function DisplayQrCode({ kind, name, tipLinkId, tipLinkUrl, hasDevice, on
         )}
       </div>
 
-      {/* The printed sign: the wording, then the account's own QR code at a fixed large size with its white border */}
+      {/* The printed sign: the same branded card, 5 in wide, so the code and its border are never squeezed */}
       {qr && (
         <div className="hidden print:block print-sign">
-          <SignFace kind={kind} name={name} qr={qr} hasDevice={hasDevice} print />
+          <img src={qr} alt={`Tipwave QR card for ${name}`} data-testid="sign-print" />
         </div>
       )}
     </div>

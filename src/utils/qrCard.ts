@@ -19,6 +19,9 @@ const QR_SIZE = 900
 const QR_Y = 360
 const QR_BORDER = 42
 
+/** The two lines on a business's or individual's card, where a performer's card says how it works */
+export const SERVICE_CARD_LINES = { thanks: 'Thank you for your support!', ask: 'Scan to leave a tip. Always appreciated.' }
+
 const TEAL = '#0E7490'
 const PINK = '#E5548C'
 const INK = '#1B2530'
@@ -141,8 +144,18 @@ export async function renderQrCard(
   // How it works
   ctx.fillStyle = INK
   ctx.textBaseline = 'alphabetic'
-  ctx.font = `700 46px ${FONT}`
-  ctx.fillText('Scan. Choose how to pay. Tap to tip.', w / 2, 1440)
+  // A business or individual is thanking a customer, not announcing a show: their card says so in two lines and the trust line sits a little lower
+  const thanking = audience !== 'self'
+  if (thanking) {
+    fitFont(ctx, SERVICE_CARD_LINES.thanks, 800, 52, w - 160)
+    ctx.fillText(SERVICE_CARD_LINES.thanks, w / 2, 1424)
+    fitFont(ctx, SERVICE_CARD_LINES.ask, 500, 38, w - 160)
+    ctx.fillText(SERVICE_CARD_LINES.ask, w / 2, 1476)
+  } else {
+    ctx.font = `700 46px ${FONT}`
+    ctx.fillText('Scan. Choose how to pay. Tap to tip.', w / 2, 1440)
+  }
+  const trustShift = thanking ? 26 : 0
 
   // Trust line with the brand padlock
   const trust = 'Secure payments powered by Stripe'
@@ -151,17 +164,17 @@ export async function renderQrCard(
   const lock = 38
   const lockGap = 14
   const trustStart = (w - (lock + lockGap + trustW)) / 2
-  drawBrandIcon(ctx, 'lock', trustStart, 1480, lock, { tone: 'brand', strokeWidth: 1.8 })
+  drawBrandIcon(ctx, 'lock', trustStart, 1480 + trustShift, lock, { tone: 'brand', strokeWidth: 1.8 })
   ctx.fillStyle = SLATE
   ctx.textAlign = 'left'
-  ctx.fillText(trust, trustStart + lock + lockGap, 1511)
+  ctx.fillText(trust, trustStart + lock + lockGap, 1511 + trustShift)
 
   // Performer or venue name (left out when there is none)
   if (stageName.trim()) {
     ctx.textAlign = 'center'
     ctx.fillStyle = INK
     fitFont(ctx, stageName, 800, 76, w - 160)
-    ctx.fillText(stageName, w / 2, 1606)
+    ctx.fillText(stageName, w / 2, thanking ? 1612 : 1606)
   }
 
   // Tipwave logo, centered at the foot

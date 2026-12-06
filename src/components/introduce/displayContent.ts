@@ -2,20 +2,6 @@
 
 export type DisplayKind = 'service' | 'team'
 
-export interface SignWords {
-  headline: string
-  line: string
-  thanks?: string
-}
-
-/** The sign's own words. The business wording says "our team" only because the account is set up to collect tips for a business or team. */
-export const SIGN: Record<DisplayKind, SignWords> = {
-  team: { headline: 'Enjoyed your service?', line: 'Scan to leave a tip for our team.', thanks: 'Thank you for your appreciation!' },
-  service: { headline: 'Thank you for your support!', line: 'Scan to leave a tip. Always appreciated.' }
-}
-
-export const DEVICE_SIGN_LINE = 'Your tip lights it up!'
-
 /** Who receives the tip, from how the account is set up (Profile.collectingFor) */
 export const recipientLine = (kind: DisplayKind, name: string) =>
   kind === 'team'
