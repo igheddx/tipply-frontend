@@ -150,6 +150,7 @@ describe('the card title follows who is tipped', () => {
     expect(texts).toContain('Say thanks')
     expect(texts).toContain('Thank you for your support!')
     expect(texts).toContain('Scan to leave a tip. Always appreciated.')
+    expect(texts).toContain('Payments securely processed by Stripe.')
     expect(texts.join(' ')).not.toMatch(/performer/i)
   })
 
@@ -158,5 +159,7 @@ describe('the card title follows who is tipped', () => {
     expect(texts).toContain('Tip the performer')
     expect(texts).toContain('Scan. Choose how to pay. Tap to tip.')
     expect(texts).not.toContain('Thank you for your support!')
+    expect(texts).toContain('Secure payments powered by Stripe')
+    expect(texts).not.toContain('Payments securely processed by Stripe.')
   })
 })

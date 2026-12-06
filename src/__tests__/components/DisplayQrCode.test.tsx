@@ -48,6 +48,14 @@ describe('Display your Tipwave QR code', () => {
     expect(document.body.textContent).not.toMatch(/\bfees?\b|100% (of|goes)|keep all/i)
   })
 
+  it('answers "Is it secure?" and says it covers Tipwave payments only', () => {
+    render(<DisplayQrCode kind="team" hasDevice={false} {...base} />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Placement & best practices' }))
+    expect(screen.getByText('Is it secure?')).toBeInTheDocument()
+    expect(screen.getByText('Payments through Tipwave are securely processed by Stripe.')).toBeInTheDocument()
+    expect(screen.getByText(/not separate payments through Venmo or Cash App/)).toBeInTheDocument()
+  })
+
   it('app-only accounts get no mention of a light anywhere', async () => {
     const { container } = render(<DisplayQrCode kind="team" hasDevice={false} {...base} />)
     await preview()
