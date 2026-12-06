@@ -75,6 +75,17 @@ describe('TipScreen', () => {
     expect(onChangeCard).toHaveBeenCalledTimes(1)
   })
 
+  it('always has a way into "Your tips": the total itself once something was tipped, a quiet link before that', () => {
+    const open = vi.fn()
+    const { rerender } = render(<TipScreen {...base} total={0} onShowTips={open} />)
+    fireEvent.click(screen.getByRole('button', { name: /Your tips/ }))
+    expect(open).toHaveBeenCalledTimes(1)
+    rerender(<TipScreen {...base} total={25} onShowTips={open} />)
+    expect(screen.queryByRole('button', { name: /^Your tips/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Tipped today \$25.*See your tips/ }))
+    expect(open).toHaveBeenCalledTimes(2)
+  })
+
   it('shows no total until something has been tipped today', () => {
     render(<TipScreen {...base} total={0} />)
     expect(screen.queryByText('Tipped today')).toBeNull()

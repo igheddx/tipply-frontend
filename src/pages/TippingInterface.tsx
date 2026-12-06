@@ -1263,16 +1263,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
           ) : undefined
         }
         onShowTips={testMode || !userId ? undefined : () => setShowYourTips(true)}
-        footerLink={
-          testMode ? undefined : (
-            <span className="flex items-center">
-              <button type="button" onClick={() => setShowYourTips(true)} className="inline-flex min-h-[36px] items-center px-2 text-xs text-white/90 underline underline-offset-2">
-                Your tips
-              </button>
-              <GiveFeedbackLink userId={userId} deviceUuid={deviceInfo?.uuid} />
-            </span>
-          )
-        }
+        footerLink={testMode ? undefined : <GiveFeedbackLink userId={userId} deviceUuid={deviceInfo?.uuid} />}
       />
       <YourTipsSheet open={showYourTips} userId={userId} onClose={() => setShowYourTips(false)} />
 

@@ -375,6 +375,12 @@ export function TipScreen({
           </button>
           {/* Nothing is shown until there is something to show: a $0 total only reads as a reminder to tip */}
           <span className="flex items-baseline gap-2 whitespace-nowrap" aria-live="polite">
+            {total === 0 && onShowTips && (
+              <button type="button" onClick={onShowTips} className="flex min-h-[32px] items-center gap-1 text-xs uppercase tracking-wider text-white/90 underline-offset-2 hover:underline">
+                Your tips
+                <BrandIcon name="chevron-right" size={14} tone="inverse" />
+              </button>
+            )}
             {total > 0 && (
               onShowTips ? (
                 <button type="button" onClick={onShowTips} aria-label={`Tipped today ${formatMoney(total)}. See your tips`} className="flex items-baseline gap-2 underline-offset-2 hover:underline">
