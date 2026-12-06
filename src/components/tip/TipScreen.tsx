@@ -74,6 +74,8 @@ export interface TipScreenProps {
   bottomBarOverride?: React.ReactNode
   /** A quiet link in the footer, e.g. "Give feedback" */
   footerLink?: React.ReactNode
+  /** Opens the tipper's own list of tips. When given, the "Tipped today" total is a button for it. */
+  onShowTips?: () => void
   /** Space to leave above the page for a banner drawn over the top (the admin TEST strip), e.g. "1.75rem" */
   topOffset?: string
 }
@@ -103,6 +105,7 @@ export function TipScreen({
   total,
   bottomBarOverride,
   footerLink,
+  onShowTips,
   topOffset
 }: TipScreenProps) {
   // Phones paint the area behind their status bar and address bar from the page background and the theme color.
@@ -373,10 +376,18 @@ export function TipScreen({
           {/* Nothing is shown until there is something to show: a $0 total only reads as a reminder to tip */}
           <span className="flex items-baseline gap-2 whitespace-nowrap" aria-live="polite">
             {total > 0 && (
-              <>
-                <span className="text-xs uppercase tracking-wider text-white/90">Tipped today</span>
-                <b className="text-[19px] font-black">{formatMoney(total)}</b>
-              </>
+              onShowTips ? (
+                <button type="button" onClick={onShowTips} aria-label={`Tipped today ${formatMoney(total)}. See your tips`} className="flex items-baseline gap-2 underline-offset-2 hover:underline">
+                  <span className="text-xs uppercase tracking-wider text-white/90">Tipped today</span>
+                  <b className="text-[19px] font-black">{formatMoney(total)}</b>
+                  <BrandIcon name="chevron-right" size={14} tone="inverse" />
+                </button>
+              ) : (
+                <>
+                  <span className="text-xs uppercase tracking-wider text-white/90">Tipped today</span>
+                  <b className="text-[19px] font-black">{formatMoney(total)}</b>
+                </>
+              )
             )}
           </span>
           </>
