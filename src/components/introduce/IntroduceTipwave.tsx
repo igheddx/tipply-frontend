@@ -162,10 +162,7 @@ export function IntroduceTipwave({ hasDevice }: IntroduceTipwaveProps) {
         {SCRIPTS.map(s => (
           <section key={s.id}>
             <h3>{s.title}</h3>
-            <p className="when">
-              {s.when}
-              {s.note ? ` ${s.note}` : ''}
-            </p>
+            <p className="when">{s.note ?? s.when}</p>
             <p>{s.text}</p>
           </section>
         ))}
