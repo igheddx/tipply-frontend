@@ -349,7 +349,7 @@ export function TipScreen({
       </div>
 
       <div
-        className="flex flex-none items-center justify-between rounded-[14px] border border-white/10 px-3.5"
+        className="flex flex-none items-center justify-between gap-3 rounded-[14px] border border-white/10 px-3.5"
         style={{
           height: 'max(2.5rem, 5.2dvh)',
           // While a question is showing, the bar takes a soft brand-teal tint so it is noticed, then returns to normal
@@ -359,7 +359,7 @@ export function TipScreen({
       >
         {bottomBarOverride ?? (
           <>
-          <button type="button" onClick={onChangeCard} className="flex items-center gap-2 whitespace-nowrap text-sm text-indigo-100">
+          <button type="button" onClick={onChangeCard} className="flex min-w-0 items-center gap-2 whitespace-nowrap text-sm text-indigo-100">
             <BrandIcon name="card" size={18} tone="brand" />
             <span>
               {hasCard ? (
@@ -374,7 +374,7 @@ export function TipScreen({
             </span>
           </button>
           {/* Nothing is shown until there is something to show: a $0 total only reads as a reminder to tip */}
-          <span className="flex items-baseline gap-2 whitespace-nowrap" aria-live="polite">
+          <span className="flex shrink-0 items-baseline gap-2 whitespace-nowrap" aria-live="polite">
             {total === 0 && onShowTips && (
               <button type="button" onClick={onShowTips} className="flex min-h-[32px] items-center gap-1 text-xs uppercase tracking-wider text-white/90 underline-offset-2 hover:underline">
                 Your tips
@@ -384,13 +384,15 @@ export function TipScreen({
             {total > 0 && (
               onShowTips ? (
                 <button type="button" onClick={onShowTips} aria-label={`Tipped today ${formatMoney(total)}. See your tips`} className="flex items-baseline gap-2 underline-offset-2 hover:underline">
-                  <span className="text-xs uppercase tracking-wider text-white/90">Tipped today</span>
+                  <span className="text-xs uppercase tracking-wider text-white/90 max-[389px]:hidden">Tipped today</span>
+                  <span aria-hidden="true" className="text-xs uppercase tracking-wider text-white/90 min-[390px]:hidden">Today</span>
                   <b className="text-[19px] font-black">{formatMoney(total)}</b>
                   <BrandIcon name="chevron-right" size={14} tone="inverse" />
                 </button>
               ) : (
                 <>
-                  <span className="text-xs uppercase tracking-wider text-white/90">Tipped today</span>
+                  <span className="text-xs uppercase tracking-wider text-white/90 max-[389px]:hidden">Tipped today</span>
+                  <span aria-hidden="true" className="text-xs uppercase tracking-wider text-white/90 min-[390px]:hidden">Today</span>
                   <b className="text-[19px] font-black">{formatMoney(total)}</b>
                 </>
               )
