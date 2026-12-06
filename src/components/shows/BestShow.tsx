@@ -3,15 +3,30 @@ import { Button } from '../ui'
 import { BrandIcon } from '../icons/BrandIcons'
 import { showApi, type BestShowResponse } from '../../services/showApi'
 import { celebrate } from '../../utils/confetti'
+import { isTestSite } from '../../utils/tipTheme'
 
 const day = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })
 
 // The celebration shows once per page visit, wherever the performer lands first (Home or Live)
 let shownThisVisit = false
 
+/** On the test site only, `?previewBest=1` plays the celebration with sample numbers, so it can be seen without a record night. Nothing is saved. */
+const previewRequested = () =>
+  typeof window !== 'undefined' && isTestSite() && new URLSearchParams(window.location.search).get('previewBest') === '1'
+
+const PREVIEW: BestShowResponse = {
+  best: { id: 'preview', name: null, venueName: 'Preview', startedAt: new Date().toISOString(), endedAt: new Date().toISOString(), gross: 430, tipCount: 31 },
+  previousBest: 310,
+  celebrate: true
+}
+
 function useBest(enabled: boolean) {
   const [data, setData] = useState<BestShowResponse | null>(null)
   useEffect(() => {
+    if (previewRequested()) {
+      setData(PREVIEW)
+      return
+    }
     if (!enabled) return
     let cancelled = false
     void showApi.best().then(res => {
@@ -58,7 +73,7 @@ export function BestShowCelebration({ enabled, session, format }: { enabled: boo
     setOpen(true)
     void celebrate()
     // Remembered as soon as it is shown, so a refresh does not play it again
-    void showApi.bestCelebrated(data.best.id)
+    if (data.best.id !== 'preview') void showApi.bestCelebrated(data.best.id)
   }, [data])
 
   useEffect(() => {

@@ -96,6 +96,27 @@ describe('Best show celebration', () => {
     expect(api.bestCelebrated).toHaveBeenCalledTimes(1)
   })
 
+  it('on the test site, ?previewBest=1 plays it with sample numbers and saves nothing', async () => {
+    window.history.replaceState(null, '', '/dashboard?previewBest=1')
+    const original = window.location
+    Object.defineProperty(window, 'location', { value: { ...original, hostname: 'apptest.tipwave.live', search: '?previewBest=1' }, configurable: true })
+    try {
+      render(<BestShowCelebration enabled={false} session="show" format={money} />)
+      expect(await screen.findByTestId('best-show-amount')).toHaveTextContent('$430.00')
+      expect(api.bestCelebrated).not.toHaveBeenCalled()
+    } finally {
+      Object.defineProperty(window, 'location', { value: original, configurable: true })
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
+  it('never previews on the real site', () => {
+    window.history.replaceState(null, '', '/dashboard?previewBest=1')
+    render(<BestShowCelebration enabled={false} session="show" format={money} />)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    window.history.replaceState(null, '', '/')
+  })
+
   it('does not ask when shows are off', () => {
     render(<BestShowCelebration enabled={false} session="show" format={money} />)
     expect(api.best).not.toHaveBeenCalled()
