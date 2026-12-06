@@ -13,6 +13,12 @@ const Login: React.FC = () => {
   const [showKycSuccess, setShowKycSuccess] = useState(false)
   const [passwordResetMessage, setPasswordResetMessage] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  // A new account cannot sign in until its email is confirmed: the sign-in asks for the emailed code right here
+  const [needsCode, setNeedsCode] = useState(false)
+  const [code, setCode] = useState('')
+  const [codeNote, setCodeNote] = useState('')
+  const [codeError, setCodeError] = useState('')
+  const [codeBusy, setCodeBusy] = useState(false)
   const navigate = useNavigate()
 
   // Check for KYC completion and password reset on component mount
@@ -51,6 +57,11 @@ const Login: React.FC = () => {
       const result = await apiService.login({ email, password })
       
       if (result.error) {
+        if (result.error.startsWith('Please confirm your email')) {
+          setNeedsCode(true)
+          setError('')
+          return
+        }
         setError(result.error)
         return
       }
@@ -86,6 +97,46 @@ const Login: React.FC = () => {
       setError('Login failed. Please try again.')
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const resendCode = async () => {
+    setCodeError('')
+    setCodeNote('')
+    setCodeBusy(true)
+    try {
+      const sent = await apiService.sendOnboardingVerification(email)
+      if (sent.error) setCodeError(sent.error)
+      else setCodeNote('A new code is on its way. Check your email.')
+    } catch {
+      setCodeError('We could not send the code. Please try again.')
+    } finally {
+      setCodeBusy(false)
+    }
+  }
+
+  const confirmCode = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!code.trim()) {
+      setCodeError('Enter the code from your email')
+      return
+    }
+    setCodeError('')
+    setCodeBusy(true)
+    try {
+      const checked = await apiService.validateOnboardingCode(email, code.trim())
+      if (checked.error) {
+        setCodeError(checked.error)
+        return
+      }
+      setNeedsCode(false)
+      setCode('')
+      // Confirmed: sign in with the password they already typed
+      await handleSubmit(e)
+    } catch {
+      setCodeError('We could not check the code. Please try again.')
+    } finally {
+      setCodeBusy(false)
     }
   }
 
@@ -161,6 +212,38 @@ const Login: React.FC = () => {
             <Banner tone="success" title="Password reset" className="mb-5">
               Sign in with your new password.
             </Banner>
+          )}
+
+          {needsCode && (
+            <form onSubmit={confirmCode} className="mb-5 space-y-3" aria-label="Confirm your email">
+              <Banner tone="info" title="Confirm your email first">
+                We emailed a code to {email} when you set up your account. Enter it to finish, then you can sign in.
+              </Banner>
+              <div>
+                <label htmlFor="code" className="mb-1.5 block text-sm font-semibold text-ink-700">
+                  Code from your email
+                </label>
+                <input
+                  id="code"
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  className={`${inputClass} pl-4`}
+                  value={code}
+                  onChange={e => setCode(e.target.value)}
+                />
+                {codeError && <p className="mt-1.5 text-sm text-red-600">{codeError}</p>}
+                {codeNote && <p className="mt-1.5 text-sm text-ink-500">{codeNote}</p>}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" loading={codeBusy}>
+                  Confirm and sign in
+                </Button>
+                <Button type="button" variant="ghost" disabled={codeBusy} onClick={() => void resendCode()}>
+                  Send me a new code
+                </Button>
+              </div>
+            </form>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
