@@ -54,6 +54,25 @@ export interface ShowTip {
   refundRequest?: 'pending' | 'declined' | null
 }
 
+export interface BestShow {
+  id: string
+  name: string | null
+  venueName: string | null
+  startedAt: string
+  endedAt: string
+  /** Tips received (charged plus waiting), before fees */
+  gross: number
+  tipCount: number
+}
+
+export interface BestShowResponse {
+  best: BestShow | null
+  /** The best total of every other finished show */
+  previousBest: number | null
+  /** True once, after a show that beat every earlier one */
+  celebrate: boolean
+}
+
 export const showApi = {
   /** Whether the shows feature is switched on for this site */
   async enabled(): Promise<boolean> {
@@ -61,6 +80,8 @@ export const showApi = {
     return !!res.data?.shows
   },
   current: () => apiService.get('/api/shows/current'),
+  best: () => apiService.get('/api/shows/best'),
+  bestCelebrated: (showId: string) => apiService.post('/api/shows/best/celebrated', { showId }),
   list: (page = 1, pageSize = 20) => apiService.get(`/api/shows?page=${page}&pageSize=${pageSize}`),
   startNew: () => apiService.post('/api/shows/new'),
   end: (id: string) => apiService.post(`/api/shows/${id}/end`),

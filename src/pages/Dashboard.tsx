@@ -1,6 +1,7 @@
 import logger from "../utils/logger";
 import { PortalShell, type PortalNavItem } from '../components/portal/PortalShell'
 import { HomeTab, type HomeData } from '../components/portal/HomeTab'
+import { BestShowBadge, BestShowCelebration } from '../components/shows/BestShow'
 import { IntroduceTipwave } from '../components/introduce/IntroduceTipwave'
 import { DisplayQrCode } from '../components/introduce/DisplayQrCode'
 import { DemoBanner } from '../components/portal/DemoBanner'
@@ -1460,6 +1461,7 @@ const Dashboard: React.FC = () => {
 
 
 
+      <BestShowCelebration enabled={showsEnabled} session={terms.session} format={formatCurrency} />
       <PortalShell
         items={navItems}
         active={activeTab === 'addDevice' ? 'devices' : activeTab}
@@ -1501,6 +1503,7 @@ const Dashboard: React.FC = () => {
                 onGoToLive={terms.performer ? () => setShowMonitorFullscreen(true) : undefined}
                 onGoToIntroduce={terms.performer ? () => handleNavSelect('introduce') : undefined}
                 alertsSlot={<AlertsPrompt />}
+                bestShowSlot={<BestShowBadge enabled={showsEnabled} session={terms.session} format={formatCurrency} />}
                 tipLinkSlot={tipLinkCard}
                 showSlot={
                   showsEnabled ? (

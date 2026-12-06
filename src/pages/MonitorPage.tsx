@@ -2,6 +2,7 @@ import logger from '../utils/logger'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import apiService from '../services/api'
+import { BestShowCelebration } from '../components/shows/BestShow'
 import SongRequestMonitor from '../components/SongRequestMonitor'
 import { PageLoader } from '../components/ui'
 
@@ -61,6 +62,8 @@ const MonitorPage: React.FC = () => {
   if (profileId === null) return <PageLoader label="Opening Live…" />
 
   return (
+    <>
+    <BestShowCelebration enabled session="show" format={usd} />
     <SongRequestMonitor
       profileId={profileId}
       isVisible
@@ -69,7 +72,10 @@ const MonitorPage: React.FC = () => {
       pausingDeviceId={pausingDeviceId}
       onTogglePause={togglePause}
     />
+    </>
   )
 }
+
+const usd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
 
 export default MonitorPage
