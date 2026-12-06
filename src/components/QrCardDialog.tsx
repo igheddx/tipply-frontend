@@ -15,7 +15,7 @@ interface QrCardDialogProps {
   /** Used in the downloaded file's name */
   fileLabel: string
   note?: string
-  /** Sets the card's title and icon: "Tip the performer", "Tip me" (service pro) or "Tip our team" */
+  /** Sets the card's title and icon: "Tip the performer", "Say thanks" (service pro) or "Thank our team" */
   audience?: 'self' | 'service' | 'team'
 }
 

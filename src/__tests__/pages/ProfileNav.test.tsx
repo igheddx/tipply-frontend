@@ -25,10 +25,24 @@ describe('the Profile page menu', () => {
     expect(within(nav).queryByRole('button', { name: /Songs/ })).toBeNull()
   })
 
+  it('offers "Display QR code" to a business and an individual, and opens that page', async () => {
+    for (const kind of ['team', 'service']) {
+      profile.collectingFor = kind
+      navigate.mockReset()
+      const { unmount } = render(<Profile />)
+      const nav = (await screen.findAllByRole('navigation', { name: 'Main' }))[0]
+      const item = within(nav).getByRole('button', { name: 'Display QR code' })
+      item.click()
+      expect(navigate).toHaveBeenCalledWith('/dashboard?tab=introduce')
+      unmount()
+    }
+  })
+
   it('keeps Songs for a person', async () => {
     profile.collectingFor = 'self'
     render(<Profile />)
     const nav = (await screen.findAllByRole('navigation', { name: 'Main' }))[0]
     expect(within(nav).getByRole('button', { name: /Songs/ })).toBeInTheDocument()
+    expect(within(nav).getByRole('button', { name: 'Introduce Tipwave' })).toBeInTheDocument()
   })
 })

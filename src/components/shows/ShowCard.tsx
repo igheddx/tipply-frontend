@@ -119,7 +119,8 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
       </div>
       <p className="mt-1 text-sm text-ink-500">
         {plural(show.tipCount, 'tip')}, before fees
-        {show.youKeep > 0 ? ` · You keep ${money(show.youKeep)}` : ''}
+        {/* While tips are still waiting to be charged, a small "You keep" beside a big total reads as a loss, so it waits until the fees are known */}
+        {show.youKeep > 0 && !(show.waitingGross > 0) ? ` · You keep ${money(show.youKeep)}` : ''}
       </p>
       {!t.performer && (
         <FeeBreakdown gross={show.gross} waiting={show.waitingGross} processing={show.processingFees ?? 0} platform={show.platformFees ?? 0} kept={show.youKeep} final={show.feesFinal !== false} />
@@ -130,7 +131,7 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
           {show.returningTipperCount ? ` · ${show.returningTipperCount} had tipped you before` : ''}
         </p>
       )}
-      {show.waitingGross > 0 && <p className="mt-1 text-xs text-ink-500">{money(show.waitingGross)} is waiting to be charged. You keep counts charged tips only.</p>}
+      {show.waitingGross > 0 && <p className="mt-1 text-xs text-ink-500">{money(show.waitingGross)} is waiting to be charged. What you keep after fees is shown once it is charged.</p>}
       {show.refundedCount > 0 && (
         <p className="mt-1 text-xs text-ink-500">
           {plural(show.refundedCount, 'tip')} ({money(show.refundedGross)}) refunded to the tipper and not counted.

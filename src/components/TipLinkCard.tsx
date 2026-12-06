@@ -18,13 +18,15 @@ interface TipLinkCardProps {
   note?: string
   /** True where "Open Live" is the main action on the same page: printing is then a quieter button, so only one thing is filled */
   quietPrint?: boolean
+  /** Opens the "Display your Tipwave QR code" guide (businesses and individuals): where to put the sign and how to print it */
+  onShowGuide?: () => void
 }
 
 /**
  * The one tip link and QR code for the account. It does not change when the owner changes devices, so printed codes stay good.
  * Until the account can take payments the link is NOT shown (so nobody prints or shares a page that cannot take a tip).
  */
-export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, onCopy, onFinishSetup, stripePending = false, opening = false, note, quietPrint = false }: TipLinkCardProps) {
+export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, onCopy, onFinishSetup, stripePending = false, opening = false, note, quietPrint = false, onShowGuide }: TipLinkCardProps) {
   if (!url) {
     return (
       <Card title="Your tip link" subtitle="Your link and QR code appear here as soon as your payout set-up is finished.">
@@ -60,6 +62,11 @@ export function TipLinkCard({ url, hasDevice, downloading = false, onDownload, o
         <Button variant="ghost" onClick={onCopy}>
           Copy link
         </Button>
+        {onShowGuide && (
+          <Button variant="ghost" icon="bulb" onClick={onShowGuide}>
+            Where to display it
+          </Button>
+        )}
       </div>
     </Card>
   )

@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import ProtectedRoute from './components/ProtectedRoute'
 import { PageLoader } from './components/ui/PageLoader'
@@ -34,6 +34,7 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/introduce" element={<ProtectedRoute><Navigate to="/dashboard?tab=introduce" replace /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute requiredRole="root_admin"><AdminDashboard /></ProtectedRoute>} />
           <Route path="/monitor" element={<ProtectedRoute><MonitorPage /></ProtectedRoute>} />
           <Route path="/venue" element={<ProtectedRoute><VenueDashboard /></ProtectedRoute>} />

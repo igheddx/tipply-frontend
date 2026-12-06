@@ -35,6 +35,16 @@ describe('ShowCard', () => {
     expect(screen.getByText('Live')).toBeInTheDocument()
   })
 
+  it('hides "You keep" while tips are waiting to be charged, so $9 beside $190 does not read as a loss', async () => {
+    api.current.mockResolvedValue({ data: { show: show({ gross: 190, tipCount: 7, waitingGross: 180, youKeep: 9 }) } })
+    render(<ShowCard />)
+
+    expect(await screen.findByTestId('show-total')).toHaveTextContent('$190.00')
+    expect(screen.getByText('7 tips, before fees')).toBeInTheDocument()
+    expect(screen.queryByText(/You keep/)).not.toBeInTheDocument()
+    expect(screen.getByText(/\$180\.00 is waiting to be charged/)).toBeInTheDocument()
+  })
+
   it('opens the show’s tips from the card, where a refund can be asked for', async () => {
     api.current.mockResolvedValue({ data: { show: show() } })
     api.list.mockResolvedValue({ data: { shows: [show()] } })

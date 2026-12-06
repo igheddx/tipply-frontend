@@ -110,7 +110,7 @@ export function PortalShell({
   return (
     <div className={`min-h-screen bg-surface ${themeClass}`}>
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-slate-200 bg-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-slate-200 bg-white print:hidden lg:flex">
         <div className="px-5 pb-4 pt-5">
           <img src={logoSrc} alt="Tipwave" className="h-9 w-auto" />
         </div>
@@ -165,7 +165,7 @@ export function PortalShell({
       </aside>
 
       {/* Phone top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 print:hidden lg:hidden">
         <img src={logoSrc} alt="Tipwave" className="h-8 w-auto" />
         <div className="flex items-center gap-1">
           <ThemeQuickToggle />
@@ -175,10 +175,10 @@ export function PortalShell({
         </div>
       </header>
 
-      <main className="lg:pl-60">
+      <main className="lg:pl-60 print:pl-0">
         <div className={`mx-auto ${wide ? 'max-w-7xl' : 'max-w-5xl'} px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8`}>
-          <UpdateBanner />
-          {topNotice && <div className="mb-5 empty:hidden">{topNotice}</div>}
+          <div className="print:hidden"><UpdateBanner /></div>
+          {topNotice && <div className="mb-5 empty:hidden print:hidden">{topNotice}</div>}
           {children}
         </div>
       </main>
@@ -186,7 +186,7 @@ export function PortalShell({
       {/* Phone bottom bar */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 flex overflow-x-auto border-t border-slate-200 bg-white lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex overflow-x-auto border-t border-slate-200 bg-white print:hidden lg:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         {barItems.map(item => {

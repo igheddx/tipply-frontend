@@ -468,7 +468,11 @@ const Profile: React.FC = () => {
     { id: 'devices', label: 'Devices', icon: 'device' },
     { id: 'tips', label: 'Tips', icon: 'coin' },
     // A business takes tips only: no songs
-    ...(accountTerms(profile?.collectingFor).performer ? [{ id: 'songs', label: 'Songs', icon: 'music' } as PortalNavItem] : [])
+    ...(accountTerms(profile?.collectingFor).performer ? [{ id: 'songs', label: 'Songs', icon: 'music' } as PortalNavItem] : []),
+    // The same entry as on the dashboard: words to say for a performer, the QR sign and where to put it for a business or individual
+    accountTerms(profile?.collectingFor).performer
+      ? ({ id: 'introduce', label: 'Introduce Tipwave', icon: 'bulb' } as PortalNavItem)
+      : ({ id: 'introduce', label: 'Display QR code', icon: 'qr' } as PortalNavItem)
   ]
   const goTo = (id: string) => navigate(id === 'overview' ? '/dashboard' : `/dashboard?tab=${id}`)
   const terms = accountTerms(profile?.collectingFor)

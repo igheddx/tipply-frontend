@@ -1,6 +1,8 @@
 import logger from "../utils/logger";
 import { PortalShell, type PortalNavItem } from '../components/portal/PortalShell'
 import { HomeTab, type HomeData } from '../components/portal/HomeTab'
+import { IntroduceTipwave } from '../components/introduce/IntroduceTipwave'
+import { DisplayQrCode } from '../components/introduce/DisplayQrCode'
 import { DemoBanner } from '../components/portal/DemoBanner'
 import { QrCardDialog } from '../components/QrCardDialog'
 import { TipsTimeline } from '../components/charts/TipsTimeline'
@@ -65,9 +67,12 @@ interface DashboardMetrics {
   pendingPayouts: number
   pendingTips: number
   todaysTips: number
+  /** Counted the same way as the amounts (charged and waiting tips), so an amount never shows beside "0 tips" */
+  todaysTipsCount?: number
   thisWeekTips: number
   thisWeekTipsCount: number
   thisMonthTips: number
+  thisMonthTipsCount?: number
   failedTips?: number
   failedTipsCount?: number
   lastMonthTips: number
@@ -167,7 +172,7 @@ const Dashboard: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState(() => {
     const t = new URLSearchParams(window.location.search).get('tab')
-    return t && ['devices', 'tips', 'songs'].includes(t) ? t : 'overview'
+    return t && ['devices', 'tips', 'songs', 'introduce'].includes(t) ? t : 'overview'
   })
   // Shows (earnings per stretch of playing) appear only where the switch is on
   const [showsEnabled, setShowsEnabled] = useState(false)
@@ -1280,6 +1285,7 @@ const Dashboard: React.FC = () => {
       opening={openingStripe}
       hasDevice={stats.devices.length > 0}
       quietPrint={terms.performer}
+      onShowGuide={!terms.performer ? () => handleNavSelect('introduce') : undefined}
       onDownload={() => setQrCardOpen(true)}
       onCopy={() => {
         void navigator.clipboard?.writeText(stats.tipLinkUrl ?? '').then(
@@ -1298,6 +1304,8 @@ const Dashboard: React.FC = () => {
     // A business takes tips only: no Live screen and no songs
     ...(!terms.performer ? [] : [{ id: 'monitor', label: 'Live', icon: 'mic', pin: true } as PortalNavItem, { id: 'songs', label: 'Songs', icon: 'music', pin: true } as PortalNavItem]),
     { id: 'devices', label: 'Devices', icon: 'device' },
+    // Words to say about Tipwave: always under More on a phone (Home, then More, then this), in the sidebar on a desktop
+    { id: 'introduce', label: terms.performer ? 'Introduce Tipwave' : 'Display QR code', icon: terms.performer ? 'bulb' : 'qr' } as PortalNavItem,
     ...(userProfile?.role === 'root_admin' ? [{ id: 'admin', label: 'Admin', icon: 'shield' } as PortalNavItem] : [])
   ]
 
@@ -1312,6 +1320,9 @@ const Dashboard: React.FC = () => {
     }
     setShowAddDeviceForm(false)
     setActiveTab(id)
+    // A bookmarkable address for this screen; leaving it clears the address again
+    if (id === 'introduce') window.history.replaceState(null, '', '/dashboard?tab=introduce')
+    else if (new URLSearchParams(window.location.search).get('tab') === 'introduce') window.history.replaceState(null, '', '/dashboard')
     window.scrollTo({ top: 0 })
   }
 
@@ -1319,7 +1330,10 @@ const Dashboard: React.FC = () => {
     devices: { title: 'Devices', subtitle: 'Your Tipwave devices, tip amounts and QR codes.' },
     tips: { title: 'Tips', subtitle: 'Every tip, before and after fees.' },
     songs: { title: 'Songs', subtitle: `What your ${terms.audience} ask for, and the songs they can pick from.` },
-    monitor: { title: 'Live', subtitle: 'Tips and song requests as they come in.' }
+    monitor: { title: 'Live', subtitle: 'Tips and song requests as they come in.' },
+    introduce: terms.performer
+      ? { title: 'Introduce Tipwave', subtitle: 'A few words to help your audience tip, request songs, and join the moment.' }
+      : { title: 'Display your Tipwave QR code', subtitle: 'Make it easy for customers to show their appreciation.' }
   }
 
   const deviceList = stats.devices ?? []
@@ -1329,10 +1343,10 @@ const Dashboard: React.FC = () => {
   })
   const homeData: HomeData = {
     firstName: userProfile?.firstName || userProfile?.stageName || '',
-    today: { amount: metrics ? metrics.todaysTips : stats.todayTipsReceived, count: stats.todayTipsCount },
+    today: { amount: metrics ? metrics.todaysTips : stats.todayTipsReceived, count: metrics?.todaysTipsCount ?? stats.todayTipsCount },
     month: {
       amount: metrics ? metrics.thisMonthTips : stats.thisMonthTipsReceived,
-      count: stats.thisMonthTipsCount,
+      count: metrics?.thisMonthTipsCount ?? stats.thisMonthTipsCount,
       trendPercent: metrics?.trendPercentage ?? 0,
       trendDirection: metrics?.trendDirection ?? 'up'
     },
@@ -1463,6 +1477,7 @@ const Dashboard: React.FC = () => {
       >
         <DemoBanner demoMode={demoMode} showDemo={showDemo} onToggle={handleShowDemoChange} />
         {activeTab !== 'overview' && activeTab !== 'addDevice' && (
+          <div className="print:hidden">
           <PageHeader
             title={PAGE_TITLES[activeTab]?.title || ''}
             subtitle={PAGE_TITLES[activeTab]?.subtitle}
@@ -1472,6 +1487,7 @@ const Dashboard: React.FC = () => {
               ) : undefined
             }
           />
+          </div>
         )}
         <div>
             {activeTab === 'overview' && <VenueInvites />}
@@ -1483,6 +1499,7 @@ const Dashboard: React.FC = () => {
                 onGoToDevices={() => (stats.totalDevices === 0 ? handleAddDeviceClick() : setActiveTab('devices'))}
                 onGoToTips={() => setActiveTab('tips')}
                 onGoToLive={terms.performer ? () => setShowMonitorFullscreen(true) : undefined}
+                onGoToIntroduce={terms.performer ? () => handleNavSelect('introduce') : undefined}
                 alertsSlot={<AlertsPrompt />}
                 tipLinkSlot={tipLinkCard}
                 showSlot={
@@ -1927,6 +1944,19 @@ const Dashboard: React.FC = () => {
                   </Banner>
                 )}
               </div>
+            )}
+
+            {activeTab === 'introduce' && terms.performer && <IntroduceTipwave hasDevice={stats.totalDevices > 0} />}
+            {activeTab === 'introduce' && !terms.performer && (
+              <DisplayQrCode
+                kind={terms.kind === 'team' ? 'team' : 'service'}
+                name={displayName}
+                tipLinkId={tipLinkId}
+                tipLinkUrl={stats.tipLinkUrl ?? null}
+                hasDevice={stats.devices.length > 0}
+                onOpenCard={() => setQrCardOpen(true)}
+                onFinishSetup={() => void goToStripeSetup()}
+              />
             )}
 
             {activeTab === 'songs' && terms.performer && (
