@@ -110,7 +110,7 @@ export default function PaymentSetupModal({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white shadow-lift sm:rounded-2xl">
+      <div className="max-h-[calc(var(--tw-dvh,1vh)*92)] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white shadow-lift sm:rounded-2xl">
         {/* ========== PERFORMER HERO SECTION ========== */}
         <div className="bg-gradient-to-b from-brand-50 via-brand-50 to-white px-6 pb-4 pt-6 text-center">
           <div className="flex flex-col items-center space-y-3">

@@ -248,11 +248,15 @@ html.theme-dark, html.theme-dark body { background-color: #0a1c27; color-scheme:
   .print-sign img { width: 5in; height: auto; margin: 0 auto; display: block; }
 }
 
-/* The tip page on a phone turned sideways (short landscape): a message covers the page. Hidden everywhere else. */
-.portrait-guard { display: none; }
+/* The tip page held sideways on a phone (a short landscape screen): the page is turned back by the same angle, so it looks exactly as it
+   does upright. It is the whole page (body) that turns, so a message or sheet drawn at the top of the page turns with it. Sizes written as
+   --tw-dvh (one percent of the page's height) follow the turned page's own height. Only the tip page puts these classes on <html>. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .portrait-guard {
-    display: flex; position: fixed; inset: 0; z-index: 200; align-items: center; justify-content: center; padding: 1.5rem;
-    background: linear-gradient(160deg, #0a2533, #0d4254 60%, #0f3447); color: #FFFFFF;
+  html.tw-lock-ccw, html.tw-lock-cw { --tw-dvh: calc(100dvw / 100); overflow: hidden; }
+  html.tw-lock-ccw body, html.tw-lock-cw body {
+    position: fixed; top: 0; left: 0; margin: 0; overflow: hidden;
+    width: 100dvh; height: 100dvw; transform-origin: 0 0;
   }
+  html.tw-lock-ccw body { transform: translateY(100dvh) rotate(-90deg); }
+  html.tw-lock-cw body { transform: translateX(100dvw) rotate(90deg); }
 }
