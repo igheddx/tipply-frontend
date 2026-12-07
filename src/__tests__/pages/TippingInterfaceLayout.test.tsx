@@ -46,8 +46,8 @@ describe('the tip page layout', () => {
     setScreen(844, 390, false) // a phone in landscape
     open()
 
-    expect(await screen.findByText('Portrait mode only')).toBeInTheDocument()
-    expect(screen.getByText(/turn your phone upright/i)).toBeInTheDocument()
+    expect(await screen.findByText('Please rotate back to portrait')).toBeInTheDocument()
+    expect(screen.getByText(/hold your phone upright/i)).toBeInTheDocument()
     await new Promise(r => setTimeout(r, 200))
     expect(screen.queryByRole('button', { name: 'Tip $5' })).toBeNull()
     expect(screen.queryByText('Tip Dave')).toBeNull()
@@ -59,7 +59,7 @@ describe('the tip page layout', () => {
 
     await screen.findByRole('button', { name: 'Tip $5' })
     await waitFor(() => expect(container.querySelector('.max-w-\\[480px\\]')).not.toBeNull())
-    expect(screen.queryByText('Portrait mode only')).toBeNull()
+    expect(screen.queryByText('Please rotate back to portrait')).toBeNull()
   })
 
   it('the real tip page has no TEST strip and leaves no gap at the top', async () => {
@@ -77,6 +77,6 @@ describe('the tip page layout', () => {
     open()
 
     expect(await screen.findByText('Open this on your phone')).toBeInTheDocument()
-    expect(screen.queryByText('Portrait mode only')).toBeNull()
+    expect(screen.queryByText('Please rotate back to portrait')).toBeNull()
   })
 })

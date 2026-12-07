@@ -24,8 +24,8 @@ export function PortraitGuard() {
             <path d="M10.5 18.5h3" stroke="#FF8FBB" />
           </svg>
         </span>
-        <p className="mt-4 text-xl font-bold">Turn your phone upright</p>
-        <p className="mt-1 text-base text-white/90">The tipping page works best held upright.</p>
+        <p className="mt-4 text-xl font-bold">Please rotate back to portrait</p>
+        <p className="mt-1 text-base text-white/90">Hold your phone upright to use Tipwave.</p>
       </div>
     </div>
   )

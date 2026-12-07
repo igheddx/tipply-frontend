@@ -46,7 +46,7 @@ function App() {
           {/* An admin's test of a performer's tip page (lights and sound only). Needs an admin sign-in; reached from Admin → Insights. */}
           {/* An admin watching a performer's Live screen, view only. Needs an admin sign-in; reached from Admin → Insights. */}
           <Route path="/admin/watch-live/:profileId" element={<ProtectedRoute requiredRole="root_admin"><AdminWatchLivePage /></ProtectedRoute>} />
-          <Route path="/admin/test-tip/:deviceId" element={<ProtectedRoute requiredRole="root_admin"><TippingInterface testMode /></ProtectedRoute>} />
+          <Route path="/admin/test-tip/:deviceId" element={<ProtectedRoute requiredRole="root_admin"><PortraitGuard /><TippingInterface testMode /></ProtectedRoute>} />
           <Route path="/device-setup" element={<DeviceWifiSetup />} />
           <Route path="/stripe-return" element={<StripeReturn />} />
           <Route path="/kyc-return" element={<KYCReturn />} />

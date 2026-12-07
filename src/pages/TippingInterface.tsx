@@ -1166,8 +1166,8 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   // (A wide desktop window is not a turned phone; it gets the "open this on your phone" screen further down.)
   if (!isPortrait && !testMode && window.innerWidth <= 1024) {
     return (
-      <InfoScreen icon="refresh" title="Portrait mode only">
-        Please turn your phone upright to keep tipping.
+      <InfoScreen icon="refresh" title="Please rotate back to portrait">
+        Hold your phone upright to use Tipwave.
       </InfoScreen>
     )
   }

@@ -8,9 +8,9 @@ import { join } from 'node:path'
 afterEach(() => vi.restoreAllMocks())
 
 describe('the tip page turned sideways', () => {
-  it('has a message asking for the phone to be held upright', () => {
+  it('has a message asking for the phone to be rotated back to portrait', () => {
     render(<PortraitGuard />)
-    expect(screen.getByRole('status')).toHaveTextContent('Turn your phone upright')
+    expect(screen.getByRole('status')).toHaveTextContent('Please rotate back to portrait')
   })
 
   it('asks the browser to lock upright where it allows, and carries on quietly where it does not', () => {
