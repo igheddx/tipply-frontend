@@ -39,6 +39,8 @@ interface DeviceInfo {
   bio?: string
   collectingFor?: CollectingFor
   songCount?: number
+  /** Guests may type a song that is not on the list (the performer's choice) */
+  allowCustomRequests?: boolean
   ownerId: string
   stripeAccountId?: string
   isAllowSongRequest?: boolean
@@ -147,7 +149,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   
   // Song request state
   const [showSongSearch, setShowSongSearch] = useState(false)
-  const [selectedSong, setSelectedSong] = useState<{id: string, title: string, artist: string} | null>(null)
+  const [selectedSong, setSelectedSong] = useState<{id: string, title: string, artist: string, custom?: boolean} | null>(null)
   const [songRequestName, setSongRequestName] = useState('')
   const [songRequestNote, setSongRequestNote] = useState('')
   // The amount just tapped while the song question is showing (only when the performer asks about a song first)
@@ -411,6 +413,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
           bio: device.bio,
           collectingFor: toCollectingFor(device.collectingFor),
           songCount: device.songCount,
+          allowCustomRequests: !!device.allowCustomRequests,
           ownerId: device.id, // Using device.id since profileId is not exposed in public endpoint
           stripeAccountId: '', // Not exposed in public endpoint
           isAllowSongRequest: device.isAllowSongRequest,
@@ -797,14 +800,14 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
     void runConfetti()
   }
 
-  const handleTipClick = (amount: number, opts?: { cardJustSaved?: boolean; skipSongPrompt?: boolean; song?: { id: string; title: string; artist: string; requestorName?: string; note?: string } }) => {
+  const handleTipClick = (amount: number, opts?: { cardJustSaved?: boolean; skipSongPrompt?: boolean; song?: { id: string; title: string; artist: string; requestorName?: string; note?: string; custom?: boolean } }) => {
     // Tapping anything else quietly closes a question that is showing
     feedback.dismissNow()
     if (isDebouncing) return
     // A performer who likes to ask: tapping an amount first asks whether to request a song. Not asked when a song was already chosen
     // with the "Request a song" button, when the question was already answered, or when there is nothing to pick from.
     if (
-      deviceInfo?.askForSongFirst && !!userId && !!deviceInfo.isAllowSongRequest && (deviceInfo.songCount ?? 1) > 0 &&
+      deviceInfo?.askForSongFirst && !!userId && !!deviceInfo.isAllowSongRequest && ((deviceInfo.songCount ?? 1) > 0 || !!deviceInfo.allowCustomRequests) &&
       !selectedSong && !opts?.song && !opts?.skipSongPrompt && !opts?.cardJustSaved
     ) {
       feedback.dismissNow()
@@ -858,6 +861,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
         id: songForTip.id,
         title: songForTip.title,
         artist: songForTip.artist,
+        ...('custom' in songForTip && songForTip.custom ? { custom: true } : {}),
         ...(trimmedName ? { requestorName: trimmedName } : {}),
         ...(trimmedNote ? { note: trimmedNote } : {})
       }
@@ -977,11 +981,12 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
 
   const processTipWithSong = async (
     amount: number,
-    selectedSongSnapshot: { id: string; title: string; artist: string; requestorName?: string; note?: string }
+    selectedSongSnapshot: { id: string; title: string; artist: string; requestorName?: string; note?: string; custom?: boolean }
   ) => {
     logger.log('🎵 [processTipWithSong] Starting, selectedSong:', selectedSongSnapshot)
     if (testMode) {
-      const sent = await sendTestTip(amount, selectedSongSnapshot)
+      // A test tip has no catalog song to attach a typed request to, so it goes as a plain test tip
+      const sent = await sendTestTip(amount, selectedSongSnapshot.custom ? undefined : selectedSongSnapshot)
       if (sent && selectedSong?.id === selectedSongSnapshot.id) {
         setSelectedSong(null)
         setShowSongSearch(false)
@@ -1009,14 +1014,16 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
         stripeCustomerId: stripeCustomerId || undefined,
         ...(deviceInfo?.isVenueDevice && deviceInfo.sessionId ? { expectedSessionId: deviceInfo.sessionId } : {}),
         // Include song request fields if song is selected
+        ...(selectedSongSnapshot && (selectedSongSnapshot.custom
+          ? { customSongText: selectedSongSnapshot.artist ? `${selectedSongSnapshot.title} - ${selectedSongSnapshot.artist}` : selectedSongSnapshot.title }
+          : { songId: selectedSongSnapshot.id })),
         ...(selectedSongSnapshot && {
-          songId: selectedSongSnapshot.id,
           ...(selectedSongSnapshot.requestorName ? { requestorName: selectedSongSnapshot.requestorName } : {}),
           ...(selectedSongSnapshot.note ? { note: selectedSongSnapshot.note } : {})
         })
       }
       logger.log('🎰 SUBMITTING TIP PAYLOAD TO BACKEND (Cards Mode):', tipPayload)
-      logger.log('🎵 [processTipWithSong] songId in payload:', tipPayload.songId, 'selectedSong.id was:', selectedSongSnapshot?.id)
+      logger.log('🎵 [processTipWithSong] song in payload:', 'songId' in tipPayload ? tipPayload.songId : 'typed', 'selectedSong.id was:', selectedSongSnapshot?.id)
 
       // Submit tip
       const response = await apiService.submitTip(tipPayload)
@@ -1073,7 +1080,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
 
   const handleSongPick = (song: PickedSong) => {
     songPickerUsed.current = true
-    setSelectedSong({ id: song.id, title: song.title, artist: song.artist })
+    setSelectedSong({ id: song.id, title: song.title, artist: song.artist, ...(song.custom ? { custom: true } : {}) })
     setSongRequestName(song.requestorName ?? '')
     setSongRequestNote(song.note ?? '')
     setShowSongSearch(false)
@@ -1286,6 +1293,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
       <SongPickerSheet
         open={showSongSearch}
         deviceUuid={deviceInfo?.uuid || ''}
+        allowCustom={!!deviceInfo?.allowCustomRequests}
         current={selectedSong ? { ...selectedSong, requestorName: songRequestName, note: songRequestNote } : null}
         onClose={handleCloseSongPicker}
         onPick={handleSongPick}

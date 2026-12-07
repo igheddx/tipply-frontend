@@ -453,6 +453,8 @@ class ApiService {
     stripeCustomerId?: string
     simulationBypassSecurity?: boolean
     songId?: string
+    /** A song the guest typed because it is not on the list (sent instead of songId) */
+    customSongText?: string
     requestorName?: string
     note?: string
     expectedSessionId?: string
