@@ -42,14 +42,15 @@ const open = () =>
   )
 
 describe('the tip page layout', () => {
-  it('a phone turned sideways still gets the same tip page (the page is turned back, never replaced by a message)', async () => {
+  it('a phone turned sideways gets a plain screen asking to turn it upright, and no tip page behind it', async () => {
     setScreen(844, 390, false) // a phone in landscape
     open()
 
-    await screen.findByRole('button', { name: 'Tip $5' })
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Tip $5' })).toBeInTheDocument())
-    expect(screen.queryByText('Portrait mode only')).toBeNull()
-    expect(screen.queryByText('Open this on your phone')).toBeNull() // a sideways phone is wider than 768 px but is still a phone
+    expect(await screen.findByText('Portrait mode only')).toBeInTheDocument()
+    expect(screen.getByText(/turn your phone upright/i)).toBeInTheDocument()
+    await new Promise(r => setTimeout(r, 200))
+    expect(screen.queryByRole('button', { name: 'Tip $5' })).toBeNull()
+    expect(screen.queryByText('Tip Dave')).toBeNull()
   })
 
   it('upright, the tip page shows in a phone-width column even in a wide window', async () => {
