@@ -28,6 +28,8 @@ interface SongRequest {
   playedMinutesAgo?: number | null
   // Made from an admin's test tip: no money, shown marked TEST, never counted
   isTest?: boolean
+  // The guest typed this song because it was not on the list
+  guestTyped?: boolean
   // The individual tips behind this request, so a refund can be asked for one of them
   items?: RequestItem[]
 }
@@ -545,16 +547,25 @@ const SongRequestMonitor: React.FC<SongRequestMonitorProps> = ({
       </div>
     ) : null
 
-  const TipBadge = ({ r }: { r: SongRequest }) => r.isTest ? (
-    <span className={`inline-flex items-center rounded-full bg-amber-400 px-3 py-1 font-extrabold text-black ${size.chip}`} title="A test from the Tipwave team: no money was sent">
-      TEST · $0.00
-      {r.requestCount > 1 && <span className="ml-2 font-semibold">· {r.requestCount} requests</span>}
-    </span>
-  ) : (
-    <span className={`inline-flex items-center rounded-full bg-accent-500 px-3 py-1 font-bold text-white ${size.chip}`}>
-      ${r.totalTipAmount.toFixed(2)}
-      {r.requestCount > 1 && <span className="ml-2 font-semibold text-white/85">· {r.requestCount} requests</span>}
-    </span>
+  const TipBadge = ({ r }: { r: SongRequest }) => (
+    <>
+      {r.isTest ? (
+        <span className={`inline-flex items-center rounded-full bg-amber-400 px-3 py-1 font-extrabold text-black ${size.chip}`} title="A test from the Tipwave team: no money was sent">
+          TEST · $0.00
+          {r.requestCount > 1 && <span className="ml-2 font-semibold">· {r.requestCount} requests</span>}
+        </span>
+      ) : (
+        <span className={`inline-flex items-center rounded-full bg-accent-500 px-3 py-1 font-bold text-white ${size.chip}`}>
+          ${r.totalTipAmount.toFixed(2)}
+          {r.requestCount > 1 && <span className="ml-2 font-semibold text-white/85">· {r.requestCount} requests</span>}
+        </span>
+      )}
+      {r.guestTyped && (
+        <span className={`ml-2 inline-flex items-center rounded-full border border-brand-600 px-3 py-1 font-bold text-brand-700 ${size.chip}`} title="The guest typed this song because it is not on your list">
+          Guest typed
+        </span>
+      )}
+    </>
   )
 
   const glowColor = glow?.tipped ? '229,84,140' : '6,182,200'

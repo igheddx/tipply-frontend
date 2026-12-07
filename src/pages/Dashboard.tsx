@@ -1,6 +1,7 @@
 import logger from "../utils/logger";
 import { PortalShell, type PortalNavItem } from '../components/portal/PortalShell'
 import { HomeTab, type HomeData } from '../components/portal/HomeTab'
+import { GuestSongsSwitch } from '../components/songs/GuestSongsSwitch'
 import { BestShowBadge, BestShowCelebration } from '../components/shows/BestShow'
 import { IntroduceTipwave } from '../components/introduce/IntroduceTipwave'
 import { DisplayQrCode } from '../components/introduce/DisplayQrCode'
@@ -1964,6 +1965,7 @@ const Dashboard: React.FC = () => {
 
             {activeTab === 'songs' && terms.performer && (
               <div id="songs-section" className="space-y-6">
+                <GuestSongsSwitch />
                 <SongsSection refreshKey={updatedAt?.getTime() ?? 0}>
                   <SongManagement profileId={userProfile?.id} />
                 </SongsSection>

@@ -13,6 +13,8 @@ interface Song {
   artist: string
   // The performer marked this as one of the songs they do best
   isFavorite?: boolean
+  // A song the guest typed (not on the list): it has no id of its own
+  custom?: boolean
   // Minutes since the performer played this song, while that was within the last 90 minutes
   playedMinutesAgo?: number | null
 }
@@ -26,11 +28,15 @@ export interface PickedSong {
   artist: string
   requestorName?: string
   note?: string
+  /** The guest typed it; the tip carries the words, not a song id */
+  custom?: boolean
 }
 
 interface SongPickerSheetProps {
   open: boolean
   deviceUuid: string
+  /** Guests may type a song that is not on the list (the performer's choice) */
+  allowCustom?: boolean
   /** Pre-filled when the tipper reopens the sheet to change their request */
   current?: PickedSong | null
   onClose: () => void
@@ -103,7 +109,7 @@ const SHEET_EASE = 'cubic-bezier(0.25, 0.16, 0.2, 1)'
 const FADE_MS = 300
 const FADE_EASE = 'cubic-bezier(0.25, 0.1, 0.35, 1)'
 
-export function SongPickerSheet({ open, deviceUuid, current, onClose, onPick, askAmount = null, onSkip }: SongPickerSheetProps) {
+export function SongPickerSheet({ open, deviceUuid, allowCustom = false, current, onClose, onPick, askAmount = null, onSkip }: SongPickerSheetProps) {
   const [query, setQuery] = useState('')
   const [songs, setSongs] = useState<Song[]>([])
   const [loading, setLoading] = useState(false)
@@ -160,6 +166,8 @@ export function SongPickerSheet({ open, deviceUuid, current, onClose, onPick, as
   const favorites = songs.filter((song) => song.isFavorite)
   const others = songs.filter((song) => !song.isFavorite)
   const showSections = !query.trim() && favorites.length > 0
+  // What the guest typed, shown as its own row (two letters or more) when the performer lets guests type
+  const typedSong = query.trim().length >= 2 ? query.trim().replace(/\s+/g, ' ').slice(0, 80) : ''
 
   const confirm = () => {
     if (!chosen) return
@@ -167,6 +175,7 @@ export function SongPickerSheet({ open, deviceUuid, current, onClose, onPick, as
       id: chosen.id,
       title: chosen.songTitle,
       artist: chosen.artist,
+      ...(chosen.custom ? { custom: true } : {}),
       requestorName: name.trim() || undefined,
       note: note.trim() || undefined
     })
@@ -204,7 +213,8 @@ export function SongPickerSheet({ open, deviceUuid, current, onClose, onPick, as
               </span>
               <div className="min-w-0">
                 <div className="truncate font-bold">{chosen.songTitle}</div>
-                <div className="truncate text-sm text-ink-700">{chosen.artist}</div>
+                {chosen.artist && <div className="truncate text-sm text-ink-700">{chosen.artist}</div>}
+                {chosen.custom && <div className="truncate text-sm text-ink-700">Your own request</div>}
               </div>
             </div>
             {chosen.isFavorite && (
@@ -286,12 +296,28 @@ export function SongPickerSheet({ open, deviceUuid, current, onClose, onPick, as
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search songs or artists"
-                aria-label="Search songs or artists"
+                placeholder={allowCustom && songs.length === 0 && !query ? 'Type a song and artist' : allowCustom ? 'Search or type a song' : 'Search songs or artists'}
+                aria-label={allowCustom ? 'Search or type a song' : 'Search songs or artists'}
                 className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-500"
               />
             </div>
             <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
+              {allowCustom && typedSong && (
+                <li className="py-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setChosen({ id: '', songTitle: typedSong, artist: '', custom: true })}
+                    data-custom="true"
+                    className="flex w-full items-center gap-3 rounded-xl border border-dashed border-brand-600 px-3 py-3 text-left active:bg-slate-50"
+                  >
+                    <BrandIcon name="plus" size={18} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-bold">Request “{typedSong}”</span>
+                      <span className="block text-sm text-ink-700">Not on the list? Send it as your own request.</span>
+                    </span>
+                  </button>
+                </li>
+              )}
               {showSections && (
                 <li className="px-1 pb-1 pt-2">
                   <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-700">
@@ -317,7 +343,9 @@ export function SongPickerSheet({ open, deviceUuid, current, onClose, onPick, as
               )}
               {!loading && songs.length === 0 && (
                 <li className="px-2 py-10 text-center text-sm text-ink-700">
-                  {query.trim() ? `No songs match “${query.trim()}”.` : 'This performer has not added any songs yet. You can still send a tip.'}
+                  {query.trim()
+                    ? allowCustom ? 'No songs on the list match.' : `No songs match “${query.trim()}”.`
+                    : allowCustom ? 'Type the song you would like to hear.' : 'This performer has not added any songs yet. You can still send a tip.'}
                   {query.trim() && (
                     <button type="button" onClick={() => setQuery('')} className="mt-2 block w-full font-semibold text-brand-700">
                       Show all songs

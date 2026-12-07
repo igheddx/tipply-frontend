@@ -183,4 +183,52 @@ describe('SongPickerSheet', () => {
       expect(screen.queryByText(/One of the songs they do best/)).toBeNull()
     })
   })
+
+  describe('a song the guest types', () => {
+    it('offers no typed row unless the performer allows it', async () => {
+      render(<SongPickerSheet open deviceUuid="dev-1" onClose={() => {}} onPick={() => {}} />)
+      await screen.findByText('Blinding Lights')
+      respondWith([])
+      fireEvent.change(screen.getByLabelText('Search songs or artists'), { target: { value: 'Sweet Caroline' } })
+      await screen.findByText('No songs match “Sweet Caroline”.')
+      expect(document.querySelector('[data-custom="true"]')).toBeNull()
+    })
+
+    it('shows one row for what was typed, sends it as the guest\'s own request, and keeps the same next steps', async () => {
+      respondWith([])
+      const onPick = vi.fn()
+      render(<SongPickerSheet open deviceUuid="dev-1" allowCustom onClose={() => {}} onPick={onPick} />)
+
+      const box = await screen.findByLabelText('Search or type a song')
+      expect(box).toHaveAttribute('placeholder', 'Type a song and artist')
+      fireEvent.change(box, { target: { value: 'Sweet Caroline - Neil Diamond' } })
+
+      fireEvent.click(await screen.findByText('Request “Sweet Caroline - Neil Diamond”'))
+      expect(screen.getByText('Your own request')).toBeInTheDocument()
+      expect(screen.getByText(/Next, choose a tip amount/)).toBeInTheDocument() // the same step as any chosen song
+      fireEvent.click(screen.getByRole('button', { name: /Choose a tip amount/ }))
+
+      expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: '', title: 'Sweet Caroline - Neil Diamond', artist: '', custom: true }))
+    })
+
+    it('waits for two letters and trims the words to 80 characters', async () => {
+      respondWith([])
+      render(<SongPickerSheet open deviceUuid="dev-1" allowCustom onClose={() => {}} onPick={() => {}} />)
+      const box = await screen.findByLabelText('Search or type a song')
+      fireEvent.change(box, { target: { value: 'a' } })
+      expect(document.querySelector('[data-custom="true"]')).toBeNull()
+      fireEvent.change(box, { target: { value: 'x'.repeat(120) } })
+      await waitFor(() => expect(document.querySelector('[data-custom="true"]')).not.toBeNull())
+      expect(document.querySelector('[data-custom="true"]')!.textContent).toContain('x'.repeat(80) + '”')
+      expect(document.querySelector('[data-custom="true"]')!.textContent).not.toContain('x'.repeat(81))
+    })
+
+    it('still lists the matching songs from the performer\'s list next to the typed row', async () => {
+      render(<SongPickerSheet open deviceUuid="dev-1" allowCustom onClose={() => {}} onPick={() => {}} />)
+      await screen.findByText('Blinding Lights')
+      fireEvent.change(screen.getByLabelText('Search or type a song'), { target: { value: 'Blinding' } })
+      expect(await screen.findByText('Request “Blinding”')).toBeInTheDocument()
+      expect(screen.getByText('Blinding Lights')).toBeInTheDocument()
+    })
+  })
 })

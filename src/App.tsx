@@ -1,4 +1,5 @@
 import { Suspense, lazy } from 'react'
+import { PortraitGuard } from './components/tip/PortraitGuard'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -41,7 +42,7 @@ function App() {
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/add-device" element={<ProtectedRoute><DeviceRegistration /></ProtectedRoute>} />
           <Route path="/manage-devices" element={<ProtectedRoute><ManageDevices /></ProtectedRoute>} />
-          <Route path="/tip/:deviceId" element={<TippingInterface />} />
+          <Route path="/tip/:deviceId" element={<><PortraitGuard /><TippingInterface /></>} />
           {/* An admin's test of a performer's tip page (lights and sound only). Needs an admin sign-in; reached from Admin → Insights. */}
           {/* An admin watching a performer's Live screen, view only. Needs an admin sign-in; reached from Admin → Insights. */}
           <Route path="/admin/watch-live/:profileId" element={<ProtectedRoute requiredRole="root_admin"><AdminWatchLivePage /></ProtectedRoute>} />
