@@ -194,8 +194,8 @@ export function SongPickerSheet({ open, deviceUuid, allowCustom = false, current
         aria-label="Pick a song"
         className="flex w-full max-w-[480px] flex-col rounded-t-[22px] bg-white text-ink-900 shadow-2xl"
         style={{
-          maxHeight: '85dvh',
-          height: chosen ? 'auto' : '85dvh',
+          maxHeight: 'calc(var(--tw-dvh, 1dvh) * 85)',
+          height: chosen ? 'auto' : 'calc(var(--tw-dvh, 1dvh) * 85)',
           paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.75rem)',
           transform: shown ? 'translateY(0)' : 'translateY(100%)',
           transition: `transform ${SHEET_MS}ms ${SHEET_EASE}`,
