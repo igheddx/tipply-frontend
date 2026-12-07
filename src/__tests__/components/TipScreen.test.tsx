@@ -222,7 +222,7 @@ describe('formatting', () => {
 
   it('tints the bottom bar while a question shows, and puts the usual look back after', () => {
     const { container, rerender } = render(<TipScreen {...base} />)
-    const bar = () => container.querySelector('div[style*="* 5.2"]') as HTMLElement
+    const bar = () => container.querySelector('div[style*="max(2.5rem, 5.2dvh)"]') as HTMLElement
     expect(bar().style.background).toContain('rgba(8, 12, 40')
 
     rerender(<TipScreen {...base} bottomBarOverride={<span>Question</span>} />)
