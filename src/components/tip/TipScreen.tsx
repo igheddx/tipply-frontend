@@ -181,7 +181,7 @@ export function TipScreen({
       data-top-offset={topOffset || undefined}
       className="fixed inset-0 overflow-hidden text-white"
       style={{
-        height: 'calc(var(--tw-dvh, 1dvh) * 100)',
+        height: '100dvh',
         paddingTop: `calc(env(safe-area-inset-top) + 0.75rem${topOffset ? ` + ${topOffset}` : ''})`,
         paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)',
         // The top and bottom edges are plain #0a2533 and #0f3447, the same colors the phone's bars are given,
@@ -246,7 +246,7 @@ export function TipScreen({
             <div
               role="dialog"
               aria-label={performerName ? `About ${performerName}` : 'About'}
-              className="absolute inset-x-0 top-full z-50 mt-2 max-h-[calc(var(--tw-dvh,1dvh)*40)] overflow-y-auto whitespace-pre-line break-words rounded-2xl border border-white/25 bg-[#0f3447]/95 p-4 text-sm leading-relaxed text-white shadow-2xl backdrop-blur"
+              className="absolute inset-x-0 top-full z-50 mt-2 max-h-[40dvh] overflow-y-auto whitespace-pre-line break-words rounded-2xl border border-white/25 bg-[#0f3447]/95 p-4 text-sm leading-relaxed text-white shadow-2xl backdrop-blur"
             >
               {bio}
             </div>
@@ -301,7 +301,7 @@ export function TipScreen({
             type="button"
             onClick={onOpenSongPicker}
             className="flex flex-none items-center justify-center gap-2 rounded-[14px] border border-white/20 bg-white/10 text-[15px] font-bold active:bg-white/20"
-            style={{ height: 'max(2.5rem, calc(var(--tw-dvh, 1dvh) * 5.4))' }}
+            style={{ height: 'max(2.5rem, 5.4dvh)' }}
           >
             <BrandIcon name="music" size={20} tone="brand" />
             Request a song
@@ -309,7 +309,7 @@ export function TipScreen({
         )
       )}
 
-      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-x-2.5 gap-y-[calc(var(--tw-dvh,1dvh)*1.6)]">
+      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-x-2.5 gap-y-[1.6dvh]">
         {amounts.map((amount, index) => {
           const style = AMOUNT_STYLES[index % AMOUNT_STYLES.length]
           const sent = sentAmount === amount
@@ -325,7 +325,7 @@ export function TipScreen({
               } ${selectedSong && ready ? 'tile-hint' : ''}`}
               style={{
                 ...(ready ? style : { background: 'rgba(255,255,255,0.12)', color: 'transparent' }),
-                fontSize: 'clamp(1.6rem, calc(var(--tw-dvh, 1dvh) * 7), 2.75rem)'
+                fontSize: 'clamp(1.6rem, 7dvh, 2.75rem)'
               }}
             >
               {sent ? (
@@ -337,7 +337,7 @@ export function TipScreen({
                 <>
                   {formatMoney(amount)}
                   {selectedSong && ready && (
-                    <span className="mt-0.5 text-xs font-bold uppercase tracking-wider" style={{ fontSize: 'clamp(0.75rem, calc(var(--tw-dvh, 1dvh) * 1.8), 0.875rem)' }}>
+                    <span className="mt-0.5 text-xs font-bold uppercase tracking-wider" style={{ fontSize: 'clamp(0.75rem, 1.8dvh, 0.875rem)' }}>
                       Send request
                     </span>
                   )}
@@ -351,7 +351,7 @@ export function TipScreen({
       <div
         className="flex flex-none items-center justify-between gap-3 rounded-[14px] border border-white/10 px-3.5"
         style={{
-          height: 'max(2.5rem, calc(var(--tw-dvh, 1dvh) * 5.2))',
+          height: 'max(2.5rem, 5.2dvh)',
           // While a question is showing, the bar takes a soft brand-teal tint so it is noticed, then returns to normal
           background: bottomBarOverride ? 'rgba(6,182,200,0.34)' : 'rgba(8,12,40,0.55)',
           borderColor: bottomBarOverride ? 'rgba(141,216,227,0.55)' : undefined

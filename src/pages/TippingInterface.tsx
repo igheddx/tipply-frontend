@@ -82,7 +82,7 @@ function InfoScreen({
   return (
     <div
       className="fixed inset-0 flex items-center justify-center p-6 text-white"
-      style={{ height: 'calc(var(--tw-dvh, 1dvh) * 100)', background: tipGradient(palette) }}
+      style={{ height: '100dvh', background: tipGradient(palette) }}
     >
       {palette.test && <TestSiteStrip className="absolute right-4 top-4" />}
       <div className="w-full max-w-sm rounded-3xl border border-white/20 bg-white/10 p-8 text-center backdrop-blur-md">
@@ -145,6 +145,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   const songPickerUsed = useRef(false)
   const [savedCard, setSavedCard] = useState<{ brand?: string; last4?: string } | null>(null)
   const [isMobile, setIsMobile] = useState(false)
+  const [isPortrait, setIsPortrait] = useState(true)
   
   // Song request state
   const [showSongSearch, setShowSongSearch] = useState(false)
@@ -176,8 +177,7 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   // Check if device is mobile
   useEffect(() => {
     const checkMobile = () => {
-      // A phone turned sideways is wider than 768 px but never taller than 500, so it is still a phone
-      const mobile = window.innerWidth <= 768 || window.innerHeight <= 500
+      const mobile = window.innerWidth <= 768
       setIsMobile(mobile)
     }
     
@@ -186,7 +186,59 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
-  // Held sideways, the page keeps its upright look: <PortraitLock> (in the route) turns it back, so nothing here reacts to rotation
+  // Lock UI to portrait for both iOS and Android
+  useEffect(() => {
+    // Attempt to lock orientation using Screen Orientation API (primary method)
+    const lockOrientation = async () => {
+      try {
+        const screenOrientation = screen.orientation as any
+        if (screenOrientation && screenOrientation.lock) {
+          await screenOrientation.lock('portrait-primary').catch((error: Error) => {
+            logger.warn('Failed to lock to portrait-primary, trying portrait:', error)
+            // Fallback to generic portrait if portrait-primary fails
+            return screenOrientation.lock('portrait')
+          })
+          logger.log('✅ Screen orientation locked to portrait')
+        }
+      } catch (error) {
+        logger.log('📱 Screen Orientation API not available, using CSS fallback:', error)
+      }
+    }
+
+    // Lock orientation on component mount
+    lockOrientation()
+
+    const updateOrientation = () => {
+      const portrait = window.matchMedia('(orientation: portrait)').matches || window.innerHeight >= window.innerWidth
+      setIsPortrait(portrait)
+    }
+
+    updateOrientation()
+
+    const mq = window.matchMedia('(orientation: portrait)')
+    const handler = () => updateOrientation()
+
+    mq.addEventListener('change', handler)
+    window.addEventListener('resize', handler)
+    window.addEventListener('orientationchange', handler)
+
+    return () => {
+      mq.removeEventListener('change', handler)
+      window.removeEventListener('resize', handler)
+      window.removeEventListener('orientationchange', handler)
+      
+      // Unlock orientation when component unmounts (cleanup)
+      try {
+        const screenOrientation = screen.orientation as any
+        if (screenOrientation && screenOrientation.unlock) {
+          screenOrientation.unlock()
+          logger.log('🔓 Screen orientation unlocked on component unmount')
+        }
+      } catch (error) {
+        logger.log('Could not unlock orientation:', error)
+      }
+    }
+  }, [])
 
   // Initialize user
   useEffect(() => {
@@ -1110,6 +1162,16 @@ const TippingInterface: React.FC<TippingInterfaceProps> = ({ testMode = false })
   )
 
   // While the performer loads, show the real layout with placeholders so nothing jumps
+  // A phone turned sideways gets a plain, solid screen: never the tip page stretched out behind a see-through message.
+  // (A wide desktop window is not a turned phone; it gets the "open this on your phone" screen further down.)
+  if (!isPortrait && !testMode && window.innerWidth <= 1024) {
+    return (
+      <InfoScreen icon="refresh" title="Please rotate back to portrait">
+        Hold your phone upright to use Tipwave.
+      </InfoScreen>
+    )
+  }
+
   if (checkingPaymentMethods) {
     return (
       <TipScreen
