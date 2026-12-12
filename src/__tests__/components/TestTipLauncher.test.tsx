@@ -10,6 +10,13 @@ describe('TestTipLauncher', () => {
     expect(onLaunch).toHaveBeenCalledWith('d1')
   })
 
+  it('opens the test page by hardware id when it has one, so a row id that matches another account\'s tip link cannot send it to that account', () => {
+    const onLaunch = vi.fn()
+    render(<TestTipLauncher performerName="Danny" devices={[{ id: 'row-id', uuid: 'hardware-id' }]} onLaunch={onLaunch} />)
+    fireEvent.click(screen.getByRole('button', { name: /Launch test tip page/ }))
+    expect(onLaunch).toHaveBeenCalledWith('hardware-id')
+  })
+
   it('has a button for each device, named, when there are several', () => {
     const onLaunch = vi.fn()
     render(<TestTipLauncher performerName="Dave" devices={[{ id: 'd1', nickname: 'Stage' }, { id: 'd2', serialNumber: 'SN9' }]} onLaunch={onLaunch} />)
