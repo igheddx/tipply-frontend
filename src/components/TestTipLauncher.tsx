@@ -4,6 +4,8 @@ import { accountTerms } from '../utils/accountTerms'
 
 export interface LaunchableDevice {
   id: string
+  /** Hardware id. Preferred for the test page: a device's row id can equal another account's permanent tip link id (a device handed to a new owner), and the link wins. */
+  uuid?: string
   nickname?: string
   serialNumber?: string
   isDeleted?: boolean
@@ -58,7 +60,7 @@ const TestTipLauncher: React.FC<TestTipLauncherProps> = ({ performerName, perfor
       ) : (
         <div className="mt-3 flex flex-wrap gap-2">
           {live.map((device, i) => (
-            <Button key={device.id} variant="secondary" icon="qr" onClick={() => onLaunch(device.id)}>
+            <Button key={device.id} variant="secondary" icon="qr" onClick={() => onLaunch(device.uuid || device.id)}>
               {live.length === 1 ? 'Launch test tip page' : `Launch test: ${label(device, i)}`}
             </Button>
           ))}

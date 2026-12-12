@@ -15,6 +15,7 @@ import { TipwavePulse } from './ui/TipwavePulse'
 
 interface PerformerDevice {
   id: string
+  uuid?: string
   serialNumber?: string
   nickname?: string
   isDeleted: boolean
