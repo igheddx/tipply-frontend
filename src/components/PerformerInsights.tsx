@@ -7,7 +7,7 @@ import logger from '../utils/logger'
 import { Button, Modal, Switch, useFeedback } from './ui'
 import { API_BASE_URL } from '../utils/config'
 import apiService from '../services/api'
-import { DEFAULT_TIP_AMOUNTS, LIGHT_EFFECTS, SOUND_OPTIONS, VOLUME_OPTIONS, DEFAULT_SOUND_ID, DEFAULT_SOUND_VOLUME, normalizeEffectConfig, remapEffectConfigByPosition, effectForAmount, buildEffectConfig } from '../utils/deviceConfig'
+import { DEFAULT_TIP_AMOUNTS, DEVICE_MODELS, clampEffect, lightEffectsFor, hasSoundChoice, normalizeModel, SOUND_OPTIONS, VOLUME_OPTIONS, DEFAULT_SOUND_ID, DEFAULT_SOUND_VOLUME, normalizeEffectConfig, remapEffectConfigByPosition, effectForAmount, buildEffectConfig } from '../utils/deviceConfig'
 import TipAmountsEditor from './TipAmountsEditor'
 import PayoutsCard, { type PayoutSummary } from './PayoutsCard'
 import TestTipLauncher from './TestTipLauncher'
@@ -25,6 +25,8 @@ interface PerformerDevice {
   soundId?: number
   soundVolume?: string
   effectConfiguration?: string
+  /** "prototype1" or "prototype3" */
+  model?: string
 }
 
 interface PerformerSearchResult {
@@ -884,6 +886,7 @@ const DeviceConfigModal: React.FC<{
   onSave: () => void
 }> = ({ device, tipAmounts, onClose, onSave }) => {
   const { toast } = useFeedback()
+  const [model, setModel] = useState(normalizeModel(device.model))
   const [isSoundEnabled, setIsSoundEnabled] = useState(device.isSoundEnabled || false)
   const [isRandomEffect, setIsRandomEffect] = useState(device.isRandomLightEffect || false)
   const [soundId, setSoundId] = useState(device.soundId ?? DEFAULT_SOUND_ID)
@@ -905,6 +908,14 @@ const DeviceConfigModal: React.FC<{
     try {
       console.log('[Config] Starting save...', { deviceId: device.id, isSoundEnabled, isRandomEffect })
       const token = localStorage.getItem('token')
+      // A changed model is saved first: the server fits the lights to it, and the settings below are checked against the new model
+      if (model !== normalizeModel(device.model)) {
+        const modelResult = await apiService.post(`/api/admin/devices/${device.id}/model`, { model })
+        if (modelResult.error) {
+          toast('Could not change the device model', 'error')
+          return
+        }
+      }
       const requestBody = {
         isSoundEnabled,
         isRandomLightEffect: isRandomEffect,
@@ -967,12 +978,33 @@ const DeviceConfigModal: React.FC<{
       }
     >
         <div className="space-y-6">
+          {/* What kind of unit this is: decides which lights and sounds it can play */}
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm font-medium text-ink-700">Device model</span>
+            <select
+              value={model}
+              onChange={(e) => setModel(normalizeModel(e.target.value))}
+              disabled={isSaving}
+              aria-label="Device model"
+              className="px-3 py-1.5 border border-slate-300 rounded-md text-sm focus:ring-2 focus:ring-brand-600 focus:border-transparent disabled:bg-slate-100 disabled:cursor-not-allowed"
+            >
+              {DEVICE_MODELS.map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Sound Toggle */}
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-ink-700">Sound Enabled</span>
             <Switch checked={isSoundEnabled} disabled={isSaving} label="Sound enabled" onChange={() => setIsSoundEnabled(!isSoundEnabled)} />
           </div>
 
+          {/* A Prototype 1 has one fixed sound, so there is no sound or volume to choose */}
+          {hasSoundChoice(model) && (
+            <>
           {/* Sound Selection (Prototype3) */}
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-ink-700">Sound</span>
@@ -1002,6 +1034,8 @@ const DeviceConfigModal: React.FC<{
               ))}
             </select>
           </div>
+            </>
+          )}
 
           {/* Random Light Effect Toggle */}
           <div className="flex items-center justify-between">
@@ -1017,14 +1051,14 @@ const DeviceConfigModal: React.FC<{
                 <div key={amount} className="flex items-center justify-between">
                   <span className="text-sm text-ink-500 font-medium">${amount}</span>
                   <select
-                    value={effectForAmount(effectConfig, amount)}
+                    value={clampEffect(model, effectForAmount(effectConfig, amount))}
                     onChange={(e) => {
                       setEffectConfig(prev => ({ ...prev, [amount.toString()]: e.target.value }))
                     }}
                     disabled={isSaving}
                     className="px-3 py-1.5 border border-slate-300 rounded-md text-sm focus:ring-2 focus:ring-brand-600 focus:border-transparent disabled:bg-slate-100 disabled:cursor-not-allowed"
                   >
-                    {LIGHT_EFFECTS.map(effect => (
+                    {lightEffectsFor(model).map(effect => (
                       <option key={effect.value} value={effect.value} title={effect.description}>
                         {effect.label}
                       </option>

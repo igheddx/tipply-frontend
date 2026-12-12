@@ -29,6 +29,45 @@ export const LIGHT_EFFECTS: { value: string; label: string; description: string 
 /** The description of an effect, for showing under or beside its name */
 export const lightEffectDescription = (value: string): string => LIGHT_EFFECTS.find(effect => effect.value === value)?.description ?? ''
 
+// The kinds of unit. Prototype 3 (the default, and every device that has no model) has the six lights and three sounds above.
+// Prototype 1 is the Wi-Fi unit: three lights and one fixed sound, so the six amounts share the lights in pairs.
+export type DeviceModel = 'prototype1' | 'prototype3'
+export const DEVICE_MODELS: { value: DeviceModel; label: string }[] = [
+  { value: 'prototype3', label: 'Prototype 3 (6 lights, 3 sounds)' },
+  { value: 'prototype1', label: 'Prototype 1 (3 lights, 1 sound)' },
+]
+export const normalizeModel = (model?: string | null): DeviceModel => (model === 'prototype1' ? 'prototype1' : 'prototype3')
+export const lightEffectCount = (model?: string | null): number => (normalizeModel(model) === 'prototype1' ? 3 : LIGHT_EFFECTS.length)
+/** The lights this unit can play */
+export const lightEffectsFor = (model?: string | null) => LIGHT_EFFECTS.slice(0, lightEffectCount(model))
+/** Whether the performer can choose a tone and volume (Prototype 1 has one fixed sound) */
+export const hasSoundChoice = (model?: string | null): boolean => normalizeModel(model) !== 'prototype1'
+/** An effect the unit does not have becomes its last one */
+export const clampEffect = (model: string | null | undefined, effect: string): string => {
+  const n = Number(effect.replace('effect', ''))
+  const max = lightEffectCount(model)
+  return Number.isFinite(n) && n > max ? `effect${max}` : effect
+}
+/** The default lights for these amounts on this unit: one per position, or in pairs (1,1,2,2,3,3) on a Prototype 1 */
+export const defaultEffectConfigForModel = (amounts: number[], model?: string | null): Record<string, string> =>
+  normalizeModel(model) === 'prototype1'
+    ? Object.fromEntries(amounts.map((amount, i) => [amount.toString(), `effect${Math.min(Math.floor(i / 2) + 1, 3)}`]))
+    : defaultEffectConfigFor(amounts)
+/** A saved configuration shown for this unit: never customised means its default, otherwise its choices with missing lights replaced */
+export const effectConfigForModel = (stored: string | null | undefined, amounts: number[], model?: string | null): Record<string, string> => {
+  let parsed: Record<string, string> = {}
+  try {
+    if (stored) parsed = JSON.parse(stored)
+  } catch {
+    parsed = {}
+  }
+  const normalized = normalizeEffectConfig(parsed, amounts)
+  if (normalizeModel(model) !== 'prototype1') return normalized
+  const untouched = Object.keys(parsed).length === 0 || OLD_DEFAULT_PATTERNS.some(pattern => sameMap(parsed, pattern))
+  if (untouched) return defaultEffectConfigForModel(amounts, model)
+  return Object.fromEntries(Object.entries(normalized).map(([amount, effect]) => [amount, clampEffect(model, effect)]))
+}
+
 export const SOUND_OPTIONS: { value: number; label: string }[] = [
   { value: 1, label: 'Cash Register' },
   { value: 2, label: 'Ripple' },

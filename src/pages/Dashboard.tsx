@@ -33,7 +33,7 @@ import { VenueSection } from '../components/venue/VenueSection'
 import { turnOffAlertsOnSignOut } from '../utils/pushAlerts'
 import { API_BASE_URL } from '../utils/config'
 import { setDemoModeOn, setShowDemoData, demoQuery } from '../utils/demoView'
-import { DEFAULT_TIP_AMOUNTS, TIP_AMOUNT_COUNT, SOUND_OPTIONS, VOLUME_OPTIONS, DEFAULT_SOUND_ID, DEFAULT_SOUND_VOLUME, defaultEffectConfigFor, normalizeEffectConfig, remapEffectConfigByPosition, effectForAmount, buildEffectConfig } from '../utils/deviceConfig'
+import { DEFAULT_TIP_AMOUNTS, TIP_AMOUNT_COUNT, SOUND_OPTIONS, VOLUME_OPTIONS, DEFAULT_SOUND_ID, DEFAULT_SOUND_VOLUME, defaultEffectConfigForModel, effectConfigForModel, hasSoundChoice, remapEffectConfigByPosition, effectForAmount, buildEffectConfig } from '../utils/deviceConfig'
 import TipButtonsCard from '../components/TipButtonsCard'
 import DeviceSongPromptSwitch from '../components/DeviceSongPromptSwitch'
 import { readyToPayOut } from '../utils/payouts'
@@ -108,6 +108,8 @@ interface DeviceSummary {
   soundVolume?: string
   isPaused?: boolean
   effectConfiguration?: string
+  /** "prototype1" (3 lights, 1 sound) or "prototype3" (6 lights, 3 sounds, the default) */
+  model?: string
 }
 
 interface TipSummary {
@@ -1224,13 +1226,11 @@ const Dashboard: React.FC = () => {
 
   const getEffectConfig = (device: DeviceSummary): Record<string, string> => {
     try {
-      if (device.effectConfiguration) {
-        return normalizeEffectConfig(JSON.parse(device.effectConfiguration), tipAmounts)
-      }
+      return effectConfigForModel(device.effectConfiguration, tipAmounts, device.model)
     } catch (e) {
       logger.error('❌ Error parsing effect configuration:', e, 'Raw value:', device.effectConfiguration)
     }
-    return defaultEffectConfigFor(tipAmounts)
+    return defaultEffectConfigForModel(tipAmounts, device.model)
   }
 
   const formatCurrency = (amount: number) => {
@@ -1677,6 +1677,9 @@ const Dashboard: React.FC = () => {
                                 onChange={() => saveDeviceConfig(device, { isSoundEnabled: !(device.isSoundEnabled ?? false) })}
                               />
                             </div>
+                            {/* A Prototype 1 has one fixed sound, so there is no tone or volume to choose */}
+                            {hasSoundChoice(device.model) && (
+                              <>
                             <div className="flex items-center justify-between gap-3">
                               <span className="text-sm font-medium text-ink-700">Tone</span>
                               <select
@@ -1707,6 +1710,8 @@ const Dashboard: React.FC = () => {
                                 ))}
                               </select>
                             </div>
+                              </>
+                            )}
                             <div className="flex items-center justify-between">
                               <span className="text-sm font-medium text-ink-700">Random light effect</span>
                               <Switch
@@ -1728,7 +1733,7 @@ const Dashboard: React.FC = () => {
                 {/* The tip page's six buttons: the amounts (shared by every device) and the light each one fires (per device) */}
                 <TipButtonsCard
                   amounts={tipAmounts}
-                  devices={(stats?.devices ?? []).map(d => ({ id: d.id, nickname: d.nickname }))}
+                  devices={(stats?.devices ?? []).map(d => ({ id: d.id, nickname: d.nickname, model: d.model }))}
                   lightFor={(deviceId, amount) => {
                     const device = stats?.devices.find(d => d.id === deviceId)
                     return device ? effectForAmount(getEffectConfig(device), amount) : 'effect1'
