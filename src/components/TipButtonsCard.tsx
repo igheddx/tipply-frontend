@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Card } from './ui'
 import TipAmountsEditor from './TipAmountsEditor'
-import { lightEffectsFor, lightEffectDescription } from '../utils/deviceConfig'
+import { lightEffectsFor, lightEffectDescriptionFor } from '../utils/deviceConfig'
 
 export interface TipButtonsDevice {
   id: string
@@ -86,7 +86,7 @@ const TipButtonsCard: React.FC<TipButtonsCardProps> = ({ amounts, devices, light
             )}
            </div>
            {/* What the chosen light does, so the name is never a guess */}
-           {current && <p className="mt-1.5 pl-10 text-xs text-ink-500">{lightEffectDescription(lightFor(current.id, amount))}</p>}
+           {current && <p className="mt-1.5 pl-10 text-xs text-ink-500">{lightEffectDescriptionFor(current.model, lightFor(current.id, amount))}</p>}
           </li>
         ))}
       </ol>

@@ -22,6 +22,9 @@ describe('device models', () => {
 
   it('offers three lights on a Prototype 1 and six otherwise', () => {
     expect(lightEffectsFor('prototype1').map(e => e.value)).toEqual(['effect1', 'effect2', 'effect3'])
+    // a Prototype 1 names its three lights Flash, Swirl and Breathing; a Prototype 3 keeps its own names
+    expect(lightEffectsFor('prototype1').map(e => e.label)).toEqual(['Flash', 'Swirl', 'Breathing'])
+    expect(lightEffectsFor('prototype3')[0].label).toBe('Emerald Rise')
     expect(lightEffectsFor('prototype3')).toHaveLength(6)
     expect(lightEffectsFor(undefined)).toHaveLength(6)
   })
@@ -39,13 +42,14 @@ describe('device models', () => {
   })
 
   it('replaces a light the unit does not have with its last one', () => {
+    expect(clampEffect('prototype1', 'effect4')).toBe('effect3')
     expect(clampEffect('prototype1', 'effect5')).toBe('effect3')
     expect(clampEffect('prototype1', 'effect2')).toBe('effect2')
     expect(clampEffect('prototype3', 'effect6')).toBe('effect6')
   })
 
   it('shows the pairs for a Prototype 1 that was never customised, and fits a customised one', () => {
-    expect(effectConfigForModel(undefined, amounts, 'prototype1')['100']).toBe('effect3')
+    expect(effectConfigForModel(undefined, amounts, 'prototype1')).toEqual({ '5': 'effect1', '10': 'effect1', '15': 'effect2', '20': 'effect2', '50': 'effect3', '100': 'effect3' })
     const customised = JSON.stringify({ '5': 'effect5', '10': 'effect2', '15': 'effect2', '20': 'effect1', '50': 'effect6', '100': 'effect3' })
     expect(effectConfigForModel(customised, amounts, 'prototype1')).toEqual({ '5': 'effect3', '10': 'effect2', '15': 'effect2', '20': 'effect1', '50': 'effect3', '100': 'effect3' })
     // a Prototype 3 keeps exactly what it saved

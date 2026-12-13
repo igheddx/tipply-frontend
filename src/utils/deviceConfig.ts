@@ -30,7 +30,7 @@ export const LIGHT_EFFECTS: { value: string; label: string; description: string 
 export const lightEffectDescription = (value: string): string => LIGHT_EFFECTS.find(effect => effect.value === value)?.description ?? ''
 
 // The kinds of unit. Prototype 3 (the default, and every device that has no model) has the six lights and three sounds above.
-// Prototype 1 is the Wi-Fi unit: three lights and one fixed sound, so the six amounts share the lights in pairs.
+// Prototype 1 is the Wi-Fi unit: three lights and one fixed sound, so the six amounts share the lights in pairs (1, 1, 2, 2, 3, 3).
 export type DeviceModel = 'prototype1' | 'prototype3'
 export const DEVICE_MODELS: { value: DeviceModel; label: string }[] = [
   { value: 'prototype3', label: 'Prototype 3 (6 lights, 3 sounds)' },
@@ -38,8 +38,17 @@ export const DEVICE_MODELS: { value: DeviceModel; label: string }[] = [
 ]
 export const normalizeModel = (model?: string | null): DeviceModel => (model === 'prototype1' ? 'prototype1' : 'prototype3')
 export const lightEffectCount = (model?: string | null): number => (normalizeModel(model) === 'prototype1' ? 3 : LIGHT_EFFECTS.length)
-/** The lights this unit can play */
-export const lightEffectsFor = (model?: string | null) => LIGHT_EFFECTS.slice(0, lightEffectCount(model))
+// What a Prototype 1 calls its three lights (the same effect1 to effect3 the device is sent)
+const PROTOTYPE1_EFFECTS: { value: string; label: string; description: string }[] = [
+  { value: 'effect1', label: 'Flash', description: '' },
+  { value: 'effect2', label: 'Swirl', description: '' },
+  { value: 'effect3', label: 'Breathing', description: '' },
+]
+/** The lights this unit can play, with the names it uses */
+export const lightEffectsFor = (model?: string | null) => (normalizeModel(model) === 'prototype1' ? PROTOTYPE1_EFFECTS : LIGHT_EFFECTS)
+/** What a light does, under its name on this unit (empty when there is nothing to say) */
+export const lightEffectDescriptionFor = (model: string | null | undefined, value: string): string =>
+  lightEffectsFor(model).find(effect => effect.value === value)?.description ?? ''
 /** Whether the performer can choose a tone and volume (Prototype 1 has one fixed sound) */
 export const hasSoundChoice = (model?: string | null): boolean => normalizeModel(model) !== 'prototype1'
 /** An effect the unit does not have becomes its last one */
