@@ -1,11 +1,13 @@
 import React, { useState } from 'react'
 import { Button, Card } from './ui'
 import TipAmountsEditor from './TipAmountsEditor'
-import { LIGHT_EFFECTS, lightEffectDescription } from '../utils/deviceConfig'
+import { lightEffectsFor, lightEffectDescriptionFor } from '../utils/deviceConfig'
 
 export interface TipButtonsDevice {
   id: string
   nickname?: string
+  /** "prototype1" has three lights; anything else has six */
+  model?: string
 }
 
 interface TipButtonsCardProps {
@@ -73,7 +75,7 @@ const TipButtonsCard: React.FC<TipButtonsCardProps> = ({ amounts, devices, light
                 aria-label={`Light for the $${amount} button`}
                 className="h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm"
               >
-                {LIGHT_EFFECTS.map(effect => (
+                {lightEffectsFor(current.model).map(effect => (
                   <option key={effect.value} value={effect.value} title={effect.description}>
                     {effect.label}
                   </option>
@@ -84,7 +86,7 @@ const TipButtonsCard: React.FC<TipButtonsCardProps> = ({ amounts, devices, light
             )}
            </div>
            {/* What the chosen light does, so the name is never a guess */}
-           {current && <p className="mt-1.5 pl-10 text-xs text-ink-500">{lightEffectDescription(lightFor(current.id, amount))}</p>}
+           {current && <p className="mt-1.5 pl-10 text-xs text-ink-500">{lightEffectDescriptionFor(current.model, lightFor(current.id, amount))}</p>}
           </li>
         ))}
       </ol>

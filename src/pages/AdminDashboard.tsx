@@ -23,6 +23,7 @@ import { AdminVenues } from '../components/venue/AdminVenues';
 import { AdminFeedback } from '../components/feedback/AdminFeedback';
 import { AdminApiHealth } from '../components/health/AdminApiHealth';
 import { AdminRepeat } from '../components/repeat/AdminRepeat';
+import { AdminTipAlerts } from '../components/AdminTipAlerts';
 import { AdminPlatformMix } from '../components/platform/AdminPlatformMix';
 import { AdminRefunds } from '../components/refunds/AdminRefunds';
 import { AdminTipperBlock } from '../components/refunds/AdminTipperBlock';
@@ -1231,6 +1232,8 @@ const AdminDashboard: React.FC = () => {
       <div>
         {activeTab === 'overview' && (
           <div className="space-y-5">
+            <AdminTipAlerts />
+
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               <StatCard variant="inline" icon="users" label="Audience" value={(stats?.totalUsers || 0).toLocaleString()} caption="People who have tipped" />
               <StatCard variant="inline" icon="device" label="Devices" value={(stats?.totalDevices || 0).toLocaleString()} caption="Not deleted" />

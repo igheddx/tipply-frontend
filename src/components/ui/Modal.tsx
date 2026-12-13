@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { useTheme } from '@/theme/ThemeContext'
 
 interface ModalProps {
   open: boolean
@@ -15,6 +16,8 @@ interface ModalProps {
 
 /** A centered dialog: dimmed backdrop, rounded panel, closes on Escape or a backdrop click. */
 export function Modal({ open, title, onClose, children, footer, wide = false, hideClose = false }: ModalProps) {
+  // Dialogs are often rendered outside the portal wrapper, so they carry the dark class themselves
+  const { inPortal, resolved } = useTheme()
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -24,7 +27,7 @@ export function Modal({ open, title, onClose, children, footer, wide = false, hi
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
+    <div className={`fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-4 ${inPortal && resolved === 'dark' ? 'portal-dark' : ''}`} style={{ background: 'none' }} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
       <div className="absolute inset-0 bg-ink-900/50" onClick={onClose} aria-hidden />
       <div
         className={`relative flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-lift sm:rounded-2xl ${wide ? 'sm:max-w-4xl' : 'sm:max-w-lg'}`}
