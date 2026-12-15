@@ -6,7 +6,7 @@ import { ShowsList } from '@/components/shows/ShowsList'
 import { VenuePicker } from '@/components/shows/VenuePicker'
 
 const api = vi.hoisted(() => ({
-  current: vi.fn(), list: vi.fn(), tips: vi.fn(), startNew: vi.fn(), end: vi.fn(), update: vi.fn(), mergeIntoPrevious: vi.fn(), venues: vi.fn(), forgetVenue: vi.fn()
+  current: vi.fn(), list: vi.fn(), tips: vi.fn(), startNew: vi.fn(), end: vi.fn(), update: vi.fn(), mergeIntoPrevious: vi.fn(), venues: vi.fn(), hideVenue: vi.fn()
 }))
 vi.mock('@/services/showApi', () => ({ showApi: api }))
 const feedback = vi.hoisted(() => ({ toast: vi.fn(), confirm: vi.fn(async () => true) }))
@@ -125,18 +125,20 @@ describe('VenuePicker', () => {
     expect(onPick).toHaveBeenCalledWith('Blue Note')
   })
 
-  it('has a visible Remove on every saved place, which asks first and then takes it off the list', async () => {
-    api.forgetVenue.mockResolvedValue({ data: { removed: 2 } })
+  it('has a visible Remove on every saved place, which asks first and then takes it off the list only', async () => {
+    api.hideVenue.mockResolvedValue({ data: { removed: true } })
     const onPick = vi.fn()
     render(<VenuePicker open current={null} onPick={onPick} onClose={() => {}} />)
     await screen.findByRole('button', { name: "Joe's Bar" })
 
     fireEvent.click(screen.getByRole('button', { name: "Remove Joe's Bar from my places" }))
-    await waitFor(() => expect(api.forgetVenue).toHaveBeenCalledWith("Joe's Bar"))
-    expect(feedback.confirm).toHaveBeenCalledWith(expect.objectContaining({ tone: 'danger' }))
+    await waitFor(() => expect(api.hideVenue).toHaveBeenCalledWith("Joe's Bar"))
+    expect(feedback.confirm).toHaveBeenCalledWith(expect.objectContaining({ tone: 'danger', body: expect.stringContaining('Shows that used it keep it') }))
     await waitFor(() => expect(screen.queryByRole('button', { name: "Joe's Bar" })).toBeNull())
     expect(screen.getByRole('button', { name: 'The Tap Room' })).toBeInTheDocument()
+    // no show is changed: nothing is picked and no show is updated
     expect(onPick).not.toHaveBeenCalled()
+    expect(api.update).not.toHaveBeenCalled()
   })
 
   it('keeps the place when the person says no', async () => {
@@ -146,12 +148,12 @@ describe('VenuePicker', () => {
 
     fireEvent.click(screen.getByRole('button', { name: "Remove Joe's Bar from my places" }))
     await waitFor(() => expect(feedback.confirm).toHaveBeenCalled())
-    expect(api.forgetVenue).not.toHaveBeenCalled()
+    expect(api.hideVenue).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: "Joe's Bar" })).toBeInTheDocument()
   })
 
   it('tells the person when the place could not be removed, and keeps it listed', async () => {
-    api.forgetVenue.mockResolvedValue({ error: 'nope' })
+    api.hideVenue.mockResolvedValue({ error: 'nope' })
     render(<VenuePicker open current={null} onPick={vi.fn()} onClose={() => {}} />)
     await screen.findByRole('button', { name: "Joe's Bar" })
 
@@ -160,14 +162,18 @@ describe('VenuePicker', () => {
     expect(screen.getByRole('button', { name: "Joe's Bar" })).toBeInTheDocument()
   })
 
-  it('removing the place on this show closes the picker with no place', async () => {
-    api.forgetVenue.mockResolvedValue({ data: { removed: 1 } })
+  it('edits the place on this show: the name goes into the field and Save replaces it for this show', async () => {
     const onPick = vi.fn()
-    render(<VenuePicker open current="Joe's Bar" onPick={onPick} onClose={() => {}} />)
+    render(<VenuePicker open current="Joes Bar" onPick={onPick} onClose={() => {}} />)
     await screen.findByText('At this show')
 
-    fireEvent.click(screen.getByRole('button', { name: "Remove Joe's Bar from my places" }))
-    await waitFor(() => expect(onPick).toHaveBeenCalledWith(null))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    const field = screen.getByLabelText('Search or add a place') as HTMLInputElement
+    expect(field.value).toBe('Joes Bar')
+    fireEvent.change(field, { target: { value: "Joe's Bar" } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save “Joe\'s Bar” for this show' }))
+    expect(onPick).toHaveBeenCalledWith("Joe's Bar")
+    expect(api.hideVenue).not.toHaveBeenCalled()
   })
 
   it('can remove the place', async () => {
