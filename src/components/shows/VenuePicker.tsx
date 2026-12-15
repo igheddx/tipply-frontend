@@ -5,6 +5,9 @@ import { useFeedback } from '../ui/Feedback'
 import { showApi } from '../../services/showApi'
 import { useAccountTerms } from '../../utils/accountTermsContext'
 
+/** How many saved places show at once; the rest are a tap away on the next page */
+export const PLACES_PER_PAGE = 5
+
 interface Props {
   open: boolean
   current: string | null
@@ -23,12 +26,14 @@ export function VenuePicker({ open, current, onPick, onClose }: Props) {
   const [removing, setRemoving] = useState<string | null>(null)
   // Editing the place on this show: the field starts with its name and Save replaces it (this show only)
   const [editing, setEditing] = useState(false)
+  const [page, setPage] = useState(0)
   const { confirm, toast } = useFeedback()
 
   useEffect(() => {
     if (!open) return
     setTyped('')
     setEditing(false)
+    setPage(0)
     let cancelled = false
     void showApi.venues().then(res => {
       if (!cancelled) setVenues(Array.isArray(res.data?.venues) ? res.data.venues : [])
@@ -60,7 +65,11 @@ export function VenuePicker({ open, current, onPick, onClose }: Props) {
 
   const t = useAccountTerms()
   const query = typed.trim().toLowerCase()
-  const shown = query ? venues.filter(v => v.toLowerCase().includes(query)) : venues
+  // Typing searches the saved places; only the ones that match are listed, and if none is the one you mean, it can be added
+  const matches = query ? venues.filter(v => v.toLowerCase().includes(query)) : venues
+  const pageCount = Math.max(1, Math.ceil(matches.length / PLACES_PER_PAGE))
+  const safePage = Math.min(page, pageCount - 1)
+  const shown = matches.slice(safePage * PLACES_PER_PAGE, (safePage + 1) * PLACES_PER_PAGE)
   const exact = venues.some(v => v.toLowerCase() === query)
 
   return (
@@ -98,7 +107,10 @@ export function VenuePicker({ open, current, onPick, onClose }: Props) {
         autoCapitalize="words"
         value={typed}
         maxLength={100}
-        onChange={e => setTyped(e.target.value)}
+        onChange={e => {
+          setTyped(e.target.value)
+          setPage(0)
+        }}
         placeholder="Joe's Bar"
         className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-ink-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand-500"
       />
@@ -112,7 +124,12 @@ export function VenuePicker({ open, current, onPick, onClose }: Props) {
           Add “{typed.trim()}”
         </Button>
       )}
-      {shown.length > 0 && <p className="mt-4 text-xs text-ink-500">Your places. Remove only takes one off this list; past shows keep it.</p>}
+      {matches.length > 0 && (
+        <p className="mt-4 text-xs text-ink-500">
+          {query ? 'Places that match.' : 'Your places.'} Remove only takes one off this list; past shows keep it.
+        </p>
+      )}
+      {query && matches.length === 0 && !editing && <p className="mt-4 text-sm text-ink-500">No saved place matches. You can add it above.</p>}
       {shown.length > 0 && (
         <ul className="mt-1.5 divide-y divide-slate-100 rounded-xl border border-slate-100">
           {shown.map(v => (
@@ -139,6 +156,19 @@ export function VenuePicker({ open, current, onPick, onClose }: Props) {
             </li>
           ))}
         </ul>
+      )}
+      {matches.length > PLACES_PER_PAGE && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <Button variant="secondary" size="sm" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
+            Previous
+          </Button>
+          <span className="text-xs text-ink-500" aria-live="polite">
+            {safePage * PLACES_PER_PAGE + 1}–{Math.min((safePage + 1) * PLACES_PER_PAGE, matches.length)} of {matches.length}
+          </span>
+          <Button variant="secondary" size="sm" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)}>
+            Next
+          </Button>
+        </div>
       )}
     </Modal>
   )

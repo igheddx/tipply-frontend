@@ -125,6 +125,42 @@ describe('VenuePicker', () => {
     expect(onPick).toHaveBeenCalledWith('Blue Note')
   })
 
+  it('lists five places at a time with Previous and Next, and the last place is reachable', async () => {
+    const places = Array.from({ length: 12 }, (_, i) => `Place ${i + 1}`)
+    api.venues.mockResolvedValue({ data: { venues: places } })
+    render(<VenuePicker open current={null} onPick={vi.fn()} onClose={() => {}} />)
+
+    await screen.findByRole('button', { name: 'Place 1' })
+    expect(screen.getByRole('button', { name: 'Place 5' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Place 6' })).toBeNull()
+    expect(screen.getByText('1–5 of 12')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByRole('button', { name: 'Place 6' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('11–12 of 12')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Place 12' })).toBeInTheDocument() // the last one
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+  })
+
+  it('searching lists only the matching places, across all pages, and offers to add when nothing matches', async () => {
+    const places = Array.from({ length: 12 }, (_, i) => `Place ${i + 1}`)
+    api.venues.mockResolvedValue({ data: { venues: places } })
+    render(<VenuePicker open current={null} onPick={vi.fn()} onClose={() => {}} />)
+    await screen.findByRole('button', { name: 'Place 1' })
+
+    // "12" is on the third page, but a search finds it straight away
+    fireEvent.change(screen.getByLabelText('Search or add a place'), { target: { value: '12' } })
+    expect(screen.getByRole('button', { name: 'Place 12' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Place 1' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
+
+    fireEvent.change(screen.getByLabelText('Search or add a place'), { target: { value: 'Blue Note' } })
+    expect(screen.getByText('No saved place matches. You can add it above.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add “Blue Note”' })).toBeInTheDocument()
+  })
+
   it('has a visible Remove on every saved place, which asks first and then takes it off the list only', async () => {
     api.hideVenue.mockResolvedValue({ data: { removed: true } })
     const onPick = vi.fn()
