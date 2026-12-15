@@ -14,6 +14,8 @@ interface Song {
   genre: string
   isActive: boolean
   isFavorite?: boolean
+  /** A song for dancing or a party crowd: the audience sees a Party mark and can filter to these */
+  isParty?: boolean
   createdAt: string
 }
 
@@ -86,6 +88,9 @@ const SongManagement: React.FC<SongManagementProps> = ({ profileId }) => {
   // Artist favorites: the filter on the catalog, how many there are, and the stars chosen on search results
   const [catalogFavoritesOnly, setCatalogFavoritesOnly] = useState(false)
   const [favoriteCount, setFavoriteCount] = useState(0)
+  const [catalogPartyOnly, setCatalogPartyOnly] = useState(false)
+  const [partyCount, setPartyCount] = useState(0)
+  const [isBulkPartying, setIsBulkPartying] = useState(false)
   const [favoriteDraft, setFavoriteDraft] = useState<Set<string>>(new Set())
   const [addedCatalogIds, setAddedCatalogIds] = useState<Record<string, string>>({})
   const [isBulkFavoriting, setIsBulkFavoriting] = useState(false)
@@ -143,7 +148,7 @@ const SongManagement: React.FC<SongManagementProps> = ({ profileId }) => {
   }
 
   // Load user's catalog
-  const loadMyCatalog = async (page = 1, search = '', favoritesOnly = catalogFavoritesOnly) => {
+  const loadMyCatalog = async (page = 1, search = '', favoritesOnly = catalogFavoritesOnly, partyOnly = catalogPartyOnly) => {
     setIsLoadingCatalog(true)
     try {
       const token = localStorage.getItem('token')
@@ -151,7 +156,8 @@ const SongManagement: React.FC<SongManagementProps> = ({ profileId }) => {
         page: page.toString(),
         limit: limit.toString(),
         ...(search && { search }),
-        ...(favoritesOnly && { favoritesOnly: 'true' })
+        ...(favoritesOnly && { favoritesOnly: 'true' }),
+        ...(partyOnly && { partyOnly: 'true' })
       })
       
       const response = await fetch(`${API_BASE_URL}/api/songcatalog/my-songs/${profileId}?${params}`, {
@@ -166,6 +172,8 @@ const SongManagement: React.FC<SongManagementProps> = ({ profileId }) => {
         setMyCatalog(songs)
         const headerFavorites = response.headers.get('X-Favorite-Count')
         if (headerFavorites) setFavoriteCount(parseInt(headerFavorites, 10) || 0)
+        const headerParty = response.headers.get('X-Party-Count')
+        if (headerParty) setPartyCount(parseInt(headerParty, 10) || 0)
         
         // Try to get count from header first, then fallback to counting the response array
         const headerCount = response.headers.get('X-Total-Count')
@@ -292,6 +300,60 @@ const SongManagement: React.FC<SongManagementProps> = ({ profileId }) => {
     } catch (error) {
       logger.error('Error setting favorite:', error)
       return false
+    }
+  }
+
+  const setPartyOnServer = async (songId: string, isParty: boolean): Promise<boolean> => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/songcatalog/${songId}/party?profileId=${profileId}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isParty })
+      })
+      return response.ok
+    } catch (error) {
+      logger.error('Error setting party flag:', error)
+      return false
+    }
+  }
+
+  // Party mark on a catalog row: flips at once, goes back if the save fails
+  const toggleCatalogParty = async (song: Song) => {
+    const next = !song.isParty
+    setMyCatalog(prev => prev.map(s => (s.id === song.id ? { ...s, isParty: next } : s)))
+    setPartyCount(c => Math.max(0, c + (next ? 1 : -1)))
+    const ok = await setPartyOnServer(song.id, next)
+    if (!ok) {
+      setMyCatalog(prev => prev.map(s => (s.id === song.id ? { ...s, isParty: !next } : s)))
+      setPartyCount(c => Math.max(0, c + (next ? -1 : 1)))
+      showNotification('error', 'Could not save that. Please try again.')
+    } else if (catalogPartyOnly && !next) {
+      setMyCatalog(prev => prev.filter(s => s.id !== song.id))
+    }
+  }
+
+  const bulkSetParty = async (isParty: boolean) => {
+    const ids = Array.from(selectedCatalogSongs)
+    if (ids.length === 0) return
+    setIsBulkPartying(true)
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/songcatalog/bulk-party`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profileId, songIds: ids, isParty })
+      })
+      if (response.ok) {
+        showNotification('success', isParty ? `${ids.length} marked as dance and party songs` : `${ids.length} removed from dance and party songs`)
+        setSelectedCatalogSongs(new Set())
+        loadMyCatalog(catalogPage, catalogSearch)
+      } else {
+        showNotification('error', 'Could not update those songs')
+      }
+    } catch (error) {
+      logger.error('Error bulk marking party songs:', error)
+      showNotification('error', 'Could not update those songs')
+    } finally {
+      setIsBulkPartying(false)
     }
   }
 
@@ -904,27 +966,35 @@ Hotel California|Eagles|Hotel California|Rock`}</pre>
 
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Show songs">
             {[
-              { id: false, label: 'All songs', count: catalogCount },
-              { id: true, label: 'Favorites', count: favoriteCount }
-            ].map(f => (
-              <button
-                key={String(f.id)}
-                type="button"
-                aria-pressed={catalogFavoritesOnly === f.id}
-                onClick={() => {
-                  setCatalogFavoritesOnly(f.id)
-                  setCatalogPage(1)
-                  setSelectedCatalogSongs(new Set())
-                  loadMyCatalog(1, catalogSearch, f.id)
-                }}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                  catalogFavoritesOnly === f.id ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-ink-700 hover:bg-slate-50'
-                }`}
-              >
-                {f.id && <FavoriteStar filled size={16} />}
-                {f.label} ({f.count})
-              </button>
-            ))}
+              { id: 'all', label: 'All songs', count: catalogCount },
+              { id: 'favorites', label: 'Favorites', count: favoriteCount },
+              { id: 'party', label: 'Dance and Party', count: partyCount }
+            ].map(f => {
+              const active = f.id === 'favorites' ? catalogFavoritesOnly : f.id === 'party' ? catalogPartyOnly : !catalogFavoritesOnly && !catalogPartyOnly
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    const favoritesOnly = f.id === 'favorites'
+                    const partyOnly = f.id === 'party'
+                    setCatalogFavoritesOnly(favoritesOnly)
+                    setCatalogPartyOnly(partyOnly)
+                    setCatalogPage(1)
+                    setSelectedCatalogSongs(new Set())
+                    loadMyCatalog(1, catalogSearch, favoritesOnly, partyOnly)
+                  }}
+                  className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors ${
+                    active ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-ink-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {f.id === 'favorites' && <FavoriteStar filled size={16} />}
+                  {f.id === 'party' && <BrandIcon name="party" size={16} tone={active ? 'inverse' : 'brand'} />}
+                  {f.label} ({f.count})
+                </button>
+              )
+            })}
           </div>
 
           {selectedCatalogSongs.size > 0 && (
@@ -940,6 +1010,21 @@ Hotel California|Eagles|Hotel California|Rock`}</pre>
               >
                 <FavoriteStar filled size={16} />
                 Mark favorite
+              </button>
+              <button
+                onClick={() => bulkSetParty(true)}
+                disabled={isBulkPartying}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-4 text-sm font-bold text-brand-800 hover:bg-brand-50 disabled:opacity-50"
+              >
+                <BrandIcon name="party" size={16} />
+                Mark party
+              </button>
+              <button
+                onClick={() => bulkSetParty(false)}
+                disabled={isBulkPartying}
+                className="h-9 rounded-lg bg-white/15 px-4 text-sm font-semibold text-white hover:bg-white/25 disabled:opacity-50"
+              >
+                Unmark party
               </button>
               <button
                 onClick={() => bulkSetFavorite(false)}
@@ -989,6 +1074,18 @@ Hotel California|Eagles|Hotel California|Rock`}</pre>
                       }`}
                     >
                       <FavoriteStar filled={!!song.isFavorite} size={22} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleCatalogParty(song)}
+                      aria-pressed={!!song.isParty}
+                      aria-label={song.isParty ? `Remove ${song.songTitle} from dance and party songs` : `Mark ${song.songTitle} as a dance and party song`}
+                      title={song.isParty ? 'Dance and party song' : 'Mark as a dance and party song'}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                        song.isParty ? 'bg-brand-50' : 'hover:bg-slate-100'
+                      }`}
+                    >
+                      <BrandIcon name="party" size={22} tone={song.isParty ? 'brand' : 'muted'} />
                     </button>
                     <Button
                       variant="danger"
@@ -1044,11 +1141,13 @@ Hotel California|Eagles|Hotel California|Rock`}</pre>
             <Card>
               <EmptyState
                 icon="music"
-                title={catalogFavoritesOnly ? 'No favorites yet' : 'No songs in your catalog yet'}
+                title={catalogFavoritesOnly ? 'No favorites yet' : catalogPartyOnly ? 'No dance and party songs yet' : 'No songs in your catalog yet'}
                 action={<Button onClick={() => chooseView('search')} icon="search">Find songs</Button>}
               >
                 {catalogFavoritesOnly
                   ? 'Tap the star on the songs you do best. Tippers see them first, marked as your favorites.'
+                  : catalogPartyOnly
+                  ? 'Tap the party icon on songs that get a crowd dancing. Tippers see a Party mark and can show only those songs.'
                   : 'Search for songs or upload a list. Fans can only request songs that are here.'}
               </EmptyState>
             </Card>

@@ -13,6 +13,8 @@ interface Song {
   artist: string
   // The performer marked this as one of the songs they do best
   isFavorite?: boolean
+  // The performer marked this as a dance and party song
+  isParty?: boolean
   // A song the guest typed (not on the list): it has no id of its own
   custom?: boolean
   // Minutes since the performer played this song, while that was within the last 90 minutes
@@ -49,11 +51,21 @@ interface SongPickerSheetProps {
   onSkip?: () => void
 }
 
+/** The small "Party" mark on a dance and party song: the same teal as the rest, with the Tipwave party icon */
+function PartyMark() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-700" data-party-mark="true">
+      <BrandIcon name="party" size={12} />
+      Party
+    </span>
+  )
+}
+
 /**
  * One song in the list. Artist favorites stand out by position (their own section on top) and a quiet teal accent, in the
  * same brand color as everything else. When they are grouped under their heading the row does not repeat the label.
  */
-function SongRow({ song, onChoose, showMarker }: { song: Song; onChoose: (song: Song) => void; showMarker: boolean }) {
+function SongRow({ song, onChoose, showMarker, showParty }: { song: Song; onChoose: (song: Song) => void; showMarker: boolean; showParty: boolean }) {
   const played = song.playedMinutesAgo != null && (
     <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">{playedLabel(song.playedMinutesAgo)}</span>
   )
@@ -73,6 +85,7 @@ function SongRow({ song, onChoose, showMarker }: { song: Song; onChoose: (song: 
             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-700">
               <span>{song.artist}</span>
               {showMarker && <span className="font-semibold text-brand-700">Artist favorite</span>}
+              {showParty && song.isParty && <PartyMark />}
               {played}
             </span>
           </span>
@@ -86,6 +99,7 @@ function SongRow({ song, onChoose, showMarker }: { song: Song; onChoose: (song: 
         <div className="text-[15px] font-semibold">{song.songTitle}</div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-700">
           <span>{song.artist}</span>
+          {showParty && song.isParty && <PartyMark />}
           {played}
         </div>
       </button>
@@ -112,6 +126,9 @@ const FADE_EASE = 'cubic-bezier(0.25, 0.1, 0.35, 1)'
 export function SongPickerSheet({ open, deviceUuid, allowCustom = false, current, onClose, onPick, askAmount = null, onSkip }: SongPickerSheetProps) {
   const [query, setQuery] = useState('')
   const [songs, setSongs] = useState<Song[]>([])
+  // How many songs the performer marked Party: the filter below the search shows only when there is at least one
+  const [partyCount, setPartyCount] = useState(0)
+  const [partyOnly, setPartyOnly] = useState(false)
   const [loading, setLoading] = useState(false)
   const [chosen, setChosen] = useState<Song | null>(null)
   const [name, setName] = useState('')
@@ -127,6 +144,7 @@ export function SongPickerSheet({ open, deviceUuid, allowCustom = false, current
   useEffect(() => {
     if (!open) return
     setQuery('')
+    setPartyOnly(false)
     setChosen(null)
     setName(currentRef.current?.requestorName ?? '')
     setNote(currentRef.current?.note ?? '')
@@ -141,13 +159,15 @@ export function SongPickerSheet({ open, deviceUuid, allowCustom = false, current
       try {
         const search = query.trim()
         const base = `${getApiBaseUrl()}/api/songcatalog/performer/${deviceUuid}`
-        const suffix = search ? `&search=${encodeURIComponent(search)}` : ''
+        const suffix = `${search ? `&search=${encodeURIComponent(search)}` : ''}${partyOnly ? '&partyOnly=true' : ''}`
         // The first page appears at once. A catalog is often bigger than one page (the list used to stop after the first 100,
         // partway through the B songs), so when the page came back full the whole list is fetched right behind it.
         const response = await fetch(`${base}?limit=${FIRST_PAGE}${suffix}`)
         if (response.ok && id === requestId.current) {
           const first = await response.json()
           setSongs(first)
+          const party = Number(response.headers?.get?.('X-Party-Count') ?? 0)
+          if (Number.isFinite(party)) setPartyCount(party)
           if (Array.isArray(first) && first.length >= FIRST_PAGE) {
             const all = await fetch(`${base}?limit=${WHOLE_LIST}${suffix}`)
             if (all.ok && id === requestId.current) setSongs(await all.json())
@@ -160,12 +180,12 @@ export function SongPickerSheet({ open, deviceUuid, allowCustom = false, current
       }
     }, query ? 300 : 0)
     return () => clearTimeout(timer)
-  }, [open, deviceUuid, query])
+  }, [open, deviceUuid, query, partyOnly])
 
   // With no search, artist favorites get their own section on top; a search shows one list, favorites marked
   const favorites = songs.filter((song) => song.isFavorite)
   const others = songs.filter((song) => !song.isFavorite)
-  const showSections = !query.trim() && favorites.length > 0
+  const showSections = !query.trim() && !partyOnly && favorites.length > 0
   // What the guest typed, shown as its own row (two letters or more) when the performer lets guests type
   const typedSong = query.trim().length >= 2 ? query.trim().replace(/\s+/g, ' ').slice(0, 80) : ''
 
@@ -301,6 +321,27 @@ export function SongPickerSheet({ open, deviceUuid, allowCustom = false, current
                 className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-500"
               />
             </div>
+            {(partyCount > 0 || partyOnly) && (
+              <div className="mx-4 mb-1 mt-1 flex flex-none gap-2" role="group" aria-label="Which songs to show">
+                {[
+                  { party: false, label: 'All songs' },
+                  { party: true, label: 'Dance and Party songs' }
+                ].map(option => (
+                  <button
+                    key={String(option.party)}
+                    type="button"
+                    aria-pressed={partyOnly === option.party}
+                    onClick={() => setPartyOnly(option.party)}
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
+                      partyOnly === option.party ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-ink-700 active:bg-slate-50'
+                    }`}
+                  >
+                    {option.party && <BrandIcon name="party" size={16} tone={partyOnly ? 'inverse' : 'brand'} />}
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
             <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">
               {allowCustom && typedSong && (
                 <li className="py-1.5">
@@ -328,14 +369,14 @@ export function SongPickerSheet({ open, deviceUuid, allowCustom = false, current
                 </li>
               )}
               {(showSections ? favorites : songs).map((song) => (
-                <SongRow key={song.id} song={song} onChoose={setChosen} showMarker={!showSections} />
+                <SongRow key={song.id} song={song} onChoose={setChosen} showMarker={!showSections} showParty={!partyOnly} />
               ))}
               {showSections && others.length > 0 && (
                 <li className="px-1 pb-1 pt-4">
                   <div className="text-xs font-extrabold uppercase tracking-wider text-ink-700">All songs</div>
                 </li>
               )}
-              {showSections && others.map((song) => <SongRow key={song.id} song={song} onChoose={setChosen} showMarker={!showSections} />)}
+              {showSections && others.map((song) => <SongRow key={song.id} song={song} onChoose={setChosen} showMarker={!showSections} showParty />)}
               {loading && songs.length === 0 && (
                 <li className="flex justify-center py-10">
                   <TipwavePulse label="Loading songs…" />
@@ -344,7 +385,7 @@ export function SongPickerSheet({ open, deviceUuid, allowCustom = false, current
               {!loading && songs.length === 0 && (
                 <li className="px-2 py-10 text-center text-sm text-ink-700">
                   {query.trim()
-                    ? allowCustom ? 'No songs on the list match.' : `No songs match “${query.trim()}”.`
+                    ? allowCustom ? 'No songs on the list match.' : `No ${partyOnly ? 'dance and party ' : ''}songs match “${query.trim()}”.`
                     : allowCustom ? 'Type the song you would like to hear.' : 'This performer has not added any songs yet. You can still send a tip.'}
                   {query.trim() && (
                     <button type="button" onClick={() => setQuery('')} className="mt-2 block w-full font-semibold text-brand-700">

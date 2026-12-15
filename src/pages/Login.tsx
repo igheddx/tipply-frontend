@@ -12,6 +12,8 @@ const Login: React.FC = () => {
   const [error, setError] = useState('')
   const [showKycSuccess, setShowKycSuccess] = useState(false)
   const [passwordResetMessage, setPasswordResetMessage] = useState('')
+  // The server ended the session (it expired); said once, then forgotten
+  const [sessionEnded, setSessionEnded] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   // A new account cannot sign in until its email is confirmed: the sign-in asks for the emailed code right here
   const [needsCode, setNeedsCode] = useState(false)
@@ -40,6 +42,15 @@ const Login: React.FC = () => {
       window.history.replaceState({}, document.title, window.location.pathname)
     }
     
+    try {
+      if (sessionStorage.getItem('session_ended')) {
+        setSessionEnded(true)
+        sessionStorage.removeItem('session_ended')
+      }
+    } catch {
+      // storage can be blocked; the page still works without the note
+    }
+
     // Also check for message in sessionStorage as fallback
     const storedMessage = sessionStorage.getItem('password_reset_message')
     if (storedMessage) {
@@ -205,6 +216,12 @@ const Login: React.FC = () => {
           {showKycSuccess && (
             <Banner tone="success" title="Identity verified" className="mb-5">
               Stripe has what it needs. Sign in to start getting paid.
+            </Banner>
+          )}
+
+          {sessionEnded && (
+            <Banner tone="info" title="You were signed out" className="mb-5">
+              Your session ended, so we signed you out to keep your account safe. Please sign in again to continue.
             </Banner>
           )}
 
