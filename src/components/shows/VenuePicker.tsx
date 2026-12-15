@@ -93,6 +93,9 @@ export function VenuePicker({ open, current, onPick, onClose }: Props) {
       </label>
       <input
         id="venue-typed"
+        // Our own list of places is right below; the browser's saved-entries dropdown would show a second, different list
+        autoComplete="off"
+        autoCapitalize="words"
         value={typed}
         maxLength={100}
         onChange={e => setTyped(e.target.value)}

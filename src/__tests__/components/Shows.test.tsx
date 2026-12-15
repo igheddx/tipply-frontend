@@ -141,6 +141,12 @@ describe('VenuePicker', () => {
     expect(api.update).not.toHaveBeenCalled()
   })
 
+  it('turns off the browser\'s own saved-entries dropdown, since the picker lists the places itself', async () => {
+    render(<VenuePicker open current={null} onPick={vi.fn()} onClose={() => {}} />)
+    await screen.findByRole('button', { name: "Joe's Bar" })
+    expect(screen.getByLabelText('Search or add a place')).toHaveAttribute('autocomplete', 'off')
+  })
+
   it('keeps the place when the person says no', async () => {
     feedback.confirm.mockResolvedValue(false)
     render(<VenuePicker open current={null} onPick={vi.fn()} onClose={() => {}} />)
