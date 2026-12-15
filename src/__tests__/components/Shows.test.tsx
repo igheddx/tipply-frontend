@@ -6,7 +6,7 @@ import { ShowsList } from '@/components/shows/ShowsList'
 import { VenuePicker } from '@/components/shows/VenuePicker'
 
 const api = vi.hoisted(() => ({
-  current: vi.fn(), list: vi.fn(), tips: vi.fn(), startNew: vi.fn(), end: vi.fn(), update: vi.fn(), mergeIntoPrevious: vi.fn(), venues: vi.fn()
+  current: vi.fn(), list: vi.fn(), tips: vi.fn(), startNew: vi.fn(), end: vi.fn(), update: vi.fn(), mergeIntoPrevious: vi.fn(), venues: vi.fn(), forgetVenue: vi.fn()
 }))
 vi.mock('@/services/showApi', () => ({ showApi: api }))
 const feedback = vi.hoisted(() => ({ toast: vi.fn(), confirm: vi.fn(async () => true) }))
@@ -123,6 +123,51 @@ describe('VenuePicker', () => {
     fireEvent.change(screen.getByLabelText('Search or add a place'), { target: { value: 'Blue Note' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add “Blue Note”' }))
     expect(onPick).toHaveBeenCalledWith('Blue Note')
+  })
+
+  it('has a visible Remove on every saved place, which asks first and then takes it off the list', async () => {
+    api.forgetVenue.mockResolvedValue({ data: { removed: 2 } })
+    const onPick = vi.fn()
+    render(<VenuePicker open current={null} onPick={onPick} onClose={() => {}} />)
+    await screen.findByRole('button', { name: "Joe's Bar" })
+
+    fireEvent.click(screen.getByRole('button', { name: "Remove Joe's Bar from my places" }))
+    await waitFor(() => expect(api.forgetVenue).toHaveBeenCalledWith("Joe's Bar"))
+    expect(feedback.confirm).toHaveBeenCalledWith(expect.objectContaining({ tone: 'danger' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: "Joe's Bar" })).toBeNull())
+    expect(screen.getByRole('button', { name: 'The Tap Room' })).toBeInTheDocument()
+    expect(onPick).not.toHaveBeenCalled()
+  })
+
+  it('keeps the place when the person says no', async () => {
+    feedback.confirm.mockResolvedValue(false)
+    render(<VenuePicker open current={null} onPick={vi.fn()} onClose={() => {}} />)
+    await screen.findByRole('button', { name: "Joe's Bar" })
+
+    fireEvent.click(screen.getByRole('button', { name: "Remove Joe's Bar from my places" }))
+    await waitFor(() => expect(feedback.confirm).toHaveBeenCalled())
+    expect(api.forgetVenue).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: "Joe's Bar" })).toBeInTheDocument()
+  })
+
+  it('tells the person when the place could not be removed, and keeps it listed', async () => {
+    api.forgetVenue.mockResolvedValue({ error: 'nope' })
+    render(<VenuePicker open current={null} onPick={vi.fn()} onClose={() => {}} />)
+    await screen.findByRole('button', { name: "Joe's Bar" })
+
+    fireEvent.click(screen.getByRole('button', { name: "Remove Joe's Bar from my places" }))
+    await waitFor(() => expect(feedback.toast).toHaveBeenCalledWith('Could not remove that place. Please try again.', 'error'))
+    expect(screen.getByRole('button', { name: "Joe's Bar" })).toBeInTheDocument()
+  })
+
+  it('removing the place on this show closes the picker with no place', async () => {
+    api.forgetVenue.mockResolvedValue({ data: { removed: 1 } })
+    const onPick = vi.fn()
+    render(<VenuePicker open current="Joe's Bar" onPick={onPick} onClose={() => {}} />)
+    await screen.findByText('At this show')
+
+    fireEvent.click(screen.getByRole('button', { name: "Remove Joe's Bar from my places" }))
+    await waitFor(() => expect(onPick).toHaveBeenCalledWith(null))
   })
 
   it('can remove the place', async () => {

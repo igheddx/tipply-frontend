@@ -176,7 +176,7 @@ export function ShowCard({ refreshKey, onSeeShows }: { refreshKey?: string | num
           setHeadcount(null)
         }}
       />
-      <VenuePicker open={picking} current={show.venueName} onPick={setVenue} onClose={() => setPicking(false)} />
+      <VenuePicker open={picking} current={show.venueName} onPick={setVenue} onClose={() => setPicking(false)} onForgot={() => void load()} />
       <ShowTipsSheet open={seeingTips} initialShowId={show.id} onClose={() => setSeeingTips(false)} onChanged={() => void load()} />
     </Card>
   )

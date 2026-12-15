@@ -256,6 +256,7 @@ export function ShowsList({ refreshKey }: { refreshKey?: string | number }) {
           setPickingVenue(false)
         }}
         onClose={() => setPickingVenue(false)}
+        onForgot={() => void load()}
       />
     </>
   )

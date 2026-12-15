@@ -89,6 +89,8 @@ export const showApi = {
   update: (id: string, body: { name: string | null; venueName: string | null }) => apiService.put(`/api/shows/${id}`, body),
   mergeIntoPrevious: (id: string) => apiService.post(`/api/shows/${id}/merge`),
   venues: () => apiService.get('/api/shows/venues'),
+  /** Takes a place off every show that used it, so it leaves the list of places */
+  forgetVenue: (name: string) => apiService.post('/api/shows/venues/forget', { name }),
   tips: (id: string) => apiService.get(`/api/shows/${id}/tips`),
   split: (id: string, tipId: string) => apiService.post(`/api/shows/${id}/split`, { tipId }),
   // Admin: one performer's shows and the song requests inside each
