@@ -33,8 +33,33 @@ const fetchWithTimeout = async (url: string, options: RequestInit = {}, timeoutM
   }
 }
 
+/** Set when the server stopped accepting a signed-in person's session, so the sign-in screen can say so. */
+export const SESSION_ENDED_KEY = 'session_ended'
+
+/** Pages a signed-out person can be on without being sent anywhere */
+const SIGNED_OUT_PATHS = ['/login', '/forgot-password', '/register', '/onboarding']
+
 class ApiService {
   private refreshPromise: Promise<string | null> | null = null
+
+  /**
+   * The server rejected the saved session and the silent re-sign-in was refused too (the session expired, or the account was signed out
+   * elsewhere). Forget it and go to the sign-in screen with a clear message, instead of leaving the page showing errors.
+   * Sign-in and password calls are never treated this way: a wrong password is not an ended session.
+   */
+  private endSession(endpoint: string) {
+    if (endpoint.startsWith('/api/auth/')) return
+    try {
+      localStorage.removeItem('token')
+      localStorage.removeItem('refreshToken')
+      sessionStorage.setItem(SESSION_ENDED_KEY, '1')
+    } catch {
+      // storage can be blocked; the redirect below still happens
+    }
+    if (typeof window === 'undefined') return
+    if (SIGNED_OUT_PATHS.some(path => window.location.pathname.startsWith(path))) return
+    window.location.assign('/login')
+  }
 
   private async request<T>(
     endpoint: string,
@@ -87,6 +112,8 @@ class ApiService {
                   const data = await retryResponse.json()
                   return { data }
                 }
+              } else {
+                this.endSession(endpoint)
               }
             } else {
               // Start a new refresh
@@ -135,6 +162,8 @@ class ApiService {
                 const data = await retryResponse.json()
                 return { data }
               }
+              // The refresh was refused (not a network failure, which would have thrown): the session is over
+              this.endSession(endpoint)
             }
           } catch (refreshError) {
             logger.error('Token refresh failed:', refreshError)
