@@ -278,6 +278,15 @@ const SHAPES = {
     { d: 'M18 6l-1.4 1.4', accent: true },
     { d: 'M7.4 16.6L6 18', accent: true }
   ],
+  party: [
+    { d: 'M12 3v3', accent: true },
+    { cx: 12, cy: 13, r: 7 },
+    { d: 'M5.3 11.2c4.5 1.6 8.9 1.6 13.4 0' },
+    { d: 'M5.5 15.4c4.3 1.4 8.7 1.4 13 0' },
+    { d: 'M12 6v14' },
+    { d: 'M20 4.2v2.6', accent: true },
+    { d: 'M18.7 5.5h2.6', accent: true }
+  ],
   music: [
     { cx: 6.5, cy: 17.5, r: 2.5 },
     { cx: 15.5, cy: 15.5, r: 2.5 },
