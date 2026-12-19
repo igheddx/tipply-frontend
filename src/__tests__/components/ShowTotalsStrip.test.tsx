@@ -24,6 +24,21 @@ describe('ShowTotalsStrip, the night total on Live', () => {
     expect(screen.getByText('$142.00 tipped')).toBeInTheDocument()
   })
 
+  it('shows the fees taken and says card processing is included', async () => {
+    api.current.mockResolvedValue({ data: { show: show({ gross: 950, fees: 95, youKeep: 855 }) } })
+    render(<ShowTotalsStrip active />)
+
+    expect(await screen.findByText('$95.00 fees, card processing included')).toBeInTheDocument()
+  })
+
+  it('leaves the fees out when none are taken yet', async () => {
+    api.current.mockResolvedValue({ data: { show: show({ gross: 20, waitingGross: 20, fees: 0, youKeep: 0 }) } })
+    render(<ShowTotalsStrip active />)
+
+    await screen.findByText('Tonight')
+    expect(screen.queryByText(/fees, card processing included/)).not.toBeInTheDocument()
+  })
+
   it('says "1 tip" for one, and mentions tips not charged yet', async () => {
     api.current.mockResolvedValue({ data: { show: show({ tipCount: 1, waitingGross: 20 }) } })
     render(<ShowTotalsStrip active />)

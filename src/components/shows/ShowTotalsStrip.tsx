@@ -14,7 +14,7 @@ interface Props {
 }
 
 /**
- * The night's running total on the Live screen: what the performer keeps, how many tips, and the amount tipped before fees.
+ * The night's running total on the Live screen: what the performer keeps, how many tips, and the amount tipped before fees, and the fees taken (card processing is part of them, not added on top).
  * It follows the current show and updates as tips arrive. Left out when shows are off or there is no show yet, and never asked for
  * on someone else's screen (the caller does not render it there).
  */
@@ -57,6 +57,7 @@ export function ShowTotalsStrip({ active, picked = null, refreshMs = 5000 }: Pro
         {show.tipCount} {show.tipCount === 1 ? 'tip' : 'tips'}
       </span>
       <span className="text-sm text-ink-500">{money(show.gross)} tipped</span>
+      {show.fees > 0 && <span className="text-sm text-ink-500">{money(show.fees)} fees, card processing included</span>}
       {show.waitingGross > 0 && <span className="text-sm text-ink-500">{money(show.waitingGross)} not charged yet</span>}
     </section>
   )
